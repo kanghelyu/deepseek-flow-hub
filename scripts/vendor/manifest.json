@@ -4,7 +4,7 @@
   "source": {
     "repository": "kanghelyu/dsh-deepseek-flow",
     "url": "https://github.com/kanghelyu/dsh-deepseek-flow",
-    "pluginVersion": "0.10.0",
+    "pluginVersion": "0.11.0",
     "sourceDirectory": "lib/",
     "vendoredAt": "2026-12-20",
     "license": "MIT"

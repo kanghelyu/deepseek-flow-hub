@@ -7,7 +7,7 @@ This workflow turns a release candidate into a reviewable readiness pack. It def
 - **Workflow ID:** `release-readiness-review`
 - **Category:** `engineering`
 - **License:** Apache-2.0
-- **Minimum DeepSeek Flow version:** `0.10.0`
+- **Minimum DeepSeek Flow version:** `0.11.0`
 - **Skill:** `DSF-Release Readiness Review`
 
 ## When to use it

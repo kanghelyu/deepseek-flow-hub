@@ -3,7 +3,7 @@
 The public workflow catalog for [DeepSeek Flow Studio](https://github.com/kanghelyu/dsh-deepseek-flow).
 
 **Browse:** <https://kanghelyu.github.io/deepseek-flow-hub/>  
-**Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.10.0` or newer  
+**Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.11.0` or newer  
 **Machine-readable index:** [`index.json`](./index.json) · raw: <https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main/index.json> · mirror: <https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main/index.json>
 
 DeepSeek Flow Hub lists reviewed, installable workflow skills for DeepSeek Flow. Every release in the catalog is a self-contained JSON package produced by the plugin, reviewed by a maintainer, and verified for protocol conformance, size, SHA-256, and index consistency before it can be installed.
@@ -24,7 +24,7 @@ The website lists every workflow in `index.json`, with search, category and lang
 
 The website is a **read-only catalog**. It cannot install anything in your browser, and it never asks for credentials or repository access.
 
-1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.10.0` or newer.
+1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.0` or newer.
 2. Go to **Workflow Hub**. The plugin reads `index.json` from `raw.githubusercontent.com` and falls back to the jsDelivr mirror.
 3. Find the workflow by name, ID, and `@kanghelyu`, choose a release, and review what it does.
 4. Install it into your current Session. The plugin downloads the package referenced by the merged index, verifies its byte size and SHA-256, validates the protocol, and checks the package metadata against the index before installing.

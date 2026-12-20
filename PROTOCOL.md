@@ -2,7 +2,7 @@
 
 Status: **stable v1** · Protocol id: `deepseek-flow-workflow/1` · Index schema: `1`  
 Authoritative implementation: [`scripts/vendor/hub-protocol.js`](./scripts/vendor/hub-protocol.js) (a byte-identical copy of the DeepSeek Flow plugin's `lib/hub-protocol.js`, plus `lib/flow-validation.js` and its supporting modules).  
-Client/plugin: [`kanghelyu/dsh-deepseek-flow`](https://github.com/kanghelyu/dsh-deepseek-flow), plugin `v0.10.0` or newer.
+Client/plugin: [`kanghelyu/dsh-deepseek-flow`](https://github.com/kanghelyu/dsh-deepseek-flow), plugin `v0.11.0` or newer.
 
 This document explains protocol v1 for workflow authors and reviewers. If this document and the vendored code ever disagree, the vendored code is authoritative and the document is fixed in the same pull request.
 
@@ -46,7 +46,7 @@ and then download the release package at the relative path listed in the index f
 | Tags | 1–8 tags, each 1–24 characters, lowercase `^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$`, unique |
 | Nodes | 2–64 |
 | Edges | 0–160 |
-| `minPluginVersion` | Strict `MAJOR.MINOR.PATCH`; hub seeds use `0.10.0` |
+| `minPluginVersion` | Strict `MAJOR.MINOR.PATCH`; hub seeds use `0.11.0` |
 
 Text lengths are counted in Unicode code points, not UTF-16 units. Control characters (`U+0000–U+0008`, `U+000B`, `U+000C`, `U+000E–U+001F`, `U+007F`) are rejected in fields where the validator checks text. All timestamps are ISO-8601 UTC strings with millisecond precision, produced by `Date.prototype.toISOString()` (for example `2026-12-20T15:00:00.000Z`).
 
@@ -66,7 +66,7 @@ A package is strict UTF-8 JSON with exactly these top-level fields:
 | `category` | string | One of `general`, `research`, `engineering`, `writing`, `data`, `automation`, `education`, `productivity`. |
 | `tags` | string[] | 1–8 unique lowercase kebab tags. |
 | `publishedAt` | string | Canonical UTC timestamp; exactly `new Date(publishedAt).toISOString()`. |
-| `minPluginVersion` | string | Strict semver; the oldest plugin release expected to install the package (seeds: `0.10.0`). |
+| `minPluginVersion` | string | Strict semver; the oldest plugin release expected to install the package (seeds: `0.11.0`). |
 | `readme` | string | Markdown README shown before installation, 20–20,000 characters. |
 | `flow` | object | Portable workflow definition (below). |
 
@@ -131,7 +131,7 @@ The index is strict UTF-8 JSON with exactly:
           "checksum": "<64 lowercase hex SHA-256 of the exact file bytes>",
           "size": 26221,
           "publishedAt": "2026-12-20T15:00:00.000Z",
-          "minPluginVersion": "0.10.0"
+          "minPluginVersion": "0.11.0"
         },
         {
           "version": "1.1.0",
@@ -139,7 +139,7 @@ The index is strict UTF-8 JSON with exactly:
           "checksum": "<64 lowercase hex SHA-256 of the exact file bytes>",
           "size": 27102,
           "publishedAt": "2026-12-21T09:30:00.000Z",
-          "minPluginVersion": "0.10.0"
+          "minPluginVersion": "0.11.0"
         }
       ]
     }
@@ -198,7 +198,7 @@ The site in `site/` only presents the catalog. It never installs, never posts to
 - Packages use strict semantic versioning. Published releases are immutable: never edit bytes at an existing release path. Fix a defect by publishing a new version and updating `latest`.
 - Versions must be unique per workflow and listed ascending. `latest` must be the highest semantic version.
 - The protocol is versioned by `protocol` in each package and `schema` in `index.json`. Adding fields, changing limits, or altering validation semantics requires a new protocol/schema version introduced upstream in the plugin and re-vendored here; v1 readers reject unknown fields.
-- `minPluginVersion` lets a release declare the oldest plugin expected to run it. This hub's seed releases declare `0.10.0`.
+- `minPluginVersion` lets a release declare the oldest plugin expected to run it. This hub's seed releases declare `0.11.0`.
 
 ## 9. Examples and reference
 

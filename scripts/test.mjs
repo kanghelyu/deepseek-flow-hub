@@ -260,7 +260,7 @@ test("index.json is canonical, sorted, and contains only protocol-valid entries"
     assert.equal(entry.versions.length, 1);
     const release = entry.versions[0];
     assert.equal(release.version, "1.0.0");
-    assert.equal(release.minPluginVersion, "0.10.0");
+    assert.equal(release.minPluginVersion, "0.11.0");
     assert.equal(release.publishedAt, PACKAGE_AT);
     assert.equal(release.path, packageRel(entry.id));
   }
@@ -289,7 +289,7 @@ test("seed packages are real, self-contained, useful workflows with English docs
     assert.equal(pkg.id, entry.id);
     assert.equal(pkg.name, entry.name);
     assert.equal(pkg.version, "1.0.0");
-    assert.equal(pkg.minPluginVersion, "0.10.0");
+    assert.equal(pkg.minPluginVersion, "0.11.0");
     assert.equal(pkg.publishedAt, PACKAGE_AT);
     assert.deepEqual(pkg.author, { github: "kanghelyu" });
     assert.equal(pkg.license, spec.license);
@@ -368,7 +368,7 @@ test("seed packages are real, self-contained, useful workflows with English docs
     assert.ok(readme.includes("DeepSeek Flow Studio"));
     assert.ok(readme.includes("Workflow Hub"));
     assert.ok(readme.includes("1.0.0"));
-    assert.ok(readme.includes("0.10.0"));
+    assert.ok(readme.includes("0.11.0"));
     assert.ok(readme.includes(spec.license));
     assert.ok(readme.toLowerCase().includes("opt-in"));
     assert.ok(/privacy|secret/i.test(readme));
@@ -639,7 +639,7 @@ test("tag order and release minPluginVersion drift -> PACKAGE_INDEX_MISMATCH", a
   expectCodes(result, ["PACKAGE_INDEX_MISMATCH"]);
   expectError(result, "PACKAGE_INDEX_MISMATCH", {
     path: packageRel(entry.id),
-    includes: ["minPluginVersion", "0.9.0", "0.10.0"],
+    includes: ["minPluginVersion", "0.9.0", "0.11.0"],
   });
 });
 

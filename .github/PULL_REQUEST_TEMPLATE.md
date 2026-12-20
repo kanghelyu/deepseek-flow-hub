@@ -19,7 +19,7 @@
 | License | `<!-- MIT / Apache-2.0 / CC-BY-4.0 -->` |
 | Category | `<!-- one of the eight allowed categories -->` |
 | Package path(s) | `workflows/<id>/<version>.json` |
-| Studio test run | <!-- input used, result observed, plugin version 0.10.0+ --> |
+| Studio test run | <!-- input used, result observed, plugin version 0.11.0+ --> |
 
 ## Review checklist
 

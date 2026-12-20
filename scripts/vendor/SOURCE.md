@@ -12,7 +12,7 @@ any npm dependency.
 | --- | --- |
 | Upstream repository | [kanghelyu/dsh-deepseek-flow](https://github.com/kanghelyu/dsh-deepseek-flow) |
 | Upstream directory | `lib/` |
-| Upstream plugin version | `0.10.0` (the release that introduces the hub) |
+| Upstream plugin version | `0.11.0` (the release that introduces the hub) |
 | Protocol id | `deepseek-flow-workflow/1` |
 | Vendored on | 2026-12-20 |
 | Upstream license | MIT |

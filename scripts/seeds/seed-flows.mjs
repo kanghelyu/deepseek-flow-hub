@@ -11,7 +11,7 @@
 
 export const SEED_PUBLISHED_AT = "2026-12-20T15:00:00.000Z";
 export const SEED_VERSION = "1.0.0";
-export const SEED_MIN_PLUGIN_VERSION = "0.10.0";
+export const SEED_MIN_PLUGIN_VERSION = "0.11.0";
 export const SEED_AUTHOR = Object.freeze({ github: "kanghelyu" });
 
 export const SEEDS = [

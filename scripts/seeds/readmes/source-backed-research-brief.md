@@ -7,7 +7,7 @@ This workflow is a structured research pipeline for DeepSeek Flow. It frames the
 - **Workflow ID:** `source-backed-research-brief`
 - **Category:** `research`
 - **License:** MIT
-- **Minimum DeepSeek Flow version:** `0.10.0`
+- **Minimum DeepSeek Flow version:** `0.11.0`
 - **Skill:** `DSF-Source-Backed Research Brief`
 
 ## When to use it

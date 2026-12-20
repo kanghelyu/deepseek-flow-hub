@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T15:25:22.820Z",
+  "generatedAt": "2026-12-20T16:04:06.278Z",
   "workflows": [
     {
       "id": "meeting-to-action-brief",
@@ -22,10 +22,10 @@
         {
           "version": "1.0.0",
           "path": "workflows/meeting-to-action-brief/1.0.0.json",
-          "checksum": "45de6fe65434157d1fa8f42ab7b35e2c58d147b45e984c9dd29420e8f7bc3824",
+          "checksum": "3fc0a57d11ce37f27cf983de4ecaf3fbb886edc20059b39e48cb31263ed643b8",
           "size": 22489,
           "publishedAt": "2026-12-20T15:00:00.000Z",
-          "minPluginVersion": "0.10.0"
+          "minPluginVersion": "0.11.0"
         }
       ]
     },
@@ -49,10 +49,10 @@
         {
           "version": "1.0.0",
           "path": "workflows/release-readiness-review/1.0.0.json",
-          "checksum": "6ace683705608b75ca81f1ac1b428b87741e460dffe43ff9e9f3971e636d09b6",
+          "checksum": "8b4ea121627f593f1211692a79d18571ba1bfe5072c83e1c40152b73571cf2b6",
           "size": 27057,
           "publishedAt": "2026-12-20T15:00:00.000Z",
-          "minPluginVersion": "0.10.0"
+          "minPluginVersion": "0.11.0"
         }
       ]
     },
@@ -76,10 +76,10 @@
         {
           "version": "1.0.0",
           "path": "workflows/source-backed-research-brief/1.0.0.json",
-          "checksum": "9c30650ffd49a38912e3229edf50accd80f2fb504526a9251ca95761c757be24",
+          "checksum": "5bfd738fe1ce46432cecd9bd7b03c43e925045e23b1117ba6c95331f24e8a7a5",
           "size": 26221,
           "publishedAt": "2026-12-20T15:00:00.000Z",
-          "minPluginVersion": "0.10.0"
+          "minPluginVersion": "0.11.0"
         }
       ]
     }

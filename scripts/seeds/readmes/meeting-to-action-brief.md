@@ -7,7 +7,7 @@ This workflow separates what was decided from what was merely discussed. It norm
 - **Workflow ID:** `meeting-to-action-brief`
 - **Category:** `writing`
 - **License:** CC-BY-4.0
-- **Minimum DeepSeek Flow version:** `0.10.0`
+- **Minimum DeepSeek Flow version:** `0.11.0`
 - **Skill:** `DSF-Meeting-to-Action Brief`
 
 ## When to use it

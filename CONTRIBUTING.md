@@ -4,7 +4,7 @@ Thank you for sharing a workflow. This repository is a **reviewed catalog**, not
 
 ## Before you upload
 
-1. **Build and test the workflow in DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.10.0` or newer. Make sure it runs end to end on a representative input and produces a useful result.
+1. **Build and test the workflow in DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.0` or newer. Make sure it runs end to end on a representative input and produces a useful result.
 2. **Remove anything private.** Do not include secrets, API keys, tokens, passwords, customer data, private transcripts, internal URLs, or local file paths in node prompts, step instructions, `WORKFLOW.md`, the README, tags, or examples. The plugin strips local paths and session data when packaging (`sanitizePortableFlow`); it cannot know what you typed into prompt text. You are responsible for what you submit.
 3. **Choose a license you can grant.** Allowed licenses are `MIT`, `Apache-2.0`, and `CC-BY-4.0`. Do not submit material you do not own or cannot redistribute (third-party skill text, scraped content, proprietary templates, or copied prompts without a compatible license). You must own the GitHub identity you publish under.
 4. **Pick metadata carefully.** Workflow `id` is permanent and lower-kebab-case (2–48 characters). `name` (2–80 characters) and a single-line `description` (10–280 characters) are shown on cards and in Studio. Choose one category from `general`, `research`, `engineering`, `writing`, `data`, `automation`, `education`, `productivity`, and 1–8 lowercase kebab tags.
@@ -14,7 +14,7 @@ Thank you for sharing a workflow. This repository is a **reviewed catalog**, not
 
 Publishing starts **only from DeepSeek Flow Studio**, never from this website or from a background process.
 
-1. In Studio, open the workflow and use the **manual upload** action in **Workflow Hub**. For a new workflow, confirm the export summary: ID, name, version, description, category, tags, license, README, and the declared `minPluginVersion` (`0.10.0` for the first hub release).
+1. In Studio, open the workflow and use the **manual upload** action in **Workflow Hub**. For a new workflow, confirm the export summary: ID, name, version, description, category, tags, license, README, and the declared `minPluginVersion` (`0.11.0` for the first hub release).
 2. Studio prepares a package and opens a pull request against `kanghelyu/deepseek-flow-hub` under your authenticated GitHub account. The PR adds:
    - `workflows/<id>/<version>.json` — the strict UTF-8 JSON package;
    - an update to `index.json` — either a new workflow entry or an added release under an existing entry.
@@ -28,7 +28,7 @@ Do not open PRs with hand-edited package JSON when you can use the exporter; if 
 
 - **Author identity.** Package `author.github` must be the GitHub account uploading the workflow, and the contributor must be able to merge or authorize the PR from that account. The initial maintainer account is [`@kanghelyu`](https://github.com/kanghelyu). To claim an existing workflow, open a PR from the declared author account or explain the delegated ownership in the PR. Impersonation or submitting someone else's work is grounds for rejection.
 - **One workflow ID = one permanent identity.** `id`, `author`, `license`, and category define the workflow. Do not reuse an existing ID for unrelated content. Do not rename an existing workflow ID; publish a new ID and mark the old one retired instead (retirement policy is set by maintainers).
-- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Seed releases use `1.0.0` and `minPluginVersion` `0.10.0`.
+- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Seed releases use `1.0.0` and `minPluginVersion` `0.11.0`.
 - **New releases of an existing workflow** use a strictly higher semantic version (for example `1.0.1` or `1.1.0`). Versions are unique and listed in ascending semver order; `latest` is the highest version. Do not reuse, delete, or rewrite published versions. A fix is a new package file at a new version path.
 - **Metadata consistency across versions.** All releases of one workflow share the catalog entry's `name`, `description`, `author`, `license`, `category`, and `tags`; the validator requires every package to match those current values. If metadata changes, the PR must update the previous packages to match as well as the new release and `index.json`, and the change must be called out for review. This is necessary because the index stores one metadata set per workflow.
 - **License changes** for an existing workflow require maintainer approval and must be reflected in all packages for that workflow (as with other shared metadata).
