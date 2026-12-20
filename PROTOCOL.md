@@ -84,7 +84,7 @@ Consistency requirements:
 - `flow.skillDisplayName` is a single-line name starting with `DSF-` (for example `DSF-Source-Backed Research Brief`), at most 120 characters. `flow.skillDescription`, when present, is a single-line summary.
 - `flow.language` is `en` or `zh`.
 - `flow.workflowContent` holds the text of the workflow entry document (`WORKFLOW.md`), 1–80,000 characters.
-- `flow.workflowDoc` is a safe relative Markdown path (POSIX separators, ends in `.md`, no leading `/`, no `\`, no `:`, no empty/`.`/`..` segments, each segment ≤ 120 characters, no trailing dot/space).
+- `flow.workflowDoc` is a safe relative Markdown path (POSIX separators, ends in `.md`, no leading `/`, no `\`, no `:`, no `<` `>` `"` `|` `?` `*`, no empty/`.`/`..` segments, each segment ≤ 120 characters, no trailing dot/space, and no Windows reserved device name such as `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, or `LPT1`–`LPT9`, with or without an extension).
 - `flow.docs` binds **every node id** to a distinct safe relative Markdown path (its `STEP.md`). Paths must be unique case-insensitively, must not reuse `workflowDoc` or `SKILL.md`, and there must be no binding for an unknown node. In protocol v1 the complete per-step document content travels inside each node's `data` (`data.instructions` for `input`/`output`/`condition` nodes, `data.prompt` for `agent`/`mapAgent` nodes); `flow.docs` carries the stable paths that `loadFlowDocuments`/`writeFlowDocuments` bind inside the workflow workspace, and `flow.workflowContent` carries the `WORKFLOW.md` text. The validator enforces both the `docs` path rules and the per-node text limit on `data.prompt`/`data.instructions`. The README is the human-facing description; `WORKFLOW.md` and the step documents are the executable instructions.
 
 Node objects:
@@ -152,9 +152,9 @@ Protocol-level rules (`validateHubIndex`):
 - Only `schema`, `generatedAt`, `workflows` at the root; `schema` is `1`; `generatedAt` parses as an ISO timestamp.
 - Each workflow entry has only `id`, `name`, `description`, `author`, `license`, `category`, `tags`, `latest`, `versions`; identity fields follow the same rules as a package.
 - `versions` is non-empty. Each release has only `version`, `path`, `checksum`, `size`, `publishedAt`, `minPluginVersion`.
-- `path` must be a safe relative path of the form `workflows/<id>/<version>.json`, unique case-insensitively.
+- `path` must be a safe relative path of the form `workflows/<id>/<version>.json`, unique case-insensitively. Package paths must not contain `\`, `:`, `?`, `#`, control characters, empty segments, `.` or `..`, and must not start with `/`.
 - `checksum` is 64 lowercase hex characters; `size` is a positive integer no greater than 1 MiB.
-- Versions within a workflow are unique; `latest` equals the highest published version by semantic-version comparison.
+- Versions within a workflow are unique; `latest` must be strict semantic versioning and equal the highest published version by semantic-version comparison.
 - Duplicate workflow ids and duplicate package paths are rejected.
 
 ## 5. Hub repository invariants
@@ -168,7 +168,7 @@ On top of the protocol, [`scripts/validate.mjs`](./scripts/validate.mjs) and CI 
 5. **Package ↔ index consistency.** Entry metadata (`id`, `name`, `description`, `author`, `license`, `category`, `tags`) must equal the package fields, and each release entry (`version`, `publishedAt`, `minPluginVersion`) must equal the package fields. Because entry metadata is shared, all releases of a workflow must carry identical current name/description/author/license/category/tags; a metadata change is a catalog-wide change to that workflow's entry and must be reflected in every released package.
 6. **No stray files.** Every regular file under `workflows/` must be referenced by the index; symlinks and non-regular files are rejected. Case-only path differences are rejected even on case-insensitive filesystems.
 7. **No duplicate ids or versions.** Rejected both by protocol validation and by the repository validator.
-8. **Safe repo paths.** Index paths cannot be absolute, contain `\`, `:`, control characters, empty segments, `.` or `..`, or escape the repository root. `scripts/build-index.mjs` refuses to write outside the repository and never follows symlinks.
+8. **Safe repo paths.** Index paths cannot be absolute, contain `\`, `:`, `?`, `#`, control characters, empty segments, `.` or `..`, or escape the repository root. Markdown document paths inside packages additionally reject `<` `>` `"` `|` `?` `*` and Windows reserved device names. `scripts/build-index.mjs` refuses to write outside the repository and never follows symlinks.
 
 `node scripts/build-index.mjs` deterministically rebuilds `index.json` from the packages on disk: it reads every regular file under `workflows/`, validates each package, requires canonical paths, computes size and SHA-256 from exact bytes, refuses releases whose metadata drifted, and writes 2-space `stableStringify` JSON with a trailing newline. `--check` fails instead of writing if the index is stale or non-canonical.
 
@@ -196,7 +196,7 @@ The site in `site/` only presents the catalog. It never installs, never posts to
 ## 8. Versioning and evolution
 
 - Packages use strict semantic versioning. Published releases are immutable: never edit bytes at an existing release path. Fix a defect by publishing a new version and updating `latest`.
-- Versions must be unique per workflow and listed ascending. `latest` must be the highest semantic version.
+- Versions must be unique per workflow and listed ascending. `latest` must be valid strict semver and equal the highest semantic version.
 - The protocol is versioned by `protocol` in each package and `schema` in `index.json`. Adding fields, changing limits, or altering validation semantics requires a new protocol/schema version introduced upstream in the plugin and re-vendored here; v1 readers reject unknown fields.
 - `minPluginVersion` lets a release declare the oldest plugin expected to run it. This hub's seed releases declare `0.11.0`.
 

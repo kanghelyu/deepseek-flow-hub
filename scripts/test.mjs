@@ -480,6 +480,16 @@ test("latest must name the highest published version", async () => {
   expectError(result, "INDEX_PROTOCOL", { path: "index.json", includes: ["latest", "1.1.0"] });
 });
 
+test("latest must be strict semantic versioning even when a valid release exists", async () => {
+  const { root, id } = await makeTwoReleaseFixture();
+  const index = await readIndex(root);
+  index.workflows.find((entry) => entry.id === id).latest = "1.1";
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectAllCode(result, "INDEX_PROTOCOL", 1);
+  expectError(result, "INDEX_PROTOCOL", { path: "index.json", includes: ["latest", "strict semantic versioning"] });
+});
+
 test("duplicate workflow ids and duplicate versions are rejected", async () => {
   const root = await makeFixture();
   const index = await readIndex(root);
@@ -688,6 +698,43 @@ test("local-only fields are rejected without echoing private values", async () =
   assert.equal(cli.stderr.includes("alice"), false);
 });
 
+test("hardened Markdown doc paths reject Windows device names and unsafe characters", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const pkg = await readPkg(root, rel);
+  const index = await readIndex(root);
+  const release = index.workflows.find((item) => item.id === "source-backed-research-brief").versions[0];
+  const originalFlow = structuredClone(pkg.flow);
+
+  for (const badDoc of ["NUL.md", "notes?.md", "docs/CON/STEP.md", "docs/a<b>.md", "docs/pipe|name.md"]) {
+    pkg.flow = structuredClone(originalFlow);
+    pkg.flow.workflowDoc = badDoc;
+    const stats = await writePkg(root, rel, pkg);
+    Object.assign(release, stats);
+    await writeIndex(root, index);
+    const result = await validateRepository(root);
+    expectAllCode(result, "PACKAGE_PROTOCOL", 1);
+    expectError(result, "PACKAGE_PROTOCOL", {
+      path: rel,
+      includes: ["flow.workflowDoc", "safe relative Markdown path"],
+    });
+  }
+
+  for (const badStep of ["docs/CON/STEP.md", "docs/aux/STEP.md", "01-input/STEP?.md", "01-input/step|name.md"]) {
+    pkg.flow = structuredClone(originalFlow);
+    pkg.flow.docs.input = badStep;
+    const stats = await writePkg(root, rel, pkg);
+    Object.assign(release, stats);
+    await writeIndex(root, index);
+    const result = await validateRepository(root);
+    expectAllCode(result, "PACKAGE_PROTOCOL", 1);
+    expectError(result, "PACKAGE_PROTOCOL", {
+      path: rel,
+      includes: ["flow.docs.input", "safe relative Markdown path"],
+    });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Every release, missing/stray files, unsafe paths
 // ---------------------------------------------------------------------------
@@ -818,6 +865,27 @@ test("traversal and non-canonical package paths are rejected", async () => {
   result = await validateRepository(root);
   assert.equal(result.ok, false);
   assert.ok(result.errors.every((error) => error.code === "INDEX_PROTOCOL"));
+});
+
+test("package paths containing query or fragment characters are rejected", async () => {
+  for (const suffix of ["?download=1", "#fragment"]) {
+    const root = await makeFixture();
+    const index = await readIndex(root);
+    const entry = index.workflows.find((item) => item.id === "source-backed-research-brief");
+    const release = entry.versions[0];
+    const baseline = validateHubIndex(index).length;
+    assert.equal(baseline, 0, "baseline index must be protocol-valid before mutation");
+    release.path = `${packageRel(entry.id)}${suffix}`;
+    await writeIndex(root, index);
+    const protocolErrors = validateHubIndex(index);
+    assert.ok(protocolErrors.length > baseline);
+    assert.ok(protocolErrors.some((message) => /path/.test(message)));
+    const result = await validateRepository(root);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.every((error) => error.code === "INDEX_PROTOCOL"));
+    assert.ok(result.errors.some((error) => /path/.test(error.message)));
+    assert.equal(result.errors.some((error) => error.code === "PACKAGE_MISSING"), false);
+  }
 });
 
 // ---------------------------------------------------------------------------

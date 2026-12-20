@@ -175,9 +175,14 @@ export function validateUploadMetadata(metadata) {
 
 function safeRelativeMarkdownPath(value) {
   if (typeof value !== "string" || !value || value.length > 300 || value !== value.trim() || value.includes("\\") || value.includes(":") || hasBadControl(value)) return false;
+  if (/[<>"|?*]/.test(value)) return false;
   if (value.startsWith("/") || !value.toLowerCase().endsWith(".md")) return false;
   const segments = value.split("/");
-  return segments.every((segment) => segment.length > 0 && segment.length <= 120 && segment !== "." && segment !== ".." && !segment.endsWith(".") && !segment.endsWith(" "));
+  return segments.every((segment) => segment.length > 0 && segment.length <= 120 && segment !== "." && segment !== ".."
+    && !segment.endsWith(".") && !segment.endsWith(" ")
+    // Windows device names (CON, NUL, COM1...) cannot be created as files or
+    // folders even with an extension; reject them in the shared protocol.
+    && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(segment));
 }
 
 function validateFlowForPackage(flow, pkg) {
@@ -472,13 +477,14 @@ export function validateHubIndex(value) {
       if (isValidSemver(release.version) && (!newest || compareSemver(release.version, newest) > 0)) newest = release.version;
     }
     if (new Set(entry.versions.map((release) => release?.version)).size !== entry.versions.length) errors.push(`${where}.versions: duplicate versions are not allowed`);
-    if (isValidSemver(entry.latest) && entry.latest !== newest) errors.push(`${where}.latest: must equal the highest published version (${newest})`);
+    if (!isValidSemver(entry.latest)) errors.push(`${where}.latest: must be strict semantic versioning`);
+    else if (newest && entry.latest !== newest) errors.push(`${where}.latest: must equal the highest published version (${newest})`);
   }
   return [...new Set(errors)];
 }
 
 function safePackagePath(value) {
-  if (typeof value !== "string" || value.length > 200 || value.startsWith("/") || value.includes("\\") || value.includes(":") || CONTROL_RE.test(value)) return false;
+  if (typeof value !== "string" || value.length > 200 || value.startsWith("/") || value.includes("\\") || value.includes(":") || /[?#]/.test(value) || CONTROL_RE.test(value)) return false;
   const segments = value.split("/");
   return segments.length >= 3 && segments.every((segment) => segment && segment !== "." && segment !== "..");
 }
