@@ -212,6 +212,7 @@ function validateFlowForPackage(flow, pkg) {
   if (!isText(flow.workflowContent, 1, HUB_LIMITS.nameDocumentLength)) errors.push(`flow.workflowContent: provide the WORKFLOW.md entry document (1-${HUB_LIMITS.nameDocumentLength} characters)`);
   const workflowDoc = flow.workflowDoc;
   if (!safeRelativeMarkdownPath(workflowDoc)) errors.push("flow.workflowDoc: use a safe relative Markdown path");
+  else if (workflowDoc.toLowerCase() === "skill.md") errors.push("flow.workflowDoc: must not be SKILL.md");
   if (!isPlainObject(flow.docs)) {
     errors.push("flow.docs: include a STEP.md binding for every node");
   } else {

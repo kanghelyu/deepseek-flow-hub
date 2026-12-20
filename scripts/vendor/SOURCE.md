@@ -19,7 +19,7 @@ any npm dependency.
 
 | Vendored file | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `hub-protocol.js` | 25776 | `9285101f71aa8a04586597e162c143407883ab519510cca55ce44154cf29bcb4` |
+| `hub-protocol.js` | 25884 | `9da2442f9a0e50caf23f3659d2305faf054439b5206f10a698ca16639664df0e` |
 | `flow-validation.js` | 5847 | `6410e58d2f8737c96c9857a0e437cee678ebd6d9e06f15cfdb4102f3d2357d80` |
 | `condition-gates.js` | 4352 | `7932da659d5790e4f2f4951035000b14eb7816ecd0222205835aad6058ae253f` |
 | `graph-analysis.js` | 5149 | `d27ea7895c789c77602fedd8cf0e51c2f216166e374c02e5f63484a439f42314` |
