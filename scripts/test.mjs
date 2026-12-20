@@ -103,6 +103,12 @@ async function readIndex(root) {
   return readJson(indexPathIn(root));
 }
 
+function latestReleaseTime(index) {
+  return Math.max(
+    ...index.workflows.flatMap((entry) => entry.versions.map((release) => Date.parse(release.publishedAt))),
+  );
+}
+
 /** Writes a canonically formatted index so format-only errors never interfere. */
 async function writeIndex(root, index) {
   await writeFile(indexPathIn(root), canonicalIndexText(index), "utf8");
@@ -152,7 +158,7 @@ async function makeTwoReleaseFixture() {
     checksum: stats.checksum,
     size: stats.size,
   });
-  index.generatedAt = "2026-12-20T15:10:00.000Z";
+  index.generatedAt = new Date(latestReleaseTime(index) + 60_000).toISOString();
   await writeIndex(root, index);
 
   return { root, id, baseRel, newRel, next };
@@ -218,18 +224,19 @@ function expectAllCode(result, code, count) {
 // Published catalog
 // ---------------------------------------------------------------------------
 
-test("published catalog validates: 3 workflows, 3 releases, zero errors/warnings", async () => {
+test("published catalog validates with zero errors/warnings", async () => {
   const result = await validateRepository(REPO_ROOT);
   expectOk(result);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.warnings, []);
-  assert.equal(result.stats.workflows, 3);
-  assert.equal(result.stats.releases, 3);
-  assert.equal(result.stats.packagesVerified, 3);
+  const index = await readIndex(REPO_ROOT);
+  const releaseCount = index.workflows.reduce((sum, entry) => sum + entry.versions.length, 0);
+  assert.equal(result.stats.workflows, index.workflows.length);
+  assert.equal(result.stats.releases, releaseCount);
+  assert.equal(result.stats.packagesVerified, releaseCount);
   assert.equal((await import("./vendor/hub-protocol.js")).HUB_LIMITS.indexBytes, 2 * 1024 * 1024);
   assert.equal((await import("./vendor/hub-protocol.js")).HUB_LIMITS.packageBytes, 1024 * 1024);
 
-  const index = await readIndex(REPO_ROOT);
   assert.equal(result.stats.packageBytes, index.workflows.reduce(
     (sum, entry) => sum + entry.versions.reduce((inner, release) => inner + release.size, 0),
     0,
@@ -244,18 +251,26 @@ test("index.json is canonical, sorted, and contains only protocol-valid entries"
   assert.equal(index.schema, 1);
   assert.equal(index.generatedAt, new Date(index.generatedAt).toISOString(), "generatedAt must be a canonical UTC timestamp");
   assert.ok(index.generatedAt >= PACKAGE_AT, "generatedAt must not precede a release publishedAt");
-  assert.deepEqual(
-    index.workflows.map((entry) => entry.id),
-    ["meeting-to-action-brief", "release-readiness-review", "source-backed-research-brief"],
-  );
+  const ids = index.workflows.map((entry) => entry.id);
+  assert.deepEqual(ids, [...ids].sort(), "workflows must be sorted by id");
   assert.deepEqual(validateHubIndex(index), []);
 
-  const expectedIds = ["meeting-to-action-brief", "release-readiness-review", "source-backed-research-brief"];
-  assert.deepEqual([...index.workflows].map((entry) => entry.id).sort(), expectedIds);
+  const expectedSeedIds = Object.keys(SEEDS).sort();
+  for (const id of expectedSeedIds) assert.ok(ids.includes(id), `seed workflow ${id} is missing from the catalog`);
   for (const entry of index.workflows) {
-    assert.deepEqual(entry.author, { github: "kanghelyu" });
+    assert.equal(typeof entry.author.github, "string");
+    assert.ok(entry.author.github.length > 0);
     assert.ok(HUB_CATEGORIES.includes(entry.category));
     assert.ok(HUB_LICENSES.includes(entry.license));
+    assert.ok(entry.versions.length >= 1);
+    assert.equal(entry.versions[entry.versions.length - 1].version, entry.latest);
+    for (const release of entry.versions) {
+      assert.equal(release.path, `workflows/${entry.id}/${release.version}.json`);
+    }
+  }
+  for (const id of expectedSeedIds) {
+    const entry = index.workflows.find((item) => item.id === id);
+    assert.deepEqual(entry.author, { github: "kanghelyu" });
     assert.equal(entry.latest, "1.0.0");
     assert.equal(entry.versions.length, 1);
     const release = entry.versions[0];
@@ -270,9 +285,9 @@ test("seed packages are real, self-contained, useful workflows with English docs
   const index = await readIndex(REPO_ROOT);
   assert.equal(Object.keys(SEEDS).length, 3);
 
-  for (const entry of index.workflows) {
-    const spec = SEEDS[entry.id];
-    assert.ok(spec, `unexpected seed ${entry.id}`);
+  for (const [id, spec] of Object.entries(SEEDS)) {
+    const entry = index.workflows.find((item) => item.id === id);
+    assert.ok(entry, `seed ${id} is missing from the catalog`);
     assert.equal(entry.name, spec.name);
     assert.equal(entry.category, spec.category);
     assert.equal(entry.license, spec.license);
@@ -389,10 +404,12 @@ test("seed packages are real, self-contained, useful workflows with English docs
 
 test("each seed has distinct identity, category mix, and allowed license", async () => {
   const index = await readIndex(REPO_ROOT);
-  assert.equal(new Set(index.workflows.map((entry) => entry.id)).size, 3);
-  assert.equal(new Set(index.workflows.map((entry) => entry.license)).size, 3);
+  const seeds = Object.keys(SEEDS).map((id) => index.workflows.find((entry) => entry.id === id));
+  assert.ok(seeds.every(Boolean), "all seed workflows must remain in the catalog");
+  assert.equal(new Set(seeds.map((entry) => entry.id)).size, 3);
+  assert.equal(new Set(seeds.map((entry) => entry.license)).size, 3);
   assert.deepEqual(
-    [...new Set(index.workflows.map((entry) => entry.category))].sort(),
+    [...new Set(seeds.map((entry) => entry.category))].sort(),
     ["engineering", "research", "writing"],
   );
   for (const entry of index.workflows) {
@@ -527,18 +544,19 @@ test("generatedAt older than a release publishedAt -> INDEX_GENERATED_AT", async
   index.generatedAt = "2026-12-20T14:59:59.000Z";
   await writeIndex(root, index);
   const result = await validateRepository(root);
-  expectAllCode(result, "INDEX_GENERATED_AT", 3);
+  expectAllCode(result, "INDEX_GENERATED_AT", index.workflows.length);
   for (const entry of result.errors) {
     assert.match(entry.message, /older than/);
-    assert.match(entry.message, /2026-12-20T15:00:00\.000Z/);
+    assert.match(entry.message, /publishedAt/);
   }
+  assert.ok(result.errors.some((entry) => entry.message.includes("2026-12-20T15:00:00.000Z")));
 });
 
 test("non-canonical release publishedAt -> RELEASE_TIMESTAMP (plus index metadata mismatch)", async () => {
   const root = await makeFixture();
   const index = await readIndex(root);
-  index.generatedAt = "2026-12-20T16:00:00.000Z";
-  index.workflows[0].versions[0].publishedAt = "2026-12-20T15:00:00Z";
+  index.generatedAt = new Date(latestReleaseTime(index) + 60_000).toISOString();
+  index.workflows.find((item) => item.id === "meeting-to-action-brief").versions[0].publishedAt = "2026-12-20T15:00:00Z";
   await writeIndex(root, index);
 
   const result = await validateRepository(root);
@@ -898,10 +916,11 @@ test("fresh build is deterministic and --check guards canonical formatting", asy
 
   const first = runCli(BUILD, ["--root", root]);
   assert.equal(first.status, 0, first.stderr);
-  assert.match(first.stdout, /PASS\s+Wrote index\.json: 3 workflows, 3 releases/);
   const bytes1 = await readFile(indexPathIn(root));
   const index = JSON.parse(bytes1.toString("utf8"));
-  assert.equal(index.generatedAt, "2026-12-20T15:00:00.000Z", "first build uses the newest publishedAt");
+  const releaseCount = index.workflows.reduce((sum, entry) => sum + entry.versions.length, 0);
+  assert.match(first.stdout, new RegExp(`PASS\\s+Wrote index\\.json: ${index.workflows.length} workflows, ${releaseCount} releases`));
+  assert.equal(index.generatedAt, new Date(latestReleaseTime(index)).toISOString(), "first build uses the newest publishedAt");
   assert.equal(bytes1.toString("utf8"), canonicalIndexText(index));
   assert.equal(runCli(VALIDATE, ["--root", root]).status, 0);
 
@@ -1051,7 +1070,7 @@ test("CLI exit codes and output contracts: help, JSON, usage errors, broken cata
   assert.equal(good.status, 0, good.stderr);
   const goodJson = JSON.parse(good.stdout);
   assert.equal(goodJson.ok, true);
-  assert.equal(goodJson.stats.workflows, 3);
+  assert.equal(goodJson.stats.workflows, (await readIndex(REPO_ROOT)).workflows.length);
   assert.equal(goodJson.root, REPO_ROOT);
   assert.equal(good.stderr, "");
 
