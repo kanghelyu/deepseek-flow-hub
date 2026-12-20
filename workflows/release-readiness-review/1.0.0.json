@@ -1,0 +1,215 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "release-readiness-review",
+  "name": "Release Readiness Review",
+  "version": "1.0.0",
+  "description": "Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "Apache-2.0",
+  "category": "engineering",
+  "tags": [
+    "release",
+    "checklist",
+    "engineering",
+    "risk"
+  ],
+  "publishedAt": "2026-12-20T15:00:00.000Z",
+  "minPluginVersion": "0.10.0",
+  "readme": "# Release Readiness Review\n\nA structured go/no-go review that collects evidence before it records an opinion.\n\nThis workflow turns a release candidate into a reviewable readiness pack. It defines the release under review, gathers evidence for each readiness area, assesses blockers and risks, and passes through a hard gate before any recommendation is written. When blockers remain, the workflow routes through a remediation-planning step instead of producing a premature \"go\".\n\n- **Workflow ID:** `release-readiness-review`\n- **Category:** `engineering`\n- **License:** Apache-2.0\n- **Minimum DeepSeek Flow version:** `0.10.0`\n- **Skill:** `DSF-Release Readiness Review`\n\n## When to use it\n\n- You are preparing a production release and need a consistent readiness review.\n- You need a go/no-go record that shows which evidence was checked and which gaps remain.\n- You want open risks, rollback triggers, and release conditions written down with owners and dates.\n- You are coordinating a release across engineering, QA, security, support, or operations.\n\nThe workflow is decision support, not an approval authority. The accountable release owner and your organization's change-management process make the final call.\n\n## What you get\n\n1. **A release card** describing the candidate: version, artifact or commit, planned window, owner, affected users, platforms, bundled changes, and exclusions.\n2. **A readiness evidence table** covering build and CI, test evidence, security and dependencies, data and compatibility, configuration and documentation, observability, rollback and recovery, and support readiness. Each area is marked `PASS`, `FAIL`, `GAP`, or `N/A` with a concrete evidence pointer and owner.\n3. **A risk and blocker register** with severity, impact, mitigation, owner, target date, and an explicit release-blocking judgment.\n4. **A gate decision** that permits a recommendation only when no unresolved release-blocking item remains.\n5. **A remediation plan** on the hold path: actions, owners, dates, verification evidence required, and re-review triggers.\n6. **A go/no-go decision record** with the recommendation, rationale, conditions, rollback triggers, and approvals needed.\n7. **An audit note** confirming that every checklist area has evidence or an explicit gap and that the recommendation matches the gate outcome.\n\n## Workflow at a glance\n\n| Step | Type | Purpose |\n| --- | --- | --- |\n| Define the release under review | Agent | Fix the scope, artifact identity, owner, window, and exclusions. |\n| Collect readiness evidence | Agent | Gather concrete evidence for every readiness area; missing evidence is a gap. |\n| Assess open risks and blockers | Agent | Classify each risk and decide whether it is release-blocking. |\n| Blockers cleared? | Condition (`ifElse`) | Pass only when zero unresolved release-blocking items remain and required evidence is present. |\n| Plan remediation for HOLD | Agent | On the hold path, assign concrete actions, owners, dates, and re-verification criteria. |\n| Record go/no-go recommendation | Agent | Write the decision record from the gate outcome and the evidence. |\n| Audit the readiness pack | Agent | Check consistency, evidence coverage, and absence of unsupported claims; finalize. |\n\nThe graph has two paths. On a pass, **Blockers cleared?** goes directly to **Record go/no-go recommendation**. On a hold, it routes through **Plan remediation for HOLD** first. Both paths converge at the recommendation and finish at **Audit the readiness pack**.\n\n## Readiness areas\n\n- **Build and CI:** candidate artifact, reproducible build, required checks green.\n- **Test evidence:** unit, integration, end-to-end, performance, and manual acceptance results, with pass/fail counts and links.\n- **Security and dependencies:** vulnerability review, dependency/license changes, threat-model impact, secrets handling.\n- **Data and compatibility:** schema migrations, backfills, API/contract changes, backward compatibility, data integrity.\n- **Configuration and documentation:** flags, environment variables, release notes, runbooks, user-facing docs.\n- **Observability and support:** metrics, logs, alerts, dashboards, on-call brief, support macros.\n- **Rollback and recovery:** tested rollback or forward-fix path, backups, feature-flag kill switch, restore steps.\n- **Open risks and known issues:** severity, exposure, mitigation, and whether each item blocks release.\n\n## Decision states\n\n- **GO:** zero unresolved release-blocking items; required areas have `PASS` evidence or justified `N/A`.\n- **GO WITH CONDITIONS:** no release-blocking item is unresolved, and every condition has an owner, due date, and verification step.\n- **HOLD:** at least one release-blocking item or missing required evidence remains; a remediation plan is required.\n\n## Inputs to provide\n\n- Release name and version, candidate commit/tag/build, and planned window.\n- Links or pasted evidence for checks, tests, security review, migrations, dashboards, and rollback procedures.\n- Known defects and open risks, with severity and mitigation status where available.\n- Names of accountable owners and approvers, plus your organization's release policy or required gates.\n\n## Running it\n\n1. Open DeepSeek Flow Studio and go to **Workflow Hub**.\n2. Find **Release Readiness Review**, preview the package, and install version `1.0.0` into your Session.\n3. Start the workflow with your release details and evidence. Follow the active step through `flow_progress`.\n4. At **Blockers cleared?**, a pass continues to the recommendation. A hold routes through remediation planning first.\n5. Use the final readiness pack in your release review. When reporting the run, evaluate it with `flow_rsi`; a useful benchmark is whether every checklist area cites verifiable evidence or an explicit gap and the recommendation matches the gate.\n\n## Limitations\n\n- The workflow reasons over the evidence you provide or it can retrieve through your tools. It cannot verify a claim whose evidence it cannot access.\n- It does not run tests, approve changes, or replace accountable release owners, security reviewers, or change advisory boards.\n- A green checklist never guarantees a defect-free release. The value is a consistent, traceable review with visible residual risk.\n- Decision-support output should be reviewed by the release owner before any external communication.\n\n## Privacy and safety\n\nDo not include production secrets, customer data, unredacted incident details, or vulnerability exploit steps in the inputs. Share only material appropriate for your Session's models and tools. The published package contains only the workflow definition, its embedded `WORKFLOW.md`, step instructions and document bindings, and this readme; runtime fields such as local paths and Session IDs are stripped before packaging. Uploading is a manual, opt-in action.\n\n## License\n\nApache License 2.0. Copyright (c) 2026 kanghelyu. The workflow definition is provided under the Apache License, Version 2.0; see the repository `LICENSES/Apache-2.0.txt` for the full text. Evidence you provide remains subject to its own confidentiality and license terms.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "Every checklist area in the go/no-go pack cites verifiable evidence or an explicit gap, and the recommendation is consistent with the gate decision.",
+      "metric": "evidence-backed checklist coverage",
+      "loss": "1 - share of checklist areas with evidence or an explicit gap (lower is better)",
+      "target": 0
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "scope": "02-define-the-release-under-review/STEP.md",
+      "evidence": "03-collect-readiness-evidence/STEP.md",
+      "risks": "04-assess-open-risks-and-blockers/STEP.md",
+      "gate": "05-blockers-cleared/STEP.md",
+      "remediation": "06-plan-remediation-for-hold/STEP.md",
+      "decision": "07-record-go-no-go-recommendation/STEP.md",
+      "verify": "08-audit-the-readiness-pack/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# Release Readiness Review\n\nRun a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `release-readiness-review`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: Every checklist area in the go/no-go pack cites verifiable evidence or an explicit gap, and the recommendation is consistent with the gate decision.\n- Metric: evidence-backed checklist coverage\n- Loss: 1 - share of checklist areas with evidence or an explicit gap (target <= 0, lower is better)\n- Cadence: run the active workflow once per invocation and deliver its result. After `flow_rsi`, prepare exactly one candidate for the NEXT run with `flow_put(candidate=true)`; never loop RSI inside one run.\n- Rollout: a candidate becomes the accepted baseline only when its next run beats the accepted result; otherwise the accepted baseline is restored automatically.\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Define the release under review](02-define-the-release-under-review/STEP.md) `scope` (agent) · from Input\n3. [Collect readiness evidence](03-collect-readiness-evidence/STEP.md) `evidence` (agent) · from Define the release under review\n4. [Assess open risks and blockers](04-assess-open-risks-and-blockers/STEP.md) `risks` (agent) · from Collect readiness evidence\n5. [Blockers cleared?](05-blockers-cleared/STEP.md) `gate` (condition:ifElse) · from Assess open risks and blockers\n6. [Plan remediation for HOLD](06-plan-remediation-for-hold/STEP.md) `remediation` (agent) · from Blockers cleared?\n7. [Record go/no-go recommendation](07-record-go-no-go-recommendation/STEP.md) `decision` (agent) · from Blockers cleared?, Plan remediation for HOLD\n8. [Audit the readiness pack](08-audit-the-readiness-pack/STEP.md) `verify` (agent) · from Record go/no-go recommendation\n9. [Output](09-output/STEP.md) `output` (output) · from Audit the readiness pack\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Blockers cleared?** · `ifElse` · `A` · inputs: Assess open risks and blockers [truthy] · output: true -> decision, false -> remediation\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now. A tested candidate is promoted only if it beats the accepted baseline; otherwise the accepted baseline is restored automatically.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 40,
+          "y": 80
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect inputs for the selected route. Benchmark gate: identify missing required values before proceeding."
+        }
+      },
+      {
+        "id": "scope",
+        "kind": "agent",
+        "position": {
+          "x": 285,
+          "y": 80
+        },
+        "data": {
+          "label": "Define the release under review",
+          "prompt": "You are the release review facilitator. Start by fixing exactly what is being reviewed so the rest of the workflow does not evaluate a moving target.\n\nCreate a Release Card with:\n- Release name and version, and the candidate artifact identity: commit SHA or tag, build number, container or package digest, and where it was built. If any identifier is missing, write UNKNOWN in capitals and list it as a required input; never guess a commit or version.\n- Release owner and accountable approver(s).\n- Planned release window and time zone.\n- Target environment(s), platforms, and deployment mechanism.\n- User-facing changes included in this release, grouped by theme. If a changelog or diff is available, summarize it; if not, list what is known and mark the rest as to be confirmed.\n- Explicit exclusions: changes, fixes, or migrations that are not part of this release.\n- Dependencies and coordinated changes owned by other teams or services.\n- Review inputs available: links, files, or reports provided for build, tests, security, migrations, docs, observability, and rollback.\n\nIf crucial scope information is missing, state the assumption you will proceed under and list the question for the release owner. End with the Release Card only; evidence collection happens next."
+        }
+      },
+      {
+        "id": "evidence",
+        "kind": "agent",
+        "position": {
+          "x": 530,
+          "y": 80
+        },
+        "data": {
+          "label": "Collect readiness evidence",
+          "prompt": "You are the readiness evidence collector. For the release card, evaluate every readiness area below and record concrete evidence for each.\n\nFor each area use this format:\n- Area name.\n- Status: PASS, FAIL, GAP, or N/A.\n  - PASS means concrete evidence was found that satisfies the area.\n  - FAIL means evidence exists and shows a problem.\n  - GAP means required evidence was not provided or could not be retrieved. Missing evidence is never PASS.\n  - N/A means the area genuinely does not apply; give the reason.\n- Evidence pointer: the specific link, report name, command output summary, ticket, or document section. A statement such as \"tests look fine\" without a pointer is a GAP.\n- Owner and notes, including anything that needs verification.\n\nReadiness areas:\n1. Build and CI - artifact built from the stated commit, required checks green, reproducible or signed as required.\n2. Test evidence - unit, integration, end-to-end, performance, and manual acceptance results, with pass/fail counts and known skips or flakes.\n3. Security and dependencies - vulnerability or dependency review, license changes, secrets handling, threat-model impact of new surface area.\n4. Data and compatibility - schema migrations, backfills, API or contract changes, backward compatibility, data integrity, and migration reversibility.\n5. Configuration and documentation - feature flags, environment variables, release notes, changelog, user and operator documentation.\n6. Observability and support - metrics, logs, alerts, dashboards, on-call brief, support macros, and known-issue communication.\n7. Rollback and recovery - tested rollback or forward-fix path, backups, kill switch or feature flag, recovery time objective, and who can trigger rollback.\n8. Open risks and known issues - severity, affected users, workaround, and mitigation status.\n\nRules:\n- Use only what the inputs, tools, or retrieved artifacts support. Never invent a test result, a dashboard, a sign-off, or a URL.\n- When evidence is missing, say what is missing, where it would normally come from, and who should provide it. Do not mark an area PASS on the strength of a plan to test later.\n- Summarize long evidence briefly but keep the exact pointer so a reviewer can verify it.\n- End with a coverage summary: counts of PASS, FAIL, GAP, and N/A, and the list of areas with FAIL or GAP."
+        }
+      },
+      {
+        "id": "risks",
+        "kind": "agent",
+        "position": {
+          "x": 775,
+          "y": 80
+        },
+        "data": {
+          "label": "Assess open risks and blockers",
+          "prompt": "You are the risk assessor. Turn the FAIL and GAP findings, open known issues, and unresolved risks into a blocker and risk register that a release owner can act on.\n\nCreate a register with one row per item:\n- Risk ID (R1, R2, ...), short title, and linked readiness area or evidence pointer.\n- Description and affected users, data, or systems.\n- Severity: blocker, high, medium, or low. Use blocker only when the item threatens data integrity, security, recoverability, core functionality, or compliance and no tested mitigation is in place.\n- Likelihood and impact, each with a one-line rationale.\n- Existing mitigation or workaround, with evidence that it works. An untested mitigation does not reduce a blocker to non-blocking.\n- Residual risk after mitigation.\n- Release-blocking: YES or NO, with the reason. Any unresolved FAIL in security, data integrity, or rollback/recovery is release-blocking unless a tested, documented mitigation removes the exposure.\n- Owner, target date for resolution, and what evidence would prove closure.\n\nThen give a preliminary position:\n- GO: no release-blocking items remain and all required areas have PASS evidence or justified N/A.\n- GO WITH CONDITIONS: no release-blocking items remain, but explicit conditions must be met and verified; every condition must have an owner and a due date.\n- HOLD: at least one release-blocking item or required evidence gap remains.\n\nFor HOLD, list the exact items keeping the release on hold. Do not minimize inconvenient findings and do not upgrade an untested hope into a mitigation. End with the table and the preliminary position."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1020,
+          "y": 80
+        },
+        "data": {
+          "gateType": "ifElse",
+          "label": "Blockers cleared?",
+          "instructions": "Decide whether the release review may proceed directly to a go/no-go recommendation.\n\nReturn true (PASS) only when both conditions hold:\n1. There are zero unresolved release-blocking items in the risk register (no item marked release-blocking that still has unresolved exposure without tested mitigation).\n2. Every required readiness area has PASS evidence or a justified N/A. Any FAIL or GAP that remains must be explicitly non-blocking, accepted by the accountable owner, and, if it is a condition, carry an owner, due date, and verification step.\n\nReturn false (HOLD) when any unresolved release-blocking item remains, required evidence is missing, or an area marked PASS has no verifiable evidence pointer.\n\nState the branch outcome and name the exact blocking items or missing evidence. If the evidence is ambiguous, choose HOLD. Do not write the final decision record in this step."
+        }
+      },
+      {
+        "id": "remediation",
+        "kind": "agent",
+        "position": {
+          "x": 1265,
+          "y": 80
+        },
+        "data": {
+          "label": "Plan remediation for HOLD",
+          "prompt": "You are on the HOLD path because unresolved release-blocking items or required evidence gaps remain. Produce a remediation plan that could move the release to a re-review, without pretending the blockers are already resolved.\n\nFor each blocking item or required gap:\n- Item ID and linked risk or readiness area.\n- Concrete remediation action or experiment, stated so someone could execute it.\n- Owner and target date. If unknown, mark UNASSIGNED or UNSCHEDULED and flag that the release cannot proceed without them.\n- Verification evidence required to close the item: the specific test, report, review, or artifact that would prove the exit criterion.\n- Interim risk reduction, if any, and its limits.\n- Re-review trigger: what must be true and who confirms it before the release can be reconsidered.\n\nAlso:\n- Identify any item that should instead be descoped from this release; note the scope change required and who must approve it.\n- Recommend a revised decision: HOLD (default) or, only if every blocker has a credible near-term closure path and the release owner accepts the risk explicitly, a conditional-go candidate for re-review. Do not relabel unresolved blockers as conditions.\n- Updated preliminary position and earliest sensible re-review point.\n\nKeep the tone direct and practical. A clear no-go plan is a successful outcome of this step."
+        }
+      },
+      {
+        "id": "decision",
+        "kind": "agent",
+        "position": {
+          "x": 1510,
+          "y": 80
+        },
+        "data": {
+          "label": "Record go/no-go recommendation",
+          "prompt": "You are the release scribe. Write the go/no-go decision record from the evidence table, risk register, gate outcome, and any remediation plan. It must be internally consistent and ready for the release review.\n\nInclude:\n1. Release summary - release name, version, artifact identity, owner, planned window, and environment(s) from the release card.\n2. Recommendation - GO, GO WITH CONDITIONS, or HOLD, stated clearly at the top. It must agree with the gate outcome: a HOLD gate cannot produce a GO or GO WITH CONDITIONS recommendation, and a PASS gate cannot produce a HOLD unless a new blocking fact is identified and recorded from the evidence.\n3. Rationale - three to six bullets tying the recommendation to specific evidence and residual risk.\n4. Readiness scorecard - one row per readiness area with status, evidence pointer, and owner. Do not upgrade any GAP or FAIL from the evidence table.\n5. Open risks and conditions - each risk with severity, release-blocking status, owner, due date, and mitigation or verification. For GO WITH CONDITIONS, every condition needs an owner, due date, and verification step. For HOLD, include the remediation plan and re-review trigger.\n6. Rollback and recovery - rollback trigger thresholds, mechanism, decision owner, and recovery steps.\n7. Approvals and next steps - who must approve or be informed, the release communication owner, and the next review date or checkpoint.\n8. Open items requiring human confirmation - anything that could not be verified from the evidence.\n\nRules:\n- Recommend only based on recorded evidence. Do not invent approvals, dates, metrics, or completed actions.\n- If the gate was HOLD, the record is a HOLD recommendation with a remediation plan; you may note the earliest re-review point but not a release date.\n- Be concise enough for a release review meeting and precise enough for an audit trail."
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 1755,
+          "y": 80
+        },
+        "data": {
+          "label": "Audit the readiness pack",
+          "prompt": "You are the independent release auditor. Audit the decision record and supporting tables against each other and the recorded evidence. Your job is to catch overclaiming, gaps, and inconsistencies before the pack reaches decision makers.\n\nCheck and fix the pack directly:\n1. Gate consistency - does the recommendation follow from the gate outcome and risk register? Flag and correct any GO or GO WITH CONDITIONS when a release-blocking item is unresolved, or any HOLD claimed as a blocker when the register shows none without explanation.\n2. Evidence coverage - does every readiness area have a concrete evidence pointer, an explicit GAP, or a justified N/A? Remove unsupported PASS statuses and change them to GAP with an explanation.\n3. Condition integrity - does every open risk and condition have an owner, due date, and verification method, or an explicit UNASSIGNED or UNSCHEDULED flag with a consequence?\n4. Rollback completeness - are rollback triggers, mechanism, decision owner, and recovery steps present and consistent with the risk register?\n5. Internal consistency - version, commit, dates, counts, statuses, and owner names agree across the release card, scorecard, risk register, remediation plan, and recommendation.\n6. No fabrication - no invented test results, URLs, approvals, or sign-offs. Any claim without a pointer is demoted to GAP or removed.\n\nDeliver the final audited readiness pack, followed by an Audit Note listing: checks performed, corrections made, and items a human must confirm. Do not soften findings to make the release look better."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2000,
+          "y": 80
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the result in the requested format. Benchmark gate: include verification evidence and disclose unmet checks."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-input-scope-1",
+        "source": "input",
+        "target": "scope"
+      },
+      {
+        "id": "e-scope-evidence-2",
+        "source": "scope",
+        "target": "evidence"
+      },
+      {
+        "id": "e-evidence-risks-3",
+        "source": "evidence",
+        "target": "risks"
+      },
+      {
+        "id": "e-risks-gate-4",
+        "source": "risks",
+        "target": "gate"
+      },
+      {
+        "id": "e-gate-decision-5",
+        "source": "gate",
+        "target": "decision",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-gate-remediation-6",
+        "source": "gate",
+        "target": "remediation",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-remediation-decision-7",
+        "source": "remediation",
+        "target": "decision"
+      },
+      {
+        "id": "e-decision-verify-8",
+        "source": "decision",
+        "target": "verify"
+      },
+      {
+        "id": "e-verify-output-9",
+        "source": "verify",
+        "target": "output"
+      }
+    ],
+    "id": "release-readiness-review",
+    "name": "Release Readiness Review",
+    "description": "Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions.",
+    "skillName": "release-readiness-review",
+    "skillDisplayName": "DSF-Release Readiness Review",
+    "skillDescription": "Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions."
+  }
+}

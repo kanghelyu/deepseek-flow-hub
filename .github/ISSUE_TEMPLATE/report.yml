@@ -1,0 +1,51 @@
+name: Report a catalog or site problem
+description: Report an inaccurate listing, broken README/link, attribution concern, or non-security website problem.
+title: "[Report] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for **non-security** catalog, metadata, documentation, or website problems. For vulnerabilities, leaked credentials, or suspected malicious workflows, **do not post details here** — use private vulnerability reporting from the Security tab or [the security template](https://github.com/kanghelyu/deepseek-flow-hub/security/advisories/new).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is this?
+      options:
+        - Incorrect or misleading workflow metadata/README
+        - Broken link, download path, or checksum/size display
+        - Attribution, ownership, or license concern
+        - Website bug or accessibility issue
+        - Review policy or process concern
+        - Other non-security issue
+    validations:
+      required: true
+  - type: input
+    id: affected
+    attributes:
+      label: Affected workflow or page
+      description: Workflow ID/version, URL, or file path.
+      placeholder: e.g. source-backed-research-brief @ 1.0.0 or https://kanghelyu.github.io/deepseek-flow-hub/
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What is wrong?
+      description: Describe the observed problem and why it matters. Do not include secrets or private data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or reproduction (optional)
+      description: Screenshots, commands, or links that help reproduce the issue without exposing private data.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: This report contains no security vulnerability details, credentials, or private data; I understand sensitive security matters must go through private reporting.
+          required: true

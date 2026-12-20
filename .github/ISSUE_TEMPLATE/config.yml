@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/kanghelyu/deepseek-flow-hub/security/advisories/new
+    about: Do not disclose vulnerabilities, leaked credentials, or malicious packages in public issues. Use private vulnerability reporting.
+  - name: DeepSeek Flow plugin issues and installations
+    url: https://github.com/kanghelyu/dsh-deepseek-flow/issues
+    about: For problems installing the plugin, Studio Workflow Hub behavior, or package installation, open an issue in the plugin repository.
+  - name: Catalog and protocol documentation
+    url: https://kanghelyu.github.io/deepseek-flow-hub/
+    about: Browse the public catalog, workflow READMEs, protocol, and review policy.

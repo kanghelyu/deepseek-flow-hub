@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-20T15:25:22.820Z",
+  "workflows": [
+    {
+      "id": "meeting-to-action-brief",
+      "name": "Meeting-to-Action Brief",
+      "description": "Turn meeting notes or a transcript into a traceable decision log, owner-assigned action items, and a concise follow-up brief.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "CC-BY-4.0",
+      "category": "writing",
+      "tags": [
+        "meetings",
+        "actions",
+        "writing",
+        "brief"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/meeting-to-action-brief/1.0.0.json",
+          "checksum": "45de6fe65434157d1fa8f42ab7b35e2c58d147b45e984c9dd29420e8f7bc3824",
+          "size": 22489,
+          "publishedAt": "2026-12-20T15:00:00.000Z",
+          "minPluginVersion": "0.10.0"
+        }
+      ]
+    },
+    {
+      "id": "release-readiness-review",
+      "name": "Release Readiness Review",
+      "description": "Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "Apache-2.0",
+      "category": "engineering",
+      "tags": [
+        "release",
+        "checklist",
+        "engineering",
+        "risk"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/release-readiness-review/1.0.0.json",
+          "checksum": "6ace683705608b75ca81f1ac1b428b87741e460dffe43ff9e9f3971e636d09b6",
+          "size": 27057,
+          "publishedAt": "2026-12-20T15:00:00.000Z",
+          "minPluginVersion": "0.10.0"
+        }
+      ]
+    },
+    {
+      "id": "source-backed-research-brief",
+      "name": "Source-Backed Research Brief",
+      "description": "Turn a research question into a cited brief with an evidence log, an explicit sufficiency gate, and honest uncertainty.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MIT",
+      "category": "research",
+      "tags": [
+        "research",
+        "sources",
+        "brief",
+        "citations"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/source-backed-research-brief/1.0.0.json",
+          "checksum": "9c30650ffd49a38912e3229edf50accd80f2fb504526a9251ca95761c757be24",
+          "size": 26221,
+          "publishedAt": "2026-12-20T15:00:00.000Z",
+          "minPluginVersion": "0.10.0"
+        }
+      ]
+    }
+  ]
+}

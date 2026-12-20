@@ -1,0 +1,1080 @@
+#!/usr/bin/env node
+// Dependency-free protocol and tooling tests for the DeepSeek Flow Hub.
+//
+//   node scripts/test.mjs
+//
+// Every mutation test runs against a throwaway copy of the published catalog,
+// so the tests never touch the real index, packages, or vendored protocol.
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  HUB_CATEGORIES,
+  HUB_LICENSES,
+  HUB_PROTOCOL,
+  HUB_REPOSITORY,
+  packageText,
+  validateHubIndex,
+  validateWorkflowPackage,
+} from "./vendor/hub-protocol.js";
+import {
+  REPO_ROOT,
+  canonicalIndexText,
+  formatIssues,
+  planIndexBuild,
+  sha256Hex,
+  validateRepository,
+} from "./lib/catalog.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const VALIDATE = path.join(HERE, "validate.mjs");
+const BUILD = path.join(HERE, "build-index.mjs");
+const PACKAGE_AT = "2026-12-20T15:00:00.000Z";
+
+const SEEDS = {
+  "source-backed-research-brief": {
+    name: "Source-Backed Research Brief",
+    category: "research",
+    license: "MIT",
+    nodes: 9,
+    gate: "sufficiency",
+    branches: { true: "draft", false: "close-gaps" },
+  },
+  "release-readiness-review": {
+    name: "Release Readiness Review",
+    category: "engineering",
+    license: "Apache-2.0",
+    nodes: 9,
+    gate: "gate",
+    branches: { true: "decision", false: "remediation" },
+  },
+  "meeting-to-action-brief": {
+    name: "Meeting-to-Action Brief",
+    category: "writing",
+    license: "CC-BY-4.0",
+    nodes: 7,
+    gate: null,
+    branches: null,
+  },
+};
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+const tempRoots = [];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+async function makeFixture() {
+  const root = await mkdtemp(path.join(tmpdir(), "dsh-hub-test-"));
+  tempRoots.push(root);
+  await cp(path.join(REPO_ROOT, "index.json"), path.join(root, "index.json"));
+  await cp(path.join(REPO_ROOT, "workflows"), path.join(root, "workflows"), { recursive: true });
+  await mkdir(path.join(root, "scripts"), { recursive: true });
+  await cp(path.join(REPO_ROOT, "scripts", "vendor"), path.join(root, "scripts", "vendor"), { recursive: true });
+  return root;
+}
+
+/** A fixture with workflows + vendored scripts and no index.json yet. */
+async function makeWorkflowsOnlyFixture() {
+  const root = await mkdtemp(path.join(tmpdir(), "dsh-hub-test-fresh-"));
+  tempRoots.push(root);
+  await cp(path.join(REPO_ROOT, "workflows"), path.join(root, "workflows"), { recursive: true });
+  await mkdir(path.join(root, "scripts"), { recursive: true });
+  await cp(path.join(REPO_ROOT, "scripts", "vendor"), path.join(root, "scripts", "vendor"), { recursive: true });
+  return root;
+}
+
+const indexPathIn = (root) => path.join(root, "index.json");
+const packageRel = (id, version = "1.0.0") => `workflows/${id}/${version}.json`;
+const packagePathIn = (root, rel) => path.join(root, ...rel.split("/"));
+
+async function readJson(file) {
+  return JSON.parse(await readFile(file, "utf8"));
+}
+
+async function readIndex(root) {
+  return readJson(indexPathIn(root));
+}
+
+/** Writes a canonically formatted index so format-only errors never interfere. */
+async function writeIndex(root, index) {
+  await writeFile(indexPathIn(root), canonicalIndexText(index), "utf8");
+}
+
+async function readPkg(root, rel) {
+  return readJson(packagePathIn(root, rel));
+}
+
+/** Writes a package exactly as the publisher would; returns its index release fields. */
+async function writePkg(root, rel, pkg) {
+  const text = packageText(pkg);
+  const file = packagePathIn(root, rel);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, text, "utf8");
+  return { size: Buffer.byteLength(text, "utf8"), checksum: sha256Hex(Buffer.from(text, "utf8")) };
+}
+
+/**
+ * Existing catalog plus a second, valid release 1.1.0 of the research workflow.
+ * The updated index is canonical and uses an explicit later generatedAt.
+ */
+async function makeTwoReleaseFixture() {
+  const root = await makeFixture();
+  const id = "source-backed-research-brief";
+  const baseRel = packageRel(id, "1.0.0");
+  const next = structuredClone(await readPkg(root, baseRel));
+
+  next.version = "1.1.0";
+  next.publishedAt = "2026-12-20T15:05:00.000Z";
+  next.readme +=
+    "\n\n## What changed in 1.1.0\n\nTightened the verification note and clarified how unresolved claims are recorded in the evidence table.\n";
+  next.flow.nodes.find((node) => node.id === "verify").data.prompt +=
+    "\n- Mark each unresolved claim with an explicit limitation instead of implying that it was verified.";
+
+  const newRel = packageRel(id, "1.1.0");
+  const stats = await writePkg(root, newRel, next);
+
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === id);
+  entry.latest = "1.1.0";
+  entry.versions.push({
+    version: "1.1.0",
+    publishedAt: next.publishedAt,
+    minPluginVersion: next.minPluginVersion,
+    path: newRel,
+    checksum: stats.checksum,
+    size: stats.size,
+  });
+  index.generatedAt = "2026-12-20T15:10:00.000Z";
+  await writeIndex(root, index);
+
+  return { root, id, baseRel, newRel, next };
+}
+
+function runCli(script, args, { cwd = REPO_ROOT } = {}) {
+  const result = spawnSync(process.execPath, [script, ...args], {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+    timeout: 120_000,
+  });
+  return {
+    status: result.status,
+    signal: result.signal,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+    error: result.error,
+  };
+}
+
+function expectOk(result, label = "catalog") {
+  assert.equal(result.ok, true, `${label} should validate:\n${formatIssues(result.errors, result.warnings)}`);
+}
+
+function expectError(result, code, { path: at, pathPrefix, includes = [] } = {}) {
+  assert.equal(result.ok, false, `expected validation to fail with ${code}, but it passed`);
+  const match = result.errors.find((entry) => {
+    if (entry.code !== code) return false;
+    if (at !== undefined && entry.path !== at) return false;
+    if (pathPrefix !== undefined && !entry.path.startsWith(pathPrefix)) return false;
+    const haystack = `${entry.message}\n${entry.hint ?? ""}`;
+    return includes.every((fragment) => haystack.includes(fragment));
+  });
+  assert.ok(
+    match,
+    `expected an error ${code}${at !== undefined ? ` at ${at}` : pathPrefix !== undefined ? ` at ${pathPrefix}…` : ""} containing ${JSON.stringify(includes)}; got:\n${formatIssues(result.errors, result.warnings)}`,
+  );
+  return match;
+}
+
+function expectCodes(result, codes) {
+  assert.equal(result.ok, false, "expected validation to fail, but it passed");
+  assert.deepEqual(
+    result.errors.map((entry) => entry.code).sort(),
+    [...codes].sort(),
+    `unexpected error set:\n${formatIssues(result.errors, result.warnings)}`,
+  );
+  return result;
+}
+
+function expectAllCode(result, code, count) {
+  assert.equal(result.ok, false, "expected validation to fail, but it passed");
+  assert.equal(
+    result.errors.length,
+    count,
+    `expected ${count} error(s), got:\n${formatIssues(result.errors, result.warnings)}`,
+  );
+  for (const entry of result.errors) assert.equal(entry.code, code, formatIssues(result.errors));
+}
+
+// ---------------------------------------------------------------------------
+// Published catalog
+// ---------------------------------------------------------------------------
+
+test("published catalog validates: 3 workflows, 3 releases, zero errors/warnings", async () => {
+  const result = await validateRepository(REPO_ROOT);
+  expectOk(result);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings, []);
+  assert.equal(result.stats.workflows, 3);
+  assert.equal(result.stats.releases, 3);
+  assert.equal(result.stats.packagesVerified, 3);
+  assert.equal((await import("./vendor/hub-protocol.js")).HUB_LIMITS.indexBytes, 2 * 1024 * 1024);
+  assert.equal((await import("./vendor/hub-protocol.js")).HUB_LIMITS.packageBytes, 1024 * 1024);
+
+  const index = await readIndex(REPO_ROOT);
+  assert.equal(result.stats.packageBytes, index.workflows.reduce(
+    (sum, entry) => sum + entry.versions.reduce((inner, release) => inner + release.size, 0),
+    0,
+  ));
+  assert.equal(result.stats.indexBytes, Buffer.byteLength(await readFile(indexPathIn(REPO_ROOT)), "utf8"));
+});
+
+test("index.json is canonical, sorted, and contains only protocol-valid entries", async () => {
+  const raw = await readFile(path.join(REPO_ROOT, "index.json"), "utf8");
+  const index = JSON.parse(raw);
+  assert.equal(raw, canonicalIndexText(index), "index.json must be canonically formatted");
+  assert.equal(index.schema, 1);
+  assert.equal(index.generatedAt, new Date(index.generatedAt).toISOString(), "generatedAt must be a canonical UTC timestamp");
+  assert.ok(index.generatedAt >= PACKAGE_AT, "generatedAt must not precede a release publishedAt");
+  assert.deepEqual(
+    index.workflows.map((entry) => entry.id),
+    ["meeting-to-action-brief", "release-readiness-review", "source-backed-research-brief"],
+  );
+  assert.deepEqual(validateHubIndex(index), []);
+
+  const expectedIds = ["meeting-to-action-brief", "release-readiness-review", "source-backed-research-brief"];
+  assert.deepEqual([...index.workflows].map((entry) => entry.id).sort(), expectedIds);
+  for (const entry of index.workflows) {
+    assert.deepEqual(entry.author, { github: "kanghelyu" });
+    assert.ok(HUB_CATEGORIES.includes(entry.category));
+    assert.ok(HUB_LICENSES.includes(entry.license));
+    assert.equal(entry.latest, "1.0.0");
+    assert.equal(entry.versions.length, 1);
+    const release = entry.versions[0];
+    assert.equal(release.version, "1.0.0");
+    assert.equal(release.minPluginVersion, "0.10.0");
+    assert.equal(release.publishedAt, PACKAGE_AT);
+    assert.equal(release.path, packageRel(entry.id));
+  }
+});
+
+test("seed packages are real, self-contained, useful workflows with English docs", async () => {
+  const index = await readIndex(REPO_ROOT);
+  assert.equal(Object.keys(SEEDS).length, 3);
+
+  for (const entry of index.workflows) {
+    const spec = SEEDS[entry.id];
+    assert.ok(spec, `unexpected seed ${entry.id}`);
+    assert.equal(entry.name, spec.name);
+    assert.equal(entry.category, spec.category);
+    assert.equal(entry.license, spec.license);
+
+    const release = entry.versions[0];
+    const raw = await readFile(packagePathIn(REPO_ROOT, release.path), "utf8");
+    const pkg = JSON.parse(raw);
+    assert.deepEqual(validateWorkflowPackage(pkg), []);
+    assert.equal(raw, packageText(pkg), "seed packages must use canonical serialization");
+    assert.equal(release.checksum, sha256Hex(Buffer.from(raw, "utf8")));
+    assert.equal(release.size, Buffer.byteLength(raw, "utf8"));
+
+    assert.equal(pkg.protocol, HUB_PROTOCOL);
+    assert.equal(pkg.id, entry.id);
+    assert.equal(pkg.name, entry.name);
+    assert.equal(pkg.version, "1.0.0");
+    assert.equal(pkg.minPluginVersion, "0.10.0");
+    assert.equal(pkg.publishedAt, PACKAGE_AT);
+    assert.deepEqual(pkg.author, { github: "kanghelyu" });
+    assert.equal(pkg.license, spec.license);
+    assert.equal(pkg.category, spec.category);
+    assert.deepEqual(pkg.tags, entry.tags);
+    assert.ok(pkg.description.length >= 20 && pkg.description.endsWith("."));
+
+    // Flow shape, language, and documentation.
+    const { flow } = pkg;
+    assert.equal(flow.id, entry.id);
+    assert.equal(flow.name, entry.name);
+    assert.equal(flow.skillName, entry.id);
+    assert.equal(flow.language, "en");
+    assert.ok(flow.skillDisplayName.startsWith("DSF-"));
+    assert.equal(flow.nodes.length, spec.nodes);
+    assert.ok(flow.edges.length >= spec.nodes - 1, "these seeds are connected workflows, at least a chain");
+    assert.ok(flow.edges.length <= spec.nodes + 2, "seeds stay lean; gates add only branch routing edges");
+    assert.equal(flow.nodes[0].kind, "input");
+    assert.equal(flow.nodes[flow.nodes.length - 1].kind, "output");
+    assert.deepEqual(Object.keys(flow.docs).sort(), flow.nodes.map((node) => node.id).sort());
+    // The protocol stores a STEP.md path binding per node; the substantive
+    // execution instructions live in node.data and in workflowContent.
+    const docPaths = new Set();
+    for (const [nodeId, doc] of Object.entries(flow.docs)) {
+      assert.equal(typeof doc, "string", `doc for ${nodeId} must be a string`);
+      assert.match(doc, /^[a-z0-9]+(?:-[a-z0-9]+)*\/STEP\.md$/, `doc for ${nodeId} must be a safe STEP.md path`);
+      assert.equal(docPaths.has(doc), false, `doc path for ${nodeId} must be unique`);
+      docPaths.add(doc);
+    }
+    for (const node of flow.nodes) {
+      if (node.kind === "agent") {
+        assert.ok(node.data.prompt.length > 120, `agent node ${node.id} needs a substantive prompt`);
+        assert.match(node.data.prompt, /[.!?]\s/, `agent prompt ${node.id} should be prose instructions`);
+      } else if (node.kind === "condition") {
+        assert.ok(node.data.instructions.length > 80, `condition node ${node.id} needs readable instructions`);
+        assert.ok(typeof node.data.gateType === "string" && node.data.gateType.length > 0, `condition node ${node.id} needs a gate type`);
+      } else {
+        assert.ok(node.data.instructions.trim().length > 0, `node ${node.id} needs instructions`);
+      }
+    }
+    assert.ok(flow.workflowContent.startsWith(`# ${entry.name}\n`));
+    assert.ok(flow.workflowContent.includes("## Execution order"));
+    for (const docPath of docPaths) {
+      assert.ok(flow.workflowContent.includes(`](${docPath})`), `WORKFLOW.md should link ${docPath}`);
+    }
+    assert.equal(flow.workflowDoc, "WORKFLOW.md");
+
+    // A real agent step carries a substantive, standalone prompt or instruction.
+    const agentNodes = flow.nodes.filter((node) => node.kind === "agent");
+    assert.ok(agentNodes.length >= 4);
+    for (const node of agentNodes) {
+      const data = node.data ?? {};
+      const body = data.prompt ?? data.instructions;
+      assert.equal(typeof body, "string");
+      assert.ok(body.trim().length > 120, `agent step ${node.id} prompt is too thin`);
+      assert.equal(typeof data.label, "string");
+    }
+
+    // Gates, where present, expose both branches.
+    if (spec.gate) {
+      const gate = flow.nodes.find((node) => node.id === spec.gate);
+      assert.ok(gate);
+      assert.equal(gate.kind, "condition");
+      const branches = {};
+      for (const edge of flow.edges.filter((item) => item.source === spec.gate)) {
+        branches[edge.sourceHandle] = edge.target;
+      }
+      assert.deepEqual(branches, spec.branches);
+    } else {
+      assert.equal(flow.nodes.some((node) => node.kind === "condition"), false);
+    }
+
+    // Readme: install path, versions, license, privacy.
+    const { readme } = pkg;
+    assert.ok(readme.includes(`# ${spec.name}`));
+    assert.ok(readme.includes("DeepSeek Flow Studio"));
+    assert.ok(readme.includes("Workflow Hub"));
+    assert.ok(readme.includes("1.0.0"));
+    assert.ok(readme.includes("0.10.0"));
+    assert.ok(readme.includes(spec.license));
+    assert.ok(readme.toLowerCase().includes("opt-in"));
+    assert.ok(/privacy|secret/i.test(readme));
+
+    // No authoring-machine residue may leak into published bytes.
+    for (const forbidden of [
+      "dsh-hub-seed-authoring",
+      "AppData",
+      "Users\\\\",
+      '"docRoot"',
+      '"workspaceRoot"',
+      "C:\\\\",
+    ]) {
+      assert.equal(raw.includes(forbidden), false, `${entry.id} leaks forbidden text: ${forbidden}`);
+    }
+  }
+});
+
+test("each seed has distinct identity, category mix, and allowed license", async () => {
+  const index = await readIndex(REPO_ROOT);
+  assert.equal(new Set(index.workflows.map((entry) => entry.id)).size, 3);
+  assert.equal(new Set(index.workflows.map((entry) => entry.license)).size, 3);
+  assert.deepEqual(
+    [...new Set(index.workflows.map((entry) => entry.category))].sort(),
+    ["engineering", "research", "writing"],
+  );
+  for (const entry of index.workflows) {
+    assert.ok(entry.tags.length > 0);
+    assert.equal(new Set(entry.tags).size, entry.tags.length, "tags must be unique");
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Index validity
+// ---------------------------------------------------------------------------
+
+test("missing index.json -> INDEX_MISSING with build guidance", async () => {
+  const root = await makeFixture();
+  await rm(indexPathIn(root));
+  const result = await validateRepository(root);
+  expectCodes(result, ["INDEX_MISSING"]);
+  expectError(result, "INDEX_MISSING", { path: "index.json", includes: ["build-index.mjs"] });
+});
+
+test("malformed JSON and a UTF-8 BOM are rejected as INDEX_INVALID_JSON", async () => {
+  const root = await makeFixture();
+  const validText = await readFile(indexPathIn(root), "utf8");
+
+  await writeFile(indexPathIn(root), '{ "schema": 1, "generatedAt": ', "utf8");
+  let result = await validateRepository(root);
+  expectCodes(result, ["INDEX_INVALID_JSON"]);
+  expectError(result, "INDEX_INVALID_JSON", { path: "index.json" });
+
+  const bom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(validText, "utf8")]);
+  await writeFile(indexPathIn(root), bom);
+  result = await validateRepository(root);
+  expectCodes(result, ["INDEX_INVALID_JSON"]);
+  assert.match(formatIssues(result.errors), /BOM|byte order mark/i);
+});
+
+test("wrong index schema and unknown root fields -> INDEX_PROTOCOL", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.schema = 2;
+  index.unexpectedRootField = true;
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectAllCode(result, "INDEX_PROTOCOL", result.errors.length);
+  assert.ok(result.errors.length >= 2);
+  const text = formatIssues(result.errors);
+  assert.match(text, /schema/);
+  assert.match(text, /unknown field "unexpectedRootField"/);
+});
+
+test("unsorted workflows array -> INDEX_ORDER", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.workflows.reverse();
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectCodes(result, ["INDEX_ORDER"]);
+  const entry = expectError(result, "INDEX_ORDER", { path: "index.json" });
+  assert.match(entry.message, /meeting-to-action-brief/);
+  assert.match(entry.message, /release-readiness-review/);
+});
+
+test("unsorted versions array -> INDEX_VERSION_ORDER", async () => {
+  const { root, id } = await makeTwoReleaseFixture();
+  expectOk(await validateRepository(root), "two-release fixture");
+
+  const index = await readIndex(root);
+  index.workflows.find((entry) => entry.id === id).versions.reverse();
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectCodes(result, ["INDEX_VERSION_ORDER"]);
+  expectError(result, "INDEX_VERSION_ORDER", {
+    pathPrefix: "index.json",
+    includes: ["ascending semantic-version order", "1.1.0, 1.0.0"],
+  });
+});
+
+test("latest must name the highest published version", async () => {
+  const { root, id } = await makeTwoReleaseFixture();
+  const index = await readIndex(root);
+  index.workflows.find((entry) => entry.id === id).latest = "1.0.0";
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectAllCode(result, "INDEX_PROTOCOL", 1);
+  expectError(result, "INDEX_PROTOCOL", { path: "index.json", includes: ["latest", "1.1.0"] });
+});
+
+test("duplicate workflow ids and duplicate versions are rejected", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.workflows.push(structuredClone(index.workflows[0]));
+  await writeIndex(root, index);
+  let result = await validateRepository(root);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.every((entry) => entry.code === "INDEX_PROTOCOL"));
+  const duplicateIdText = formatIssues(result.errors);
+  assert.match(duplicateIdText, /duplicate workflow id/);
+
+  const other = await makeFixture();
+  const otherIndex = await readIndex(other);
+  otherIndex.workflows[0].versions.push(structuredClone(otherIndex.workflows[0].versions[0]));
+  await writeIndex(other, otherIndex);
+  result = await validateRepository(other);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.every((entry) => entry.code === "INDEX_PROTOCOL"));
+  assert.match(formatIssues(result.errors), /duplicate versions are not allowed/);
+});
+
+test("non-canonical generatedAt -> INDEX_TIMESTAMP", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.generatedAt = "2026-12-20T15:00:00Z";
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectCodes(result, ["INDEX_TIMESTAMP"]);
+  expectError(result, "INDEX_TIMESTAMP", { path: "index.json" });
+});
+
+test("generatedAt older than a release publishedAt -> INDEX_GENERATED_AT", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.generatedAt = "2026-12-20T14:59:59.000Z";
+  await writeIndex(root, index);
+  const result = await validateRepository(root);
+  expectAllCode(result, "INDEX_GENERATED_AT", 3);
+  for (const entry of result.errors) {
+    assert.match(entry.message, /older than/);
+    assert.match(entry.message, /2026-12-20T15:00:00\.000Z/);
+  }
+});
+
+test("non-canonical release publishedAt -> RELEASE_TIMESTAMP (plus index metadata mismatch)", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  index.generatedAt = "2026-12-20T16:00:00.000Z";
+  index.workflows[0].versions[0].publishedAt = "2026-12-20T15:00:00Z";
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["RELEASE_TIMESTAMP", "PACKAGE_INDEX_MISMATCH"]);
+  expectError(result, "RELEASE_TIMESTAMP", { pathPrefix: "index.json", includes: ["15:00:00Z"] });
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: packageRel("meeting-to-action-brief"),
+    includes: ["publishedAt", "2026-12-20T15:00:00Z", "2026-12-20T15:00:00.000Z"],
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Package bytes, hashes, sizes
+// ---------------------------------------------------------------------------
+
+test("a modified package byte triggers checksum and size mismatches", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const file = packagePathIn(root, rel);
+  const original = await readFile(file, "utf8");
+  await writeFile(file, `${original} `, "utf8");
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_CHECKSUM_MISMATCH", "PACKAGE_SIZE_MISMATCH"]);
+  for (const code of ["PACKAGE_CHECKSUM_MISMATCH", "PACKAGE_SIZE_MISMATCH"]) {
+    const error = expectError(result, code, { path: rel });
+    assert.match(error.hint ?? "", /build-index/i);
+  }
+  const rawSizeError = result.errors.find((entry) => entry.code === "PACKAGE_SIZE_MISMATCH");
+  const originalBytes = Buffer.byteLength(original, "utf8");
+  assert.match(rawSizeError.message, new RegExp(`lists size ${originalBytes} bytes`));
+  assert.match(rawSizeError.message, new RegExp(`file is ${originalBytes + 1} bytes`));
+});
+
+test("index checksum mismatch alone is reported against the index", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === "source-backed-research-brief");
+  const release = entry.versions[0];
+  release.checksum = "0".repeat(64);
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_CHECKSUM_MISMATCH"]);
+  const error = expectError(result, "PACKAGE_CHECKSUM_MISMATCH", { path: release.path });
+  assert.ok(error.message.includes("0".repeat(64)));
+  assert.ok(!error.message.includes("expected 0".repeat(2)));
+});
+
+test("index size mismatch alone is reported against the index", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  const release = index.workflows.find((item) => item.id === "source-backed-research-brief").versions[0];
+  const expectedSize = release.size;
+  release.size = expectedSize + 1;
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_SIZE_MISMATCH"]);
+  const error = expectError(result, "PACKAGE_SIZE_MISMATCH", { path: release.path });
+  assert.match(error.message, new RegExp(`lists size ${expectedSize + 1} bytes`));
+  assert.match(error.message, new RegExp(`file is ${expectedSize} bytes`));
+});
+
+// ---------------------------------------------------------------------------
+// Index-vs-package metadata consistency
+// ---------------------------------------------------------------------------
+
+test("entry metadata drift (name, author.name) -> PACKAGE_INDEX_MISMATCH", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === "release-readiness-review");
+  entry.name = "Release Readiness Review (edited)";
+  entry.author.name = "Kang Helyu";
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_INDEX_MISMATCH", "PACKAGE_INDEX_MISMATCH"]);
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: packageRel(entry.id),
+    includes: ["name", "Release Readiness Review (edited)"],
+  });
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: packageRel(entry.id),
+    includes: ["author.name", "Kang Helyu"],
+  });
+});
+
+test("tag order and release minPluginVersion drift -> PACKAGE_INDEX_MISMATCH", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === "source-backed-research-brief");
+  const originalTags = [...entry.tags];
+  entry.tags = [...originalTags].reverse();
+  await writeIndex(root, index);
+
+  let result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_INDEX_MISMATCH"]);
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: packageRel(entry.id),
+    includes: ["tags", "citations", "research"],
+  });
+
+  entry.tags = originalTags;
+  entry.versions[0].minPluginVersion = "0.9.0";
+  await writeIndex(root, index);
+  result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_INDEX_MISMATCH"]);
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: packageRel(entry.id),
+    includes: ["minPluginVersion", "0.9.0", "0.10.0"],
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Whole-package protocol validation
+// ---------------------------------------------------------------------------
+
+test("an invalid package fails protocol validation even when index fingerprint is refreshed", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const pkg = await readPkg(root, rel);
+  pkg.flow.skillName = "another-skill";
+  const stats = await writePkg(root, rel, pkg);
+  const index = await readIndex(root);
+  Object.assign(index.workflows.find((item) => item.id === "source-backed-research-brief").versions[0], stats);
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_PROTOCOL"]);
+  expectError(result, "PACKAGE_PROTOCOL", { path: rel, includes: ["skillName", "must equal the package id"] });
+});
+
+test("local-only fields are rejected without echoing private values", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const pkg = await readPkg(root, rel);
+  const privatePath = "C:\\Users\\alice\\secret-workspace";
+  pkg.flow.docRoot = privatePath;
+  const stats = await writePkg(root, rel, pkg);
+  const index = await readIndex(root);
+  Object.assign(index.workflows.find((item) => item.id === "source-backed-research-brief").versions[0], stats);
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_PROTOCOL"]);
+  const error = expectError(result, "PACKAGE_PROTOCOL", { path: rel, includes: ["docRoot", "local-only field"] });
+  assert.match(error.message, /must not be published/);
+  const everything = JSON.stringify(result);
+  assert.equal(everything.includes("alice"), false, "validation output must not echo private values");
+  assert.equal(everything.includes("secret-workspace"), false, "validation output must not echo private paths");
+
+  const cli = runCli(VALIDATE, ["--root", root, "--json"]);
+  assert.equal(cli.status, 1);
+  assert.equal(cli.stdout.includes("alice"), false);
+  assert.equal(cli.stdout.includes("secret-workspace"), false);
+  assert.equal(cli.stderr.includes("alice"), false);
+});
+
+// ---------------------------------------------------------------------------
+// Every release, missing/stray files, unsafe paths
+// ---------------------------------------------------------------------------
+
+test("every release is checked: corrupt older release checksum is caught", async () => {
+  const { root, id, newRel } = await makeTwoReleaseFixture();
+  expectOk(await validateRepository(root), "two-release fixture");
+
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === id);
+  const oldRelease = entry.versions.find((release) => release.version === "1.0.0");
+  oldRelease.checksum = "0".repeat(64);
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_CHECKSUM_MISMATCH"]);
+  expectError(result, "PACKAGE_CHECKSUM_MISMATCH", { path: oldRelease.path, includes: ["0".repeat(64)] });
+  assert.equal(result.errors.some((error) => error.path === newRel), false);
+});
+
+test("older release metadata is compared with index metadata too", async () => {
+  const { root, id, baseRel } = await makeTwoReleaseFixture();
+  const pkg = await readPkg(root, baseRel);
+  pkg.name = `${pkg.name} (1.0 line)`;
+  pkg.flow.name = pkg.name;
+  const stats = await writePkg(root, baseRel, pkg);
+
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === id);
+  const oldRelease = entry.versions.find((release) => release.version === "1.0.0");
+  Object.assign(oldRelease, { checksum: stats.checksum, size: stats.size });
+  await writeIndex(root, index);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_INDEX_MISMATCH"]);
+  expectError(result, "PACKAGE_INDEX_MISMATCH", {
+    path: baseRel,
+    includes: ["name", "1.0 line", "Source-Backed Research Brief"],
+  });
+});
+
+test("build-index rejects metadata drift between releases and leaves index untouched", async () => {
+  const { root, id, baseRel } = await makeTwoReleaseFixture();
+  const before = await readFile(indexPathIn(root), "utf8");
+  const pkg = await readPkg(root, baseRel);
+  pkg.name = `${pkg.name} (diverged)`;
+  pkg.flow.name = pkg.name;
+  await writePkg(root, baseRel, pkg);
+  const modifiedBytes = await readFile(indexPathIn(root), "utf8");
+  assert.equal(modifiedBytes, before);
+
+  const plan = await planIndexBuild(root);
+  assert.ok(plan.errors.some((error) => error.code === "METADATA_DRIFT"));
+  const drift = plan.errors.find((error) => error.code === "METADATA_DRIFT");
+  assert.equal(drift.path, packageRel(id, "1.1.0"));
+  assert.match(drift.message, /name/);
+  assert.match(drift.message, /1\.0\.0/);
+  assert.match(drift.message, /1\.1\.0/);
+  assert.equal(plan.entries.some((entry) => entry.id === id), false, "a drifted workflow must not be planned");
+
+  const cli = runCli(BUILD, ["--root", root]);
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /METADATA_DRIFT/);
+  assert.match(cli.stderr, /not written/i);
+  assert.equal(await readFile(indexPathIn(root), "utf8"), before, "failed build must not clobber index.json");
+});
+
+test("missing package and stray workflow file are both reported", async () => {
+  const root = await makeFixture();
+  const missingRel = packageRel("meeting-to-action-brief");
+  await rm(packagePathIn(root, missingRel));
+  await writeFile(path.join(root, "workflows", "README.md"), "stray notes\n", "utf8");
+  await mkdir(path.join(root, "workflows", "unlisted-copy"), { recursive: true });
+  await writeFile(path.join(root, "workflows", "unlisted-copy", "1.0.0.json"), "{}\n", "utf8");
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_MISSING", "UNLISTED_WORKFLOW_FILE", "UNLISTED_WORKFLOW_FILE"]);
+  expectError(result, "PACKAGE_MISSING", { path: missingRel });
+  expectError(result, "UNLISTED_WORKFLOW_FILE", { path: "workflows/README.md" });
+  expectError(result, "UNLISTED_WORKFLOW_FILE", { path: "workflows/unlisted-copy/1.0.0.json" });
+});
+
+test("symlinks under workflows/ are never followed", async () => {
+  const root = await makeFixture();
+  const linkPath = path.join(root, "workflows", "linked-package.json");
+  try {
+    await symlink(path.join("source-backed-research-brief", "1.0.0.json"), linkPath);
+  } catch (error) {
+    if (["EPERM", "EACCES", "ENOTSUP", "UNKNOWN"].includes(error.code)) {
+      console.log("    (skipped: creating symlinks is not permitted on this host)");
+      return;
+    }
+    throw error;
+  }
+  const result = await validateRepository(root);
+  expectCodes(result, ["SYMLINK_NOT_ALLOWED"]);
+  expectError(result, "SYMLINK_NOT_ALLOWED", { path: "workflows/linked-package.json" });
+});
+
+test("traversal and non-canonical package paths are rejected", async () => {
+  const root = await makeFixture();
+  const index = await readIndex(root);
+  const entry = index.workflows.find((item) => item.id === "source-backed-research-brief");
+  const release = entry.versions[0];
+
+  release.path = "../outside.json";
+  await writeIndex(root, index);
+  let result = await validateRepository(root);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.every((error) => error.code === "INDEX_PROTOCOL"));
+  assert.ok(result.errors.some((error) => /path/.test(error.message)));
+  assert.equal(result.errors.some((error) => error.code === "PACKAGE_MISSING"), false);
+
+  // Nested paths pass the protocol's general safe-path rule, so the catalog
+  // validator must enforce its stricter "exactly workflows/<id>/<version>.json".
+  release.path = `workflows/${entry.id}/nested/1.0.0.json`;
+  await writeIndex(root, index);
+  assert.deepEqual(validateHubIndex(index), [], "nested path is protocol-tolerated; repo invariant is stricter");
+  result = await validateRepository(root);
+  expectCodes(result, ["INDEX_PATH"]);
+  expectError(result, "INDEX_PATH", {
+    pathPrefix: "index.json",
+    includes: [`workflows/${entry.id}/nested/1.0.0.json`, packageRel(entry.id)],
+  });
+
+  release.path = packageRel(entry.id).replace(/\//g, "\\");
+  await writeIndex(root, index);
+  result = await validateRepository(root);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.every((error) => error.code === "INDEX_PROTOCOL"));
+});
+
+// ---------------------------------------------------------------------------
+// build-index: deterministic generation and --check freshness
+// ---------------------------------------------------------------------------
+
+test("fresh build is deterministic and --check guards canonical formatting", async () => {
+  const root = await makeWorkflowsOnlyFixture();
+  assert.equal(runCli(VALIDATE, ["--root", root]).status, 1, "missing index must fail validation");
+
+  const first = runCli(BUILD, ["--root", root]);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /PASS\s+Wrote index\.json: 3 workflows, 3 releases/);
+  const bytes1 = await readFile(indexPathIn(root));
+  const index = JSON.parse(bytes1.toString("utf8"));
+  assert.equal(index.generatedAt, "2026-12-20T15:00:00.000Z", "first build uses the newest publishedAt");
+  assert.equal(bytes1.toString("utf8"), canonicalIndexText(index));
+  assert.equal(runCli(VALIDATE, ["--root", root]).status, 0);
+
+  const second = runCli(BUILD, ["--root", root]);
+  assert.equal(second.status, 0, second.stderr);
+  assert.deepEqual(await readFile(indexPathIn(root)), bytes1, "rebuild without changes must be byte-identical");
+
+  const check = runCli(BUILD, ["--check", "--root", root]);
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /PASS\s+index\.json matches packages and canonical formatting/);
+
+  // Semantically identical but non-canonical whitespace must fail --check...
+  await writeFile(indexPathIn(root), JSON.stringify(index), "utf8");
+  expectOk(await validateRepository(root), "minified-but-semantic index");
+  const stale = runCli(BUILD, ["--check", "--root", root]);
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /FAIL/);
+  assert.match(stale.stderr, /canonical/i);
+  assert.equal((await readFile(indexPathIn(root), "utf8")).startsWith("{"), true);
+
+  // ...and a normal build repairs it to canonical bytes.
+  const repaired = runCli(BUILD, ["--root", root]);
+  assert.equal(repaired.status, 0, repaired.stderr);
+  assert.deepEqual(await readFile(indexPathIn(root)), bytes1);
+
+  // Building from scratch again is deterministic too.
+  await rm(indexPathIn(root));
+  const rebuilt = runCli(BUILD, ["--root", root]);
+  assert.equal(rebuilt.status, 0, rebuilt.stderr);
+  assert.deepEqual(await readFile(indexPathIn(root)), bytes1);
+});
+
+test("build-index --generated-at accepts a valid future timestamp and rejects bad ones", async () => {
+  const root = await makeWorkflowsOnlyFixture();
+
+  const invalid = runCli(BUILD, ["--root", root, "--generated-at", "2026-12-20T14:00:00.000Z"]);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /BUILD_TIMESTAMP_INVALID/);
+  assert.match(invalid.stderr, /older than/i);
+  assert.equal(runCli(VALIDATE, ["--root", root]).status, 1, "no index may be written on failure");
+
+  const nonCanonical = runCli(BUILD, ["--root", root, "--generated-at", "2026-12-21"]);
+  assert.equal(nonCanonical.status, 1);
+  assert.match(nonCanonical.stderr, /BUILD_TIMESTAMP_INVALID/);
+
+  const future = "2026-12-21T00:00:00.000Z";
+  const valid = runCli(BUILD, ["--root", root, "--generated-at", future]);
+  assert.equal(valid.status, 0, valid.stderr);
+  const index = await readIndex(root);
+  assert.equal(index.generatedAt, future);
+  assert.equal(runCli(BUILD, ["--check", "--root", root]).status, 0);
+});
+
+test("build-index reports unexpected workflow files and refuses to write", async () => {
+  const root = await makeFixture();
+  const before = await readFile(indexPathIn(root), "utf8");
+  await writeFile(path.join(root, "workflows", "notes.txt"), "not a package\n", "utf8");
+
+  const plan = await planIndexBuild(root);
+  assert.ok(plan.errors.some((error) => error.code === "UNEXPECTED_WORKFLOW_FILE"));
+  assert.equal(plan.errors.find((error) => error.code === "UNEXPECTED_WORKFLOW_FILE").path, "workflows/notes.txt");
+
+  const cli = runCli(BUILD, ["--root", root]);
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /UNEXPECTED_WORKFLOW_FILE/);
+  assert.match(cli.stderr, /not written/i);
+  assert.equal(await readFile(indexPathIn(root), "utf8"), before);
+});
+
+test("packages larger than the 1 MiB limit are rejected", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("meeting-to-action-brief");
+  const file = packagePathIn(root, rel);
+  const original = await readFile(file, "utf8");
+  assert.ok(original.length < 1024 * 1024);
+  // Trailing JSON whitespace keeps the package semantically valid while
+  // pushing the raw bytes past the 1 MiB limit.
+  const oversized = `${original}${" ".repeat(1024 * 1024)}`;
+  await writeFile(file, oversized, "utf8");
+  assert.ok(Buffer.byteLength(oversized, "utf8") > 1024 * 1024);
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["PACKAGE_TOO_LARGE", "PACKAGE_CHECKSUM_MISMATCH", "PACKAGE_SIZE_MISMATCH"]);
+  const error = expectError(result, "PACKAGE_TOO_LARGE", { path: rel });
+  assert.match(error.message, /1048576|1 MiB/i);
+  assert.equal(result.errors.some((entry) => entry.code === "PACKAGE_INVALID_JSON"), false);
+});
+
+// ---------------------------------------------------------------------------
+// Vendored protocol integrity
+// ---------------------------------------------------------------------------
+
+test("vendor manifest mismatch is reported", async () => {
+  const root = await makeFixture();
+  const manifestPath = path.join(root, "scripts", "vendor", "manifest.json");
+  const manifest = await readJson(manifestPath);
+  manifest.repository = "someone-else/forked-flow-hub";
+  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+
+  const result = await validateRepository(root);
+  expectCodes(result, ["VENDOR_PROTOCOL_MISMATCH"]);
+  expectError(result, "VENDOR_PROTOCOL_MISMATCH", {
+    path: "scripts/vendor/manifest.json",
+    includes: ["someone-else/forked-flow-hub", "kanghelyu/deepseek-flow-hub"],
+  });
+});
+
+test("tampered or extra vendored files are detected", async () => {
+  const tampered = await makeFixture();
+  const protocolFile = path.join(tampered, "scripts", "vendor", "hub-protocol.js");
+  await writeFile(protocolFile, `${await readFile(protocolFile, "utf8")}\n// local edit\n`, "utf8");
+  let result = await validateRepository(tampered);
+  expectCodes(result, ["VENDOR_SIZE_MISMATCH", "VENDOR_HASH_MISMATCH"]);
+  expectError(result, "VENDOR_HASH_MISMATCH", { path: "scripts/vendor/hub-protocol.js", includes: ["byte-identical"] });
+
+  const extra = await makeFixture();
+  await writeFile(path.join(extra, "scripts", "vendor", "extra.js"), "export const nope = true;\n", "utf8");
+  result = await validateRepository(extra);
+  expectCodes(result, ["VENDOR_UNLISTED_FILE"]);
+  expectError(result, "VENDOR_UNLISTED_FILE", { path: "scripts/vendor/extra.js" });
+
+  const missing = await makeFixture();
+  await rm(path.join(missing, "scripts", "vendor", "flow-validation.js"));
+  result = await validateRepository(missing);
+  expectCodes(result, ["VENDOR_FILE_MISSING"]);
+  expectError(result, "VENDOR_FILE_MISSING", { path: "scripts/vendor/flow-validation.js" });
+});
+
+// ---------------------------------------------------------------------------
+// CLI contracts
+// ---------------------------------------------------------------------------
+
+test("CLI exit codes and output contracts: help, JSON, usage errors, broken catalog", async () => {
+  const helpValidate = runCli(VALIDATE, ["--help"]);
+  assert.equal(helpValidate.status, 0);
+  assert.match(helpValidate.stdout, /Usage:/);
+
+  const helpBuild = runCli(BUILD, ["--help"]);
+  assert.equal(helpBuild.status, 0);
+  assert.match(helpBuild.stdout, /Usage:/);
+
+  const badFlag = runCli(VALIDATE, ["--bogus"]);
+  assert.equal(badFlag.status, 2);
+  assert.match(badFlag.stderr, /Unknown option/);
+
+  const good = runCli(VALIDATE, ["--json"]);
+  assert.equal(good.status, 0, good.stderr);
+  const goodJson = JSON.parse(good.stdout);
+  assert.equal(goodJson.ok, true);
+  assert.equal(goodJson.stats.workflows, 3);
+  assert.equal(goodJson.root, REPO_ROOT);
+  assert.equal(good.stderr, "");
+
+  const root = await makeFixture();
+  await rm(indexPathIn(root));
+  const bad = runCli(VALIDATE, ["--root", root]);
+  assert.equal(bad.status, 1);
+  assert.equal(bad.stdout, "");
+  assert.match(bad.stderr, /FAIL/);
+  assert.match(bad.stderr, /INDEX_MISSING/);
+  assert.match(bad.stderr, /build-index\.mjs/);
+
+  const badJson = runCli(VALIDATE, ["--root", root, "--json"]);
+  assert.equal(badJson.status, 1);
+  const parsed = JSON.parse(badJson.stdout);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.errors[0].code, "INDEX_MISSING");
+  assert.equal(parsed.root, root);
+
+  const missingRoot = runCli(VALIDATE, ["--root", path.join(root, "does-not-exist")]);
+  assert.equal(missingRoot.status, 1);
+  assert.match(missingRoot.stderr, /INDEX_MISSING/);
+});
+
+test("build-index CLI refuses to write when a package violates the protocol", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const pkg = await readPkg(root, rel);
+  pkg.flow.skillName = "wrong-skill";
+  await writePkg(root, rel, pkg);
+  const before = await readFile(indexPathIn(root), "utf8");
+
+  const build = runCli(BUILD, ["--root", root]);
+  assert.equal(build.status, 1);
+  assert.match(build.stderr, /FAIL/);
+  assert.match(build.stderr, /not written/i);
+  assert.match(build.stderr, /PACKAGE_PROTOCOL/);
+  assert.equal(await readFile(indexPathIn(root), "utf8"), before);
+
+  const check = runCli(BUILD, ["--check", "--root", root]);
+  assert.equal(check.status, 1);
+  assert.match(check.stderr, /PACKAGE_PROTOCOL/);
+  assert.equal(await readFile(indexPathIn(root), "utf8"), before);
+});
+
+test("build-index --check flags a stale fingerprint that a normal build refreshes", async () => {
+  const root = await makeFixture();
+  const rel = packageRel("source-backed-research-brief");
+  const file = packagePathIn(root, rel);
+  await writeFile(file, `${await readFile(file, "utf8")} `, "utf8");
+  const stale = await readFile(indexPathIn(root), "utf8");
+
+  const check = runCli(BUILD, ["--check", "--root", root]);
+  assert.equal(check.status, 1);
+  assert.match(check.stderr, /FAIL/);
+  assert.match(check.stderr, /PACKAGE_CHECKSUM_MISMATCH/);
+  assert.match(check.stderr, /PACKAGE_SIZE_MISMATCH/);
+  assert.equal(await readFile(indexPathIn(root), "utf8"), stale, "--check must be read-only");
+
+  const refresh = runCli(BUILD, ["--root", root]);
+  assert.equal(refresh.status, 0, refresh.stderr);
+  assert.match(refresh.stdout, /PASS\s+Wrote index\.json/);
+  const after = await readIndex(root);
+  const release = after.workflows.find((entry) => entry.id === "source-backed-research-brief").versions[0];
+  assert.equal(release.size, (await readFile(file)).byteLength);
+  assert.equal(runCli(BUILD, ["--check", "--root", root]).status, 0);
+  assert.equal(runCli(VALIDATE, ["--root", root]).status, 0);
+});
+
+// ---------------------------------------------------------------------------
+// Runner
+// ---------------------------------------------------------------------------
+
+let failed = 0;
+const started = Date.now();
+for (const [index, entry] of tests.entries()) {
+  try {
+    await entry.fn();
+    console.log(`ok ${String(index + 1).padStart(2, "0")} - ${entry.name}`);
+  } catch (error) {
+    failed += 1;
+    console.error(`not ok ${String(index + 1).padStart(2, "0")} - ${entry.name}`);
+    console.error(error?.stack ?? String(error));
+  }
+}
+await Promise.all(tempRoots.map((root) => rm(root, { recursive: true, force: true })));
+
+const seconds = ((Date.now() - started) / 1000).toFixed(1);
+if (failed > 0) {
+  console.error(`\nFAIL: ${failed} of ${tests.length} tests failed (${seconds}s)`);
+  process.exitCode = 1;
+} else {
+  console.log(`\nPASS: ${tests.length} tests passed (${seconds}s)`);
+}

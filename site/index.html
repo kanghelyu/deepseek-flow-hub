@@ -1,0 +1,2646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepSeek Flow Hub — reviewed workflows for DeepSeek Flow</title>
+  <meta name="description" content="Browse reviewed, protocol-validated workflows for DeepSeek Flow. Read each release's README, license, versions and checksum before installing in DeepSeek Flow Studio → Workflow Hub.">
+  <meta name="theme-color" content="#0a1120">
+  <meta property="og:title" content="DeepSeek Flow Hub">
+  <meta property="og:description" content="A reviewed public catalog of workflows for DeepSeek Flow Studio.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kanghelyu.github.io/deepseek-flow-hub/">
+  <link rel="canonical" href="https://kanghelyu.github.io/deepseek-flow-hub/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235eead4'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='%230a1120'/%3E%3Cpath d='M10 13h7c3.3 0 6 2.7 6 6v2c0 3.3 2.7 6 6 6h1' fill='none' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='13' r='3.2' fill='%235eead4'/%3E%3Ccircle cx='30' cy='27' r='3.2' fill='%23a78bfa'/%3E%3C/svg%3E">
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --ink: #0a1120;
+      --ink-2: #0f1b2f;
+      --ink-3: #070c16;
+      --paper: #f5f3ec;
+      --paper-deep: #efece3;
+      --card: #fffefb;
+      --line: #e3ded2;
+      --line-soft: #ece8de;
+      --text: #0f172a;
+      --body: #3d4a5d;
+      --muted: #667085;
+      --faint: #8a93a2;
+      --teal: #0f766e;
+      --teal-bright: #5eead4;
+      --violet: #6d5efc;
+      --amber: #d97706;
+      --danger: #b42318;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+      --mono: "Cascadia Code", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --wrap: 1180px;
+      --radius: 20px;
+      --shadow-card: 0 24px 55px -42px rgba(15, 23, 42, .38), 0 1px 2px rgba(15, 23, 42, .04);
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--paper);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body.no-scroll { overflow: hidden; }
+    [hidden] { display: none !important; }
+    img, svg { display: block; }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    ::selection { background: #bbf7e8; color: #0b1220; }
+    :focus-visible { outline: 2.5px solid #0f9d8f; outline-offset: 2px; border-radius: 6px; }
+    .hero :focus-visible, .how :focus-visible, .site-footer :focus-visible, .install-card :focus-visible { outline-color: var(--teal-bright); }
+    .wrap { width: min(var(--wrap), calc(100% - 48px)); margin-inline: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 200;
+      padding: 10px 16px; border-radius: 10px; background: #fff; color: var(--ink);
+      font-weight: 700; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      transform: translateY(-160%); transition: transform .15s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .ico { width: 16px; height: 16px; flex: none; }
+    .kicker {
+      margin: 0 0 10px; font-size: .7rem; font-weight: 750; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--teal);
+    }
+    /* Category palette */
+    .cat-general { --cat: #64748b; --cat-soft: #eef1f5; --cat-ink: #3f4c5f; }
+    .cat-research { --cat: #7c3aed; --cat-soft: #f0eaff; --cat-ink: #5b21b6; }
+    .cat-engineering { --cat: #2563eb; --cat-soft: #e8f0ff; --cat-ink: #1d4ed8; }
+    .cat-writing { --cat: #c2740a; --cat-soft: #fcf0da; --cat-ink: #8a5207; }
+    .cat-data { --cat: #0d9488; --cat-soft: #e0f5f2; --cat-ink: #0f766e; }
+    .cat-automation { --cat: #dd5a2e; --cat-soft: #fdece4; --cat-ink: #b4421c; }
+    .cat-education { --cat: #16a34a; --cat-soft: #e5f6ea; --cat-ink: #15803d; }
+    .cat-productivity { --cat: #db2777; --cat-soft: #fce8f1; --cat-ink: #be185d; }
+    .cat-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--cat, #64748b); flex: none;
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: relative; z-index: 30; background: var(--ink); color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+    .header-inner { display: flex; align-items: center; gap: 22px; height: 72px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px; text-decoration: none;
+      color: #fff; font-weight: 700; font-size: 1.02rem; letter-spacing: -.015em;
+      white-space: nowrap; border-radius: 10px; padding: 4px; margin-left: -4px;
+    }
+    .brand-mark { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 6px 14px rgba(94, 234, 212, .22)); }
+    .brand-accent { color: var(--teal-bright); }
+    .site-nav { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+    .nav-link {
+      display: inline-flex; align-items: center; height: 36px; padding: 0 13px;
+      border-radius: 9px; color: #c2cedf; text-decoration: none;
+      font-size: .885rem; font-weight: 550; transition: color .15s, background .15s;
+    }
+    .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+    .nav-link[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .085); }
+    .header-gh {
+      display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px;
+      border: 1px solid rgba(255, 255, 255, .16); border-radius: 9px;
+      color: #e2e8f0; text-decoration: none; font-size: .84rem; font-weight: 600;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .header-gh:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .28); color: #fff; }
+    .header-gh svg { width: 16px; height: 16px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; overflow: hidden; isolation: isolate;
+      background: var(--ink); color: #f8fafc; padding: 68px 0 92px;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background:
+        radial-gradient(ellipse 48% 62% at 12% 16%, rgba(20, 184, 166, .26), transparent 64%),
+        radial-gradient(ellipse 42% 60% at 88% 8%, rgba(109, 94, 252, .30), transparent 66%),
+        radial-gradient(ellipse 46% 48% at 62% 108%, rgba(56, 189, 248, .13), transparent 62%),
+        linear-gradient(180deg, #0a1120 0%, #0b1425 68%, #0a1220 100%);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+      background-size: 54px 54px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 82% at 50% 28%, #000 20%, transparent 78%);
+      mask-image: radial-gradient(ellipse 80% 82% at 50% 28%, #000 20%, transparent 78%);
+    }
+    .hero-inner {
+      display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .82fr);
+      gap: 54px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; margin: 0;
+      padding: 7px 13px 7px 11px; border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: 999px; background: rgba(255, 255, 255, .035);
+      color: #cbd5e1; font-size: .71rem; font-weight: 650; letter-spacing: .105em;
+      text-transform: uppercase; line-height: 1.3;
+    }
+    .eyebrow-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--teal-bright);
+      box-shadow: 0 0 0 4px rgba(94, 234, 212, .13); flex: none;
+    }
+    .hero h1 {
+      margin: 24px 0 0; font-family: var(--display); font-weight: 600;
+      font-size: clamp(2.5rem, 4.3vw, 3.7rem); line-height: 1.045; letter-spacing: -.024em;
+      color: #f8fafc; text-wrap: balance;
+    }
+    .h1-line { display: block; }
+    .grad {
+      background: linear-gradient(100deg, #5eead4 4%, #93c5fd 52%, #c4b5fd 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      padding-bottom: .08em;
+    }
+    .hero-lede {
+      margin: 22px 0 0; max-width: 54ch; color: #b8c5d8;
+      font-size: 1.06rem; line-height: 1.68;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 30px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 0 19px; border-radius: 12px; border: 1px solid transparent;
+      font-size: .91rem; font-weight: 650; letter-spacing: -.005em; line-height: 1.2;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+      transition: transform .16s var(--ease), background .16s, border-color .16s, box-shadow .16s, color .16s;
+    }
+    .btn .ico { width: 15px; height: 15px; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: none; }
+    .btn-primary { background: #f6f3ea; color: var(--ink); box-shadow: 0 14px 34px -16px rgba(0, 0, 0, .7); }
+    .btn-primary:hover { background: #fff; box-shadow: 0 18px 38px -16px rgba(0, 0, 0, .8); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, .045); border-color: rgba(255, 255, 255, .18); color: #f1f5f9;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: var(--card); border-color: #d5cfc2; color: #1e293b; }
+    .btn-outline:hover { border-color: #a8a193; background: #fff; }
+    .btn-sm { min-height: 38px; padding: 0 13px; font-size: .81rem; border-radius: 10px; }
+    .hero-note {
+      display: flex; align-items: flex-start; gap: 9px; margin: 22px 0 0;
+      max-width: 54ch; color: #91a3ba; font-size: .81rem; line-height: 1.6;
+    }
+    .hero-note svg { width: 15px; height: 15px; margin-top: 2px; color: var(--teal-bright); }
+    .hero-note strong { color: #cbd5e1; font-weight: 600; }
+
+    /* Catalog snapshot board */
+    .hero-board {
+      position: relative; border-radius: 22px; padding: 23px 23px 17px;
+      background: linear-gradient(158deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .032));
+      border: 1px solid rgba(255, 255, 255, .13);
+      box-shadow: 0 44px 90px -40px rgba(0, 0, 0, .82), inset 0 1px 0 rgba(255, 255, 255, .09);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    .board-ribbon {
+      position: absolute; top: -14px; right: 18px; display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; background: #111e34;
+      border: 1px solid rgba(94, 234, 212, .3); color: #99f6e4;
+      font-size: .67rem; font-weight: 650; letter-spacing: .035em; white-space: nowrap;
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .7);
+    }
+    .board-ribbon svg { width: 12px; height: 12px; }
+    .board-head { display: flex; align-items: center; gap: 10px; }
+    .board-dots { display: inline-flex; gap: 5px; margin-right: 2px; }
+    .board-dots i { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+    .board-dots i:nth-child(1) { background: #fb7185; }
+    .board-dots i:nth-child(2) { background: #fbbf24; }
+    .board-dots i:nth-child(3) { background: #34d399; }
+    .board-file { font-family: var(--mono); font-size: .79rem; font-weight: 600; color: #e2e8f0; letter-spacing: -.01em; }
+    .board-badge {
+      margin-left: auto; font-family: var(--mono); font-size: .64rem; font-weight: 600;
+      color: #99f6e4; background: rgba(45, 212, 191, .1);
+      border: 1px solid rgba(45, 212, 191, .24); padding: 3px 8px; border-radius: 999px;
+    }
+    .board-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin: 19px 0 17px; padding: 15px 0 16px;
+      border-top: 1px solid rgba(255, 255, 255, .08); border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .board-stat .stat-label {
+      display: block; font-size: .64rem; font-weight: 650; letter-spacing: .12em;
+      text-transform: uppercase; color: #8798af;
+    }
+    .board-stat strong {
+      display: block; margin-top: 3px; font-family: var(--display); font-weight: 600;
+      font-size: 2.05rem; line-height: 1.1; color: #f8fafc; font-variant-numeric: tabular-nums;
+    }
+    .board-list-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 5px; font-size: .64rem; font-weight: 650; letter-spacing: .12em;
+      text-transform: uppercase; color: #8798af;
+    }
+    .board-list-hint { letter-spacing: .04em; text-transform: none; font-weight: 500; color: #6d8099; }
+    .hero-list { list-style: none; margin: 0; padding: 0; min-height: 122px; }
+    .hero-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 8px; margin: 0 -8px;
+      border-radius: 10px; text-decoration: none; color: #e2e8f0;
+      transition: background .15s, color .15s;
+    }
+    .hero-row:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+    .hero-row .cat-dot { width: 7px; height: 7px; }
+    .hero-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .87rem; font-weight: 550; }
+    .hero-ver {
+      font-family: var(--mono); font-size: .68rem; font-weight: 600; color: #bfdbfe;
+      background: rgba(96, 165, 250, .11); border: 1px solid rgba(96, 165, 250, .18);
+      border-radius: 6px; padding: 2px 6px; white-space: nowrap;
+    }
+    .hero-row > .ico { width: 13px; height: 13px; color: #64748b; transition: transform .15s, color .15s; }
+    .hero-row:hover > .ico { color: #cbd5e1; transform: translateX(2px); }
+    .hero-empty { padding: 16px 0; color: #a8b6ca; font-size: .85rem; line-height: 1.6; list-style: none; }
+    .hero-empty a { color: #99f6e4; font-weight: 600; }
+    .hero-empty-error { color: #fca5a5; }
+    .skeleton-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+    .sk {
+      display: inline-block; border-radius: 6px;
+      background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.13) 37%, rgba(255,255,255,.06) 63%);
+      background-size: 400% 100%; animation: shimmer 1.5s ease infinite;
+    }
+    .hero-list .sk-w1 { width: 60%; height: 11px; }
+    .hero-list .sk-w2 { width: 17%; height: 18px; margin-left: auto; }
+    .board-foot {
+      display: flex; align-items: center; gap: 7px; margin-top: 10px; padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, .08); color: #8fa0b8; font-size: .72rem; line-height: 1.4;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; flex: none; box-shadow: 0 0 0 3px rgba(52, 211, 153, .13); }
+    .live-dot.is-warn { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .13); }
+
+    /* ---------- Catalog section ---------- */
+    .catalog { padding: 76px 0 92px; background: var(--paper); }
+    .section-head {
+      display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+      gap: 46px; align-items: end; margin-bottom: 30px;
+    }
+    .section-head h2 {
+      margin: 0; font-family: var(--display); font-weight: 600;
+      font-size: clamp(1.95rem, 3vw, 2.55rem); line-height: 1.12; letter-spacing: -.02em;
+      color: #0f172a; text-wrap: balance;
+    }
+    .section-sub { margin: 0 0 1px; color: #5d6a7c; font-size: .97rem; line-height: 1.68; max-width: 54ch; }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 17px;
+      box-shadow: 0 18px 40px -34px rgba(23, 32, 51, .5);
+    }
+    .search-field {
+      position: relative; flex: 1 1 280px; display: flex; align-items: center;
+      height: 46px; border-radius: 11px; background: #f5f2eb; border: 1px solid #e7e2d7;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    .search-field:focus-within { border-color: #0f9d8f; background: #fff; box-shadow: 0 0 0 3px rgba(15, 157, 143, .13); }
+    .search-icon { position: absolute; left: 14px; color: #7b8797; pointer-events: none; display: inline-flex; }
+    .search-icon svg { width: 17px; height: 17px; }
+    .search-input {
+      width: 100%; height: 100%; border: 0; background: transparent; outline: 0;
+      padding: 0 72px 0 41px; color: var(--text); font-size: .91rem; font-weight: 500;
+      border-radius: 11px; -webkit-appearance: none; appearance: none;
+    }
+    .search-input::-webkit-search-cancel-button { display: none; }
+    .search-input::placeholder { color: #7f8a99; font-weight: 450; }
+    .search-input:disabled { cursor: not-allowed; }
+    .search-kbd {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 6px; border-radius: 6px; background: #fffdf9; border: 1px solid #dcd7cb;
+      color: #7b8797; font-family: var(--mono); font-size: .73rem; font-weight: 600;
+      box-shadow: 0 1px 0 #dcd7cb; pointer-events: none;
+    }
+    .search-field:focus-within .search-kbd, .search-field.has-value .search-kbd { display: none; }
+    .clear-search {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: #eae6dc; color: #4b5563; cursor: pointer;
+    }
+    .clear-search:hover { background: #ded9cc; color: #111827; }
+    .clear-search svg { width: 14px; height: 14px; }
+    .select-group {
+      display: inline-flex; align-items: center; gap: 7px; height: 46px; padding: 0 11px 0 13px;
+      border-radius: 11px; background: #f5f2eb; border: 1px solid #e7e2d7; cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, background .15s; flex: 0 1 auto;
+    }
+    .select-group:focus-within { border-color: #0f9d8f; background: #fff; box-shadow: 0 0 0 3px rgba(15, 157, 143, .13); }
+    .select-group:has(select:disabled) { opacity: .62; cursor: not-allowed; }
+    .select-label { font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #7b8696; white-space: nowrap; }
+    .select-group select {
+      -webkit-appearance: none; appearance: none; border: 0; outline: 0; background: transparent;
+      color: #1f2937; font-size: .87rem; font-weight: 600; cursor: pointer;
+      padding: 0 4px 0 0; min-width: 0; max-width: 180px;
+    }
+    .select-group select:disabled { cursor: not-allowed; }
+    .select-group select option { color: #111827; background: #fff; }
+    .select-chevron { width: 13px; height: 13px; color: #7c8796; flex: none; pointer-events: none; }
+    .filter-meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 19px 0 23px; flex-wrap: wrap;
+    }
+    .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px; height: 35px; padding: 0 12px;
+      border-radius: 999px; border: 1px solid #ded9ce; background: #fbfaf6;
+      color: #3f4c5f; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+    }
+    .chip:hover { border-color: #bcb5a6; color: #111827; background: #fff; }
+    .chip .chip-count { font-size: .69rem; font-weight: 650; color: #8a93a2; font-variant-numeric: tabular-nums; }
+    .chip[aria-pressed="true"] { background: #0f1b2e; border-color: #0f1b2e; color: #f8fafc; box-shadow: 0 8px 18px -10px rgba(15, 27, 46, .65); }
+    .chip[aria-pressed="true"] .chip-count { color: #9fb1c9; }
+    .chip:disabled { opacity: .65; cursor: default; }
+    .result-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .result-count { color: #657284; font-size: .82rem; font-weight: 550; white-space: nowrap; }
+    .reset-link {
+      border: 0; background: none; padding: 2px 0; color: var(--teal); font-size: .82rem;
+      font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+      text-decoration-color: #8ac7c1;
+    }
+    .reset-link:hover { color: #115e59; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(306px, 1fr)); gap: 22px; }
+    .card {
+      position: relative; display: flex; flex-direction: column; min-height: 276px;
+      padding: 23px 23px 19px; overflow: hidden; text-decoration: none; color: inherit;
+      background: linear-gradient(180deg, #fffefb 0%, #fcfbf7 100%);
+      border: 1px solid #e4dfd3; border-radius: var(--radius);
+      transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cat, #64748b), transparent 88%); opacity: .85;
+    }
+    .card::after {
+      content: ""; position: absolute; top: -76px; right: -76px; width: 200px; height: 200px;
+      border-radius: 50%; background: radial-gradient(circle, var(--cat-soft, #eef1f5), transparent 68%);
+      opacity: .85; pointer-events: none; transition: transform .35s var(--ease), opacity .25s;
+    }
+    .card:hover {
+      transform: translateY(-4px); border-color: #cfc8b9;
+      box-shadow: 0 30px 54px -32px rgba(15, 23, 42, .42), 0 2px 6px rgba(15, 23, 42, .05);
+    }
+    .card:hover::after { opacity: 1; transform: scale(1.12); }
+    .card:focus-visible { outline: 3px solid #0f9d8f; outline-offset: 3px; }
+    .card-top { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+      border-radius: 999px; border: 1px solid transparent; font-size: .7rem;
+      font-weight: 650; letter-spacing: .01em; line-height: 1.35; white-space: nowrap;
+    }
+    .badge .cat-dot { width: 6px; height: 6px; }
+    .badge-cat { background: var(--cat-soft, #eef1f5); color: var(--cat-ink, #3f4c5f); }
+    .badge-license { background: #f6f3ec; border-color: #e9e4d8; color: #526072; font-family: var(--mono); font-size: .67rem; font-weight: 600; }
+    .badge-version { background: #eef2f7; border-color: #dde4ee; color: #334155; font-family: var(--mono); font-size: .67rem; }
+    .badge-latest { background: #e3f7f2; border-color: #bce7df; color: #0f6b63; }
+    .badge-warn { background: #fff3df; border-color: #f1d6a8; color: #8a4c06; }
+    .card-title {
+      position: relative; z-index: 1; margin: 16px 0 8px; color: #0f172a;
+      font-size: 1.26rem; font-weight: 700; line-height: 1.27; letter-spacing: -.022em;
+      text-wrap: balance; overflow-wrap: anywhere;
+    }
+    .card-desc {
+      position: relative; z-index: 1; margin: 0 0 17px; flex: 1; color: #4c596b;
+      font-size: .92rem; line-height: 1.63; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 17px; }
+    .tag {
+      display: inline-block; padding: 3px 8px; border-radius: 7px;
+      background: #f4f1ea; border: 1px solid #e9e4d9; color: #5a6678;
+      font-size: .7rem; font-weight: 550; line-height: 1.4; letter-spacing: .01em; overflow-wrap: anywhere;
+    }
+    .tag-more { background: transparent; border-style: dashed; color: #7b8696; }
+    .card-foot {
+      position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid #ece8de;
+    }
+    .author-inline { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: #3b4759; font-size: .79rem; font-weight: 600; }
+    .avatar {
+      display: inline-grid; place-items: center; flex: none; color: #fff;
+      background: linear-gradient(140deg, #0f766e, #0f1b2e); font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+    }
+    .avatar-sm { width: 24px; height: 24px; border-radius: 8px; font-size: .67rem; }
+    .author-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-release { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #6d7888; font-size: .73rem; white-space: nowrap; }
+    .ver-chip { font-family: var(--mono); font-size: .67rem; font-weight: 600; color: #334155; background: #f1eee7; border: 1px solid #e6e1d5; padding: 2px 6px; border-radius: 6px; }
+    .card-go {
+      width: 24px; height: 24px; margin-left: 2px; border-radius: 50%; display: inline-grid; place-items: center;
+      background: #f1eee7; color: #475569; transition: background .18s, color .18s, transform .18s;
+    }
+    .card-go svg { width: 12px; height: 12px; }
+    .card:hover .card-go { background: var(--cat, #0f1b2e); color: #fff; transform: translateX(2px); }
+    .skeleton-card { pointer-events: none; }
+    .skeleton-card .sk {
+      background: linear-gradient(90deg, #eeebe3 25%, #f9f7f2 37%, #eeebe3 63%);
+      background-size: 400% 100%; animation: shimmer 1.5s ease infinite;
+    }
+    .sk-badge { width: 84px; height: 22px; border-radius: 999px; }
+    .sk-badge.short { width: 62px; }
+    .sk-title { width: 72%; height: 22px; margin: 19px 0 13px; border-radius: 6px; }
+    .sk-line { width: 100%; height: 10px; margin: 8px 0; border-radius: 5px; }
+    .sk-line.short { width: 66%; }
+    .sk-line.mid { width: 84%; }
+    .sk-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; padding-top: 15px; border-top: 1px solid #eeeae0; }
+    .sk-avatar { width: 24px; height: 24px; border-radius: 8px; }
+    .sk-chip { width: 82px; height: 14px; border-radius: 5px; }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 22px; height: 22px; border-radius: 50%; flex: none;
+      border: 2.5px solid #d9e2e6; border-top-color: #0f766e; animation: spin .8s linear infinite;
+    }
+
+    /* States and error panels */
+    .state-panel {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 54px 26px 50px; background: #fbfaf6; border: 1px dashed #d8d2c4; border-radius: var(--radius);
+    }
+    .state-icon {
+      width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px;
+      background: #f0ede4; border: 1px solid #e5e0d4; color: #556277; margin-bottom: 16px;
+    }
+    .state-icon svg { width: 22px; height: 22px; }
+    .state-panel h3 { margin: 0 0 8px; font-family: var(--display); font-size: 1.55rem; font-weight: 600; letter-spacing: -.015em; color: #0f172a; }
+    .state-panel p { margin: 0 0 20px; max-width: 52ch; color: #5f6c7e; font-size: .92rem; line-height: 1.65; }
+    .state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    .error-panel {
+      display: flex; gap: 18px; align-items: flex-start; padding: 26px 26px 24px;
+      background: #fff8f5; border: 1px solid #f0cfc2; border-radius: var(--radius);
+      box-shadow: 0 20px 45px -40px rgba(127, 29, 29, .45);
+    }
+    .error-icon {
+      width: 44px; height: 44px; flex: none; display: grid; place-items: center;
+      border-radius: 12px; background: #fee9e2; border: 1px solid #f7cfc2; color: #b42318;
+    }
+    .error-icon svg { width: 21px; height: 21px; }
+    .error-copy { min-width: 0; flex: 1; }
+    .error-copy h3 { margin: 1px 0 7px; font-family: var(--display); font-size: 1.45rem; font-weight: 600; letter-spacing: -.015em; color: #4a1d16; }
+    .error-copy p { margin: 0 0 12px; color: #6b4036; font-size: .9rem; line-height: 1.65; max-width: 66ch; }
+    .error-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0 12px; }
+    .error-details { margin: 4px 0 8px; font-size: .8rem; color: #7a4a40; }
+    .error-details summary { cursor: pointer; font-weight: 650; width: fit-content; }
+    .error-details ul { margin: 8px 0 0; padding-left: 19px; line-height: 1.7; }
+    .error-details code { font-family: var(--mono); font-size: .76rem; overflow-wrap: anywhere; background: rgba(180, 35, 24, .06); padding: 1px 4px; border-radius: 4px; }
+    .error-hint { margin: 0 !important; font-size: .78rem !important; color: #8a5a4f !important; }
+    .error-hint code { font-family: var(--mono); font-size: .75rem; }
+
+    /* ---------- How it works ---------- */
+    .how { position: relative; overflow: hidden; background: var(--ink); color: #f8fafc; padding: 82px 0 78px; }
+    .how::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 44% 60% at 8% 100%, rgba(20, 184, 166, .17), transparent 65%),
+        radial-gradient(ellipse 42% 55% at 96% 0%, rgba(109, 94, 252, .20), transparent 65%);
+    }
+    .how > .wrap { position: relative; }
+    .how .kicker { color: var(--teal-bright); }
+    .how .section-head h2 { color: #f8fafc; }
+    .how .section-sub { color: #9fb0c7; }
+    .steps {
+      list-style: none; margin: 36px 0 0; padding: 0; display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    }
+    .step {
+      position: relative; overflow: hidden; padding: 23px 23px 24px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .025));
+      border: 1px solid rgba(255, 255, 255, .1); border-radius: var(--radius);
+    }
+    .step::after {
+      content: ""; position: absolute; right: -48px; bottom: -48px; width: 150px; height: 150px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(94, 234, 212, .12), transparent 70%); pointer-events: none;
+    }
+    .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+    .step-num {
+      font-family: var(--mono); font-size: .69rem; font-weight: 600; letter-spacing: .09em;
+      color: var(--teal-bright); background: rgba(45, 212, 191, .08);
+      border: 1px solid rgba(94, 234, 212, .24); border-radius: 999px; padding: 4px 9px;
+    }
+    .step-icon {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px;
+      background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .1); color: #e2e8f0;
+    }
+    .step-icon svg { width: 19px; height: 19px; }
+    .step h3 { margin: 0 0 7px; font-size: 1.08rem; font-weight: 650; letter-spacing: -.01em; color: #f8fafc; }
+    .step p { margin: 0; color: #a8b8cd; font-size: .9rem; line-height: 1.66; }
+    .step code { font-family: var(--mono); font-size: .84em; color: #c7d2fe; }
+    .protocol-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px;
+      margin-top: 22px; background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(255, 255, 255, .09); border-radius: 16px; overflow: hidden;
+    }
+    .proto-cell { background: #0c1627; padding: 14px 16px 15px; min-width: 0; }
+    .proto-cell span {
+      display: block; margin-bottom: 5px; color: #8091a8; font-size: .62rem;
+      font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .proto-cell strong { display: block; color: #e2e8f0; font-size: .81rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+    .proto-cell code { font-family: var(--mono); font-size: .75rem; color: #dbeafe; font-weight: 500; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .publish-note {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      margin-top: 22px; padding: 22px 24px; border-radius: 18px;
+      background: linear-gradient(112deg, rgba(109, 94, 252, .16), rgba(45, 212, 191, .06) 78%);
+      border: 1px solid rgba(148, 163, 255, .22);
+    }
+    .publish-copy { flex: 1 1 420px; min-width: 0; }
+    .publish-copy h3 { margin: 0 0 6px; font-size: 1.02rem; font-weight: 650; letter-spacing: -.008em; color: #f8fafc; }
+    .publish-copy p { margin: 0; max-width: 72ch; color: #b3c1d5; font-size: .87rem; line-height: 1.67; }
+    .publish-copy code { font-family: var(--mono); font-size: .84em; color: #c7d2fe; }
+    .publish-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ---------- Detail view ---------- */
+    .detail-view { background: var(--paper); padding: 28px 0 96px; min-height: 62vh; }
+    .detail-back-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-left: -10px; padding: 7px 10px;
+      border-radius: 9px; color: #475569; font-size: .85rem; font-weight: 600; text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .back-link:hover { background: #eae6dc; color: #0f172a; }
+    .back-link svg { width: 15px; height: 15px; }
+    .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #7c8796; font-size: .78rem; min-width: 0; }
+    .crumbs a { color: #5b6778; text-decoration: none; font-weight: 550; }
+    .crumbs a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+    .crumbs .sep { color: #c0b9aa; }
+    .crumbs [aria-current="page"] { color: #344054; font-weight: 600; overflow-wrap: anywhere; }
+    .detail-top { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start; }
+    .detail-hero {
+      position: relative; overflow: hidden; padding: 32px 34px 28px;
+      background: linear-gradient(180deg, #fffefb 0%, #fcfbf7 100%);
+      border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-card);
+    }
+    .detail-hero::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--cat, #64748b), transparent 82%);
+    }
+    .detail-hero::after {
+      content: ""; position: absolute; top: -130px; right: -110px; width: 320px; height: 320px;
+      border-radius: 50%; background: radial-gradient(circle, var(--cat-soft, #eef1f5), transparent 68%);
+      opacity: .8; pointer-events: none;
+    }
+    .detail-hero > * { position: relative; z-index: 1; }
+    .detail-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 17px; }
+    .detail-title {
+      margin: 0 0 13px; font-family: var(--display); font-weight: 600;
+      font-size: clamp(2rem, 3.5vw, 2.85rem); line-height: 1.08; letter-spacing: -.022em;
+      color: #0f172a; text-wrap: balance; overflow-wrap: anywhere;
+    }
+    .detail-title:focus { outline: none; }
+    .detail-lede { margin: 0 0 20px; max-width: 62ch; color: #475569; font-size: 1.02rem; line-height: 1.68; }
+    .release-warning {
+      display: flex; align-items: flex-start; gap: 9px; margin: 0 0 18px; padding: 10px 12px;
+      border-radius: 11px; background: #fff5e5; border: 1px solid #f0d8ae; color: #78470a;
+      font-size: .83rem; line-height: 1.55;
+    }
+    .release-warning svg { width: 16px; height: 16px; margin-top: 1px; flex: none; }
+    .release-warning a { color: #6b3a05; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .detail-author-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 9px 18px;
+      padding-top: 16px; border-top: 1px solid #ece8de;
+    }
+    .author-link {
+      display: inline-flex; align-items: center; gap: 9px; margin-left: -4px; padding: 4px 8px 4px 4px;
+      border-radius: 11px; text-decoration: none; color: #0f172a; transition: background .15s;
+    }
+    .author-link:hover { background: #f4f1ea; }
+    .author-avatar {
+      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none;
+      background: linear-gradient(140deg, #0f766e, #0f1b2e); color: #fff; font-size: .83rem; font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+    }
+    .author-text { display: flex; flex-direction: column; line-height: 1.28; }
+    .author-name { font-size: .85rem; font-weight: 650; color: #0f172a; }
+    .detail-author-row .author-handle { font-size: .74rem; color: #778396; font-weight: 500; }
+    .meta-item { display: inline-flex; align-items: center; gap: 6px; color: #5b6778; font-size: .8rem; font-weight: 550; line-height: 1.4; }
+    .meta-item svg { width: 14px; height: 14px; color: #8993a2; flex: none; }
+    .meta-item time { font-weight: 600; color: #475569; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .detail-tags .tag { font-size: .72rem; padding: 4px 9px; }
+
+    .install-card {
+      position: relative; overflow: hidden; padding: 24px 23px 20px;
+      background: linear-gradient(155deg, #101d33 0%, #0a1322 72%);
+      border: 1px solid rgba(255, 255, 255, .09); border-radius: 22px; color: #e2e8f0;
+      box-shadow: 0 32px 64px -36px rgba(8, 15, 30, .78);
+    }
+    .install-card::before {
+      content: ""; position: absolute; top: -90px; right: -70px; width: 230px; height: 230px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(45, 212, 191, .2), transparent 68%); pointer-events: none;
+    }
+    .install-card > * { position: relative; }
+    .install-kicker { margin: 0 0 6px; color: var(--teal-bright); font-size: .64rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .install-card h2 { margin: 0 0 8px; color: #f8fafc; font-size: 1.12rem; font-weight: 650; letter-spacing: -.012em; }
+    .install-lead { margin: 0 0 16px; color: #a9b9ce; font-size: .84rem; line-height: 1.62; }
+    .install-lead strong { color: #e2e8f0; font-weight: 600; }
+    .install-steps { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: istep; }
+    .install-steps li {
+      position: relative; padding-left: 31px; counter-increment: istep;
+      color: #d5dfec; font-size: .85rem; line-height: 1.56;
+    }
+    .install-steps li::before {
+      content: counter(istep); position: absolute; left: 0; top: 0;
+      width: 21px; height: 21px; display: grid; place-items: center; border-radius: 7px;
+      background: rgba(94, 234, 212, .1); border: 1px solid rgba(94, 234, 212, .24);
+      color: #99f6e4; font-family: var(--mono); font-size: .67rem; font-weight: 700;
+    }
+    .install-steps strong { color: #fff; font-weight: 650; }
+    .install-steps code {
+      font-family: var(--mono); font-size: .8em; color: #cfe0ff;
+      background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 5px; padding: 1px 5px;
+    }
+    .install-req {
+      display: flex; align-items: flex-start; gap: 8px; margin: 0 0 15px; padding-top: 13px;
+      border-top: 1px solid rgba(255, 255, 255, .09); color: #92a5bc; font-size: .76rem; line-height: 1.58;
+    }
+    .install-req svg { width: 14px; height: 14px; margin-top: 2px; flex: none; color: #7dd3fc; }
+    .install-req code { font-family: var(--mono); font-size: .93em; color: #c7d2fe; }
+    .btn-copy {
+      width: 100%; min-height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 14px; border-radius: 11px; border: 1px solid transparent;
+      background: #f6f3ea; color: var(--ink); font-size: .87rem; font-weight: 700; cursor: pointer;
+      transition: background .15s, transform .15s, box-shadow .15s;
+    }
+    .btn-copy:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .8); }
+    .btn-copy:active { transform: none; }
+    .btn-copy svg { width: 15px; height: 15px; }
+    .copy-feedback { display: block; min-height: 19px; margin-top: 7px; color: #99f6e4; font-size: .75rem; line-height: 1.4; text-align: center; }
+    .copy-feedback.is-error { color: #fca5a5; }
+    .install-fine { margin: 4px 0 0; color: #7f92aa; font-size: .72rem; line-height: 1.55; text-align: center; }
+
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start; margin-top: 24px; }
+    .detail-main { min-width: 0; }
+    .readme-card {
+      padding: 28px 34px 34px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 22px; box-shadow: var(--shadow-card);
+    }
+    .readme-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft);
+    }
+    .readme-head h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.58rem; letter-spacing: -.015em; color: #0f172a; line-height: 1.15; }
+    .readme-tools { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+    .path-chip {
+      display: inline-block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 4px 8px; border-radius: 7px; background: #f5f2eb; border: 1px solid #eae5da;
+      color: #6c7788; font-family: var(--mono); font-size: .68rem;
+    }
+    .icon-btn {
+      display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
+      border-radius: 8px; border: 1px solid #e3ded2; background: #faf8f3; color: #556277; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .icon-btn:hover { background: #fff; border-color: #c9c2b3; color: #0f172a; }
+    .icon-btn svg { width: 14px; height: 14px; }
+    .prose { padding-top: 10px; color: #374558; font-size: .96rem; line-height: 1.74; overflow-wrap: anywhere; }
+    .prose > :first-child { margin-top: 14px; }
+    .prose h2 {
+      margin: 30px 0 11px; padding: 0; font-family: var(--display); font-weight: 600;
+      font-size: 1.56rem; line-height: 1.2; letter-spacing: -.015em; color: #101828;
+    }
+    .prose h3 { margin: 26px 0 9px; font-size: 1.07rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; color: #101828; }
+    .prose h4 { margin: 21px 0 7px; font-size: .92rem; font-weight: 700; line-height: 1.4; color: #1e293b; }
+    .prose h5 { margin: 18px 0 6px; font-size: .84rem; font-weight: 700; color: #334155; }
+    .prose p { margin: 0 0 14px; }
+    .prose strong { color: #0f172a; font-weight: 650; }
+    .prose em { font-style: italic; }
+    .prose a { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #8ac7c1; }
+    .prose a:hover { color: #115e59; text-decoration-color: #115e59; }
+    .prose ul, .prose ol { margin: 3px 0 16px; padding-left: 22px; }
+    .prose li { margin: 6px 0; padding-left: 2px; }
+    .prose li::marker { color: #8b97a8; font-weight: 600; }
+    .prose li > ul, .prose li > ol { margin: 6px 0 2px; }
+    .prose code {
+      padding: 1px 5px; border-radius: 5px; background: #f4f1ea; border: 1px solid #eae5da;
+      color: #334155; font-family: var(--mono); font-size: .83em; overflow-wrap: anywhere;
+    }
+    .prose pre {
+      margin: 4px 0 18px; padding: 15px 17px; border-radius: 12px; background: #0e1726;
+      color: #e2e8f0; overflow-x: auto; font-size: .81rem; line-height: 1.65;
+    }
+    .prose pre code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; overflow-wrap: normal; }
+    .prose blockquote {
+      margin: 4px 0 17px; padding: 10px 15px; border-left: 3px solid #5eead4;
+      background: #f3f8f7; border-radius: 0 10px 10px 0; color: #405264;
+    }
+    .prose blockquote > :last-child { margin-bottom: 0; }
+    .prose hr { border: 0; height: 1px; background: var(--line-soft); margin: 26px 0; }
+    .table-wrap { margin: 8px 0 20px; overflow-x: auto; border: 1px solid #e9e4da; border-radius: 12px; }
+    .prose table { width: 100%; border-collapse: collapse; margin: 0; font-size: .85rem; line-height: 1.58; }
+    .prose th {
+      padding: 9px 12px; text-align: left; vertical-align: bottom; background: #f5f3ed;
+      border-bottom: 1px solid #ddd7ca; color: #1e293b; font-size: .72rem; font-weight: 700;
+      letter-spacing: .035em; white-space: nowrap;
+    }
+    .prose td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid #ede9df; color: #415065; }
+    .prose tr:last-child td { border-bottom: 0; }
+    .prose td:first-child { color: #1f2937; font-weight: 600; }
+    .prose td:first-child strong { font-weight: 650; }
+    .readme-loading {
+      display: flex; align-items: center; gap: 11px; margin: 20px 0 6px; color: #6d798a; font-size: .88rem;
+    }
+    .readme-loading .spinner { width: 18px; height: 18px; border-width: 2px; }
+    .readme-error {
+      margin: 18px 0 2px; padding: 16px 17px; border-radius: 13px; background: #fff8f5;
+      border: 1px solid #f0cfc2; color: #6b4036; font-size: .88rem; line-height: 1.65;
+    }
+    .readme-error strong { display: block; margin-bottom: 3px; color: #4a1d16; font-size: .92rem; }
+    .readme-error p { margin: 0 0 11px; }
+    .readme-error-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .readme-error-actions .btn { min-height: 36px; padding: 0 12px; font-size: .8rem; border-radius: 9px; }
+    .readme-error-actions a { color: var(--teal); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; font-size: .8rem; }
+
+    .detail-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .side-card {
+      padding: 21px 21px 19px; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: 0 20px 50px -44px rgba(15, 23, 42, .42);
+    }
+    .side-card h2 {
+      display: flex; align-items: center; gap: 7px; margin: 0 0 11px;
+      font-size: .95rem; font-weight: 700; letter-spacing: -.01em; color: #0f172a;
+    }
+    .count-pill {
+      display: inline-grid; place-items: center; min-width: 21px; height: 20px; padding: 0 6px;
+      border-radius: 999px; background: #f1eee7; border: 1px solid #e5e0d4; color: #5b6778;
+      font-family: var(--mono); font-size: .68rem; font-weight: 600;
+    }
+    .facts { margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .fact {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+      padding: 9px 0; border-top: 1px solid #f0ece4; font-size: .83rem;
+    }
+    .fact:first-child { border-top: 0; padding-top: 1px; }
+    .fact dt { flex: none; color: #7a8697; font-size: .77rem; font-weight: 550; }
+    .fact dd { margin: 0; min-width: 0; text-align: right; color: #1f2937; font-weight: 600; line-height: 1.45; }
+    .fact dd code { font-family: var(--mono); font-size: .78rem; font-weight: 600; color: #1e293b; }
+    .fact dd .or-newer { color: #7a8697; font-weight: 500; font-size: .75rem; white-space: nowrap; }
+    .fact dd time { font-weight: 600; }
+    .fact dd .latest-tag { vertical-align: 1px; }
+    .sha-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; width: 100%; }
+    .fact .sha {
+      display: block; width: 100%; max-width: 100%; padding: 6px 8px; border-radius: 8px;
+      background: #f6f4ee; border: 1px solid #eae5da; color: #475569;
+      font-family: var(--mono); font-size: .67rem; font-weight: 500; line-height: 1.5;
+      text-align: right; overflow-wrap: anywhere; word-break: break-all;
+    }
+    .copy-mini {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1px 0; border: 0; background: none;
+      color: var(--teal); font: inherit; font-size: .74rem; font-weight: 650; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #8ac7c1;
+    }
+    .copy-mini:hover { color: #115e59; }
+    .copy-mini svg { width: 12px; height: 12px; }
+    .download-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 15px; }
+    .btn-download {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 43px; padding: 0 14px; border-radius: 11px; background: #0f1b2e; color: #fff;
+      font-size: .85rem; font-weight: 650; text-decoration: none; transition: background .15s, transform .15s;
+    }
+    .btn-download:hover { background: #1e2d45; transform: translateY(-1px); }
+    .btn-download svg { width: 15px; height: 15px; }
+    .download-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 7px; font-size: .76rem; color: #9aa3b0; }
+    .download-links a, .download-links button {
+      border: 0; background: none; padding: 0; color: var(--teal); font: inherit; font-size: .76rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .download-links a:hover, .download-links button:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .download-links button { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #8ac7c1; }
+    .package-path { margin: 1px 0 0; color: #8791a0; font-family: var(--mono); font-size: .67rem; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+    .versions-card .side-note { margin: 12px 0 0; color: #7a8697; font-size: .73rem; line-height: 1.6; }
+    .version-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .version-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px; border-radius: 11px; border: 1px solid transparent;
+      text-decoration: none; color: #334155; transition: background .15s, border-color .15s;
+    }
+    .version-link:hover { background: #f8f6f1; border-color: #ebe6db; }
+    .version-link[aria-current="true"] { background: #f0f8f6; border-color: #bfe3dd; }
+    .version-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .version-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #c3ccd7; flex: none; background: #fff; }
+    .version-link[aria-current="true"] .version-dot { border-color: var(--teal); background: var(--teal); box-shadow: 0 0 0 3px rgba(15, 118, 110, .13); }
+    .version-main { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .79rem; font-weight: 700; color: #0f172a; }
+    .latest-tag {
+      display: inline-block; padding: 2px 6px; border-radius: 999px; background: #dcf5f0;
+      border: 1px solid #b9e8e0; color: #0f6b63; font-family: var(--sans);
+      font-size: .59rem; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; line-height: 1.35;
+    }
+    .version-sub { color: #778396; font-size: .7rem; line-height: 1.48; text-align: right; white-space: nowrap; }
+
+    /* Detail loading, missing and error states */
+    .detail-loading-card, .notfound-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 70px 26px 66px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 22px; box-shadow: var(--shadow-card);
+    }
+    .detail-loading-card { flex-direction: row; gap: 12px; color: #5f6c7e; font-size: .9rem; padding: 48px 24px; }
+    .notfound-icon {
+      width: 58px; height: 58px; display: grid; place-items: center; border-radius: 17px;
+      background: #f0ede4; border: 1px solid #e5e0d4; color: #526072; margin-bottom: 17px;
+    }
+    .notfound-icon svg { width: 25px; height: 25px; }
+    .notfound-card h1 { margin: 0 0 9px; font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.2vw, 2.45rem); line-height: 1.12; letter-spacing: -.02em; color: #0f172a; }
+    .notfound-card p { margin: 0 0 22px; max-width: 52ch; color: #5d6a7c; font-size: .94rem; line-height: 1.68; }
+    .notfound-card p code { font-family: var(--mono); font-size: .84em; background: #f4f1ea; border: 1px solid #eae5da; padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+    .notfound-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { background: var(--ink-3); color: #8fa0b8; padding: 56px 0 26px; border-top: 1px solid rgba(255, 255, 255, .07); }
+    .footer-grid { display: grid; grid-template-columns: 1.45fr repeat(3, minmax(0, .72fr)); gap: 36px; padding-bottom: 36px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .brand-footer { color: #fff; font-size: .98rem; margin-bottom: 13px; }
+    .footer-brand p { margin: 0; max-width: 36ch; color: #8fa0b8; font-size: .84rem; line-height: 1.68; }
+    .footer-brand p a { color: #cbd5e1; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(203, 213, 225, .4); }
+    .footer-brand p a:hover { color: #fff; }
+    .footer-col h2 { margin: 4px 0 13px; color: #cbd5e1; font-size: .67rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+    .footer-col a { color: #94a3b8; font-size: .84rem; text-decoration: none; transition: color .15s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; color: #6f8098; font-size: .75rem; line-height: 1.6; }
+    .footer-bottom p { margin: 0; }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 100; max-width: calc(100% - 32px);
+      padding: 10px 16px; border-radius: 999px; background: #0f1b2e; color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, .13); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6);
+      font-size: .82rem; font-weight: 600; text-align: center;
+      opacity: 0; pointer-events: none; transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast.is-error { background: #7f1d1d; border-color: rgba(255, 255, 255, .18); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .hero-inner { gap: 38px; }
+      .detail-top, .detail-grid { grid-template-columns: minmax(0, 1fr) 326px; gap: 20px; }
+      .detail-hero { padding: 28px 28px 25px; }
+      .readme-card { padding: 25px 28px 30px; }
+    }
+    @media (max-width: 940px) {
+      .hero { padding: 54px 0 68px; }
+      .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+      .hero-board { max-width: 560px; }
+      .section-head { grid-template-columns: minmax(0, 1fr); gap: 13px; margin-bottom: 25px; }
+      .section-sub { max-width: 62ch; }
+      .steps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .step { padding: 21px 22px; }
+      .protocol-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proto-cell:last-child:nth-child(odd) { grid-column: span 2; }
+      .detail-top, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+      .install-card { max-width: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 28px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .nav-publish { display: none; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(var(--wrap), calc(100% - 34px)); }
+      .catalog { padding: 54px 0 66px; }
+      .how { padding: 58px 0 56px; }
+      .detail-view { padding: 20px 0 68px; }
+      .chip-scroll { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 3px; margin-right: -17px; padding-right: 17px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .chip-scroll::-webkit-scrollbar { display: none; }
+      .filter-meta-row { flex-direction: column; align-items: stretch; gap: 11px; margin: 15px 0 18px; }
+      .result-meta { justify-content: space-between; }
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .card { min-height: 0; padding: 21px 20px 18px; }
+      .card-desc { -webkit-line-clamp: 5; }
+      .detail-hero { padding: 25px 21px 22px; border-radius: 19px; }
+      .readme-card { padding: 22px 20px 26px; border-radius: 19px; }
+      .install-card { border-radius: 19px; padding: 22px 20px 18px; }
+      .side-card { border-radius: 18px; padding: 19px 18px 17px; }
+      .readme-tools { width: 100%; justify-content: space-between; }
+      .path-chip { max-width: calc(100% - 42px); }
+      .prose { font-size: .93rem; }
+      .prose th { white-space: normal; }
+      .publish-note { padding: 19px 18px; }
+      .detail-back-row { margin-bottom: 14px; }
+      .error-panel { flex-direction: column; gap: 13px; padding: 21px 19px; }
+      .footer-grid { gap: 28px 22px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      .site-header .header-inner { height: 62px; gap: 8px; }
+      .brand { font-size: .92rem; gap: 8px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .site-nav { margin-left: auto; gap: 1px; }
+      .nav-how { display: none; }
+      .nav-link { padding: 0 9px; font-size: .83rem; height: 34px; }
+      .header-gh { width: 34px; height: 34px; padding: 0; justify-content: center; }
+      .header-gh span { display: none; }
+      .hero { padding: 38px 0 50px; }
+      .hero h1 { font-size: clamp(2.15rem, 10.2vw, 2.75rem); margin-top: 19px; }
+      .hero-lede { font-size: .98rem; margin-top: 17px; }
+      .hero-actions { margin-top: 24px; gap: 9px; }
+      .hero-actions .btn { flex: 1 1 auto; padding: 0 14px; }
+      .hero-note { font-size: .78rem; margin-top: 18px; }
+      .hero-board { padding: 20px 18px 15px; border-radius: 19px; }
+      .board-ribbon { right: 12px; font-size: .62rem; padding: 4px 9px; }
+      .board-stat strong { font-size: 1.8rem; }
+      .filter-bar { padding: 10px; gap: 8px; border-radius: 15px; }
+      .search-field { flex: 1 1 100%; }
+      .select-group { flex: 1 1 140px; height: 44px; }
+      .select-group select { flex: 1; max-width: none; }
+      .search-kbd { display: none; }
+      .section-head h2 { font-size: clamp(1.8rem, 7.6vw, 2.15rem); }
+      .protocol-strip { grid-template-columns: minmax(0, 1fr); }
+      .proto-cell:last-child:nth-child(odd) { grid-column: auto; }
+      .publish-note { gap: 16px; }
+      .publish-links { width: 100%; }
+      .publish-links .btn { flex: 1 1 auto; }
+      .card-foot { gap: 8px; }
+      .detail-author-row { gap: 7px 13px; }
+      .detail-lede { font-size: .96rem; }
+      .notfound-card { padding: 46px 20px 42px; }
+      .state-panel { padding: 40px 19px 36px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-col:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 380px) {
+      .brand { font-size: .86rem; }
+      .brand-mark { width: 27px; height: 27px; }
+      .hero h1 { font-size: 2.02rem; }
+      .hero-actions .btn { flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+    @media print {
+      .site-header, .site-footer, .install-card, .toast, .skip-link, .readme-tools, .back-link { display: none !important; }
+      body { background: #fff; }
+      .detail-view { padding: 0; }
+      .detail-top, .detail-grid { display: block; }
+      .detail-hero, .readme-card, .side-card { box-shadow: none; border-color: #ddd; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" data-scroll="top" aria-label="DeepSeek Flow Hub — catalog home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5eead4"></stop>
+              <stop offset="1" stop-color="#a78bfa"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="11" fill="#101c32"></rect>
+          <rect x=".75" y=".75" width="38.5" height="38.5" rx="10.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.2"></rect>
+          <path d="M10 13h6.5c3.6 0 6.5 2.9 6.5 6.5v1c0 3.6 2.9 6.5 6.5 6.5H30" fill="none" stroke="url(#brand-grad)" stroke-width="3.2" stroke-linecap="round"></path>
+          <circle cx="10" cy="13" r="3.2" fill="#5eead4"></circle>
+          <circle cx="30" cy="27" r="3.2" fill="#a78bfa"></circle>
+          <circle cx="17" cy="27" r="1.9" fill="#93c5fd"></circle>
+        </svg>
+        <span class="brand-text">DeepSeek Flow <span class="brand-accent">Hub</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" id="nav-catalog" href="#/" data-scroll="top" aria-current="page">Catalog</a>
+        <a class="nav-link nav-how" href="#/" data-scroll="how-it-works">How it works</a>
+        <a class="nav-link nav-publish" href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Publish</a>
+      </nav>
+      <a class="header-gh" href="https://github.com/kanghelyu/deepseek-flow-hub" target="_blank" rel="noopener noreferrer" aria-label="DeepSeek Flow Hub on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="view-home">
+      <!-- ============ Hero ============ -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Public workflow catalog for DeepSeek Flow</p>
+            <h1 id="hero-title">
+              <span class="h1-line">Workflows worth running.</span>
+              <span class="h1-line grad">Reviewed before they’re listed.</span>
+            </h1>
+            <p class="hero-lede">DeepSeek Flow Hub is a public catalog of reusable workflows for DeepSeek Flow Studio. Open any release to read its README, license, version history and checksum — before you install it into a Session.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#/" data-scroll="catalog">
+                Browse workflows
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
+                Publish a workflow
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+              </a>
+            </div>
+            <p class="hero-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              <span><strong>Installation is opt-in.</strong> It happens inside DeepSeek Flow Studio → Workflow Hub. Nothing installs from this page.</span>
+            </p>
+          </div>
+
+          <aside class="hero-board" id="hero-board" aria-label="Catalog snapshot from index.json" aria-busy="true">
+            <span class="board-ribbon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              Protocol-validated · Reviewed before merge
+            </span>
+            <div class="board-head">
+              <span class="board-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="board-file">index.json</span>
+              <span class="board-badge">schema v1</span>
+            </div>
+            <div class="board-stats">
+              <div class="board-stat"><span class="stat-label">Workflows</span><strong id="stat-workflows">–</strong></div>
+              <div class="board-stat"><span class="stat-label">Releases</span><strong id="stat-releases">–</strong></div>
+              <div class="board-stat"><span class="stat-label">Categories</span><strong id="stat-categories">–</strong></div>
+            </div>
+            <div class="board-list-head"><span>Latest releases</span><span class="board-list-hint">newest first</span></div>
+            <ul class="hero-list" id="hero-list" aria-live="polite">
+              <li class="skeleton-row"><span class="sk sk-w1"></span><span class="sk sk-w2"></span></li>
+              <li class="skeleton-row"><span class="sk sk-w1"></span><span class="sk sk-w2"></span></li>
+              <li class="skeleton-row"><span class="sk sk-w1"></span><span class="sk sk-w2"></span></li>
+            </ul>
+            <div class="board-foot"><span class="live-dot" id="hero-dot" aria-hidden="true"></span><span id="hero-source">Reading index.json…</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ Catalog ============ -->
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="kicker">The catalog</p>
+              <h2 id="catalog-title">Find your next workflow.</h2>
+            </div>
+            <p class="section-sub">Search by name, tag or author, then open a release to read its README, compare versions and copy install steps for Workflow Hub. Only reviewed releases appear in the index.</p>
+          </div>
+
+          <div class="filter-bar" role="search" aria-label="Filter workflows">
+            <div class="search-field" id="search-field">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+              </span>
+              <input id="search" class="search-input" type="search" placeholder="Search workflows, tags, authors…" aria-label="Search workflows" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+              <kbd class="search-kbd" aria-hidden="true">/</kbd>
+              <button type="button" class="clear-search" id="clear-search" data-action="clear-search" aria-label="Clear search" title="Clear search" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+            </div>
+            <label class="select-group">
+              <span class="select-label">Language</span>
+              <select id="language-filter" aria-label="Filter by workflow language" disabled>
+                <option value="all">All languages</option>
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </label>
+            <label class="select-group">
+              <span class="select-label">Sort by</span>
+              <select id="sort-filter" aria-label="Sort workflows" disabled>
+                <option value="name">Name A–Z</option>
+                <option value="newest">Newest release</option>
+                <option value="versions">Most versions</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </label>
+          </div>
+
+          <div class="filter-meta-row">
+            <div class="chips chip-scroll" id="category-chips" role="group" aria-label="Filter by category">
+              <button type="button" class="chip" disabled>All categories</button>
+            </div>
+            <div class="result-meta">
+              <span class="result-count" id="result-count" role="status" aria-live="polite">Loading catalog…</span>
+              <button type="button" class="reset-link" id="reset-filters" data-action="reset-filters" hidden>Reset filters</button>
+            </div>
+          </div>
+
+          <div id="catalog-body" aria-live="off">
+            <div class="grid" aria-hidden="true">
+              <div class="card skeleton-card"><div class="card-top"><span class="sk sk-badge"></span><span class="sk sk-badge short"></span></div><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line mid"></div><div class="sk sk-line short"></div><div class="sk-foot"><span class="sk sk-avatar"></span><span class="sk sk-chip"></span></div></div>
+              <div class="card skeleton-card"><div class="card-top"><span class="sk sk-badge"></span><span class="sk sk-badge short"></span></div><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line mid"></div><div class="sk sk-line short"></div><div class="sk-foot"><span class="sk sk-avatar"></span><span class="sk sk-chip"></span></div></div>
+              <div class="card skeleton-card"><div class="card-top"><span class="sk sk-badge"></span><span class="sk sk-badge short"></span></div><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line mid"></div><div class="sk sk-line short"></div><div class="sk-foot"><span class="sk sk-avatar"></span><span class="sk sk-chip"></span></div></div>
+            </div>
+            <noscript>
+              <div class="error-panel" style="margin-top:18px">
+                <div class="error-copy">
+                  <h3>JavaScript is needed to read the catalog</h3>
+                  <p>This static site loads <code>index.json</code> in your browser to list workflows. You can still read the raw catalog in the <a href="https://github.com/kanghelyu/deepseek-flow-hub">GitHub repository</a>.</p>
+                </div>
+              </div>
+            </noscript>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ How it works ============ -->
+      <section class="how" id="how-it-works" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="kicker">How it works</p>
+              <h2 id="how-title">From catalog to Session, with review in between.</h2>
+            </div>
+            <p class="section-sub">This site is the public view of the catalog. Installing is a deliberate action inside Studio, and every release is checked before it is offered.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <div class="step-top">
+                <span class="step-num">STEP 01</span>
+                <span class="step-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m19.5 19.5-3.8-3.8"></path><path d="M8.5 11h5M11 8.5v5"></path></svg>
+                </span>
+              </div>
+              <h3>Find the right release</h3>
+              <p>Search the catalog and open a workflow to read its README, compare versions, and check the license, plugin requirement and SHA-256 checksum before you install.</p>
+            </li>
+            <li class="step">
+              <div class="step-top">
+                <span class="step-num">STEP 02</span>
+                <span class="step-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2.5"></rect><path d="M8 21h8M12 17v4"></path><path d="m9 9 2 1.8L9 12.6M13 11h2.5"></path></svg>
+                </span>
+              </div>
+              <h3>Install in Workflow Hub</h3>
+              <p>Open DeepSeek Flow Studio and go to Workflow Hub. Choose the workflow and version, then install it into your current Session. Installation is always opt-in.</p>
+            </li>
+            <li class="step">
+              <div class="step-top">
+                <span class="step-num">STEP 03</span>
+                <span class="step-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                </span>
+              </div>
+              <h3>Verified when you install</h3>
+              <p>The plugin reads the merged index, downloads the listed package, verifies its size and SHA-256, validates the workflow protocol, and confirms its metadata matches the index before installing.</p>
+            </li>
+          </ol>
+
+          <div class="protocol-strip" aria-label="Catalog protocol facts">
+            <div class="proto-cell"><span>Protocol</span><code>deepseek-flow-workflow/1</code></div>
+            <div class="proto-cell"><span>Index schema</span><strong>1</strong></div>
+            <div class="proto-cell"><span>Package limit</span><strong>1 MiB</strong></div>
+            <div class="proto-cell"><span>Index limit</span><strong>2 MiB</strong></div>
+            <div class="proto-cell"><span>Licenses</span><strong>MIT · Apache-2.0 · CC-BY-4.0</strong></div>
+          </div>
+
+          <div class="publish-note">
+            <div class="publish-copy">
+              <h3>Publishing is a pull request, not a page button.</h3>
+              <p>Authors upload from DeepSeek Flow Studio, which opens a pull request adding a package and updating <code>index.json</code>. A maintainer reviews ownership, metadata, licensing, safety and protocol conformance before merging. Only a merged PR becomes public and installable — drafts are never auto-published.</p>
+            </div>
+            <div class="publish-links">
+              <a class="btn btn-ghost btn-sm" href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing guide</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/REVIEW_POLICY.md" target="_blank" rel="noopener noreferrer">Review policy</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/PROTOCOL.md" target="_blank" rel="noopener noreferrer">Protocol spec</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ Detail view ============ -->
+    <section id="view-detail" class="detail-view" aria-label="Workflow details" hidden>
+      <div class="wrap" id="detail-root"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand brand-footer" href="#/" data-scroll="top" aria-label="DeepSeek Flow Hub — catalog home">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <rect width="40" height="40" rx="11" fill="#101c32"></rect>
+              <rect x=".75" y=".75" width="38.5" height="38.5" rx="10.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.2"></rect>
+              <path d="M10 13h6.5c3.6 0 6.5 2.9 6.5 6.5v1c0 3.6 2.9 6.5 6.5 6.5H30" fill="none" stroke="url(#brand-grad)" stroke-width="3.2" stroke-linecap="round"></path>
+              <circle cx="10" cy="13" r="3.2" fill="#5eead4"></circle>
+              <circle cx="30" cy="27" r="3.2" fill="#a78bfa"></circle>
+              <circle cx="17" cy="27" r="1.9" fill="#93c5fd"></circle>
+            </svg>
+            <span class="brand-text">DeepSeek Flow <span class="brand-accent">Hub</span></span>
+          </a>
+          <p>A reviewed public catalog of workflows for DeepSeek Flow Studio. Maintained by <a href="https://github.com/kanghelyu" target="_blank" rel="noopener noreferrer">@kanghelyu</a>.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Catalog</h2>
+          <ul>
+            <li><a href="#/" data-scroll="catalog">All workflows</a></li>
+            <li><a href="#/" data-scroll="how-it-works">How it works</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/index.json" target="_blank" rel="noopener noreferrer">index.json</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/PROTOCOL.md" target="_blank" rel="noopener noreferrer">Protocol v1</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Participate</h2>
+          <ul>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/REVIEW_POLICY.md" target="_blank" rel="noopener noreferrer">Review policy</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/issues/new/choose" target="_blank" rel="noopener noreferrer">Open an issue</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/kanghelyu/dsh-deepseek-flow" target="_blank" rel="noopener noreferrer">DeepSeek Flow plugin</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub" target="_blank" rel="noopener noreferrer">Hub repository</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a></li>
+            <li><a href="https://github.com/kanghelyu/deepseek-flow-hub/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 kanghelyu. Site and catalog tooling under the MIT License; each workflow is published under its stated license.</p>
+        <p>DeepSeek Flow plugin: <a href="https://github.com/kanghelyu/dsh-deepseek-flow" target="_blank" rel="noopener noreferrer">kanghelyu/dsh-deepseek-flow</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ======================================================================
+       Configuration — keep in sync with scripts/lib/catalog.mjs and the
+       vendored hub protocol. The index is data; everything here escapes it.
+       ====================================================================== */
+    const RAW_BASE = 'https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main';
+    const MIRROR_BASE = 'https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main';
+    const REPO_URL = 'https://github.com/kanghelyu/deepseek-flow-hub';
+    const HOME_TITLE = 'DeepSeek Flow Hub — reviewed workflows for DeepSeek Flow';
+    const CATEGORIES = ['general', 'research', 'engineering', 'writing', 'data', 'automation', 'education', 'productivity'];
+    const CATEGORY_LABELS = {
+      general: 'General', research: 'Research', engineering: 'Engineering', writing: 'Writing',
+      data: 'Data', automation: 'Automation', education: 'Education', productivity: 'Productivity'
+    };
+    const LANGUAGE_OPTIONS = [{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }];
+    const INDEX_SOURCES = [
+      { key: 'site', label: 'this site', url: 'index.json' },
+      { key: 'raw', label: 'raw.githubusercontent.com', url: RAW_BASE + '/index.json' },
+      { key: 'mirror', label: 'jsDelivr', url: MIRROR_BASE + '/index.json' }
+    ];
+    const SORTS = {
+      name: (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+      newest: (a, b) => String(b.latestRelease.publishedAt || '').localeCompare(String(a.latestRelease.publishedAt || '')) || a.name.localeCompare(b.name),
+      versions: (a, b) => b.versions.length - a.versions.length || a.name.localeCompare(b.name)
+    };
+    const DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ICON = {
+      arrowRight: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>',
+      arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path></svg>',
+      external: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>',
+      alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.5A1.8 1.8 0 0 0 4 20.2h16a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.95 1.95 0 0 0-3.4 0Z"></path><path d="M12 9v4.2"></path><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"></circle></svg>',
+      refresh: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.4-4.2L4 8.5"></path><path d="M4 4v4.5h4.5"></path><path d="M4 13a8 8 0 0 0 14.4 4.2L20 15.5"></path><path d="M20 20v-4.5h-4.5"></path></svg>',
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"></path></svg>',
+      calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg>',
+      license: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v4h4"></path><path d="M10 12h5M10 16h5"></path></svg>',
+      layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path><path d="m3 17.5 9 5 9-5"></path></svg>',
+      download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path><path d="M4 20h16"></path></svg>',
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"></rect><path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"></path></svg>',
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7.2l2.7-2.7a4 4 0 0 0-5.7-5.7L11.3 6.7"></path><path d="M14 10.5a4 4 0 0 0-5.7-.2l-2.7 2.7a4 4 0 0 0 5.7 5.7l1.4-1.4"></path></svg>',
+      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"></circle></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>'
+    };
+
+    const state = {
+      status: 'loading',
+      data: null,
+      entries: [],
+      error: null,
+      sourceLabel: '',
+      filters: { q: '', category: 'all', language: 'all', sort: 'name' },
+      route: { name: 'home' },
+      packageCache: new Map(),
+      loadToken: 0,
+      enrichToken: 0,
+      currentDetail: null
+    };
+    let detailToken = 0;
+    let pendingScroll = null;
+    let toastTimer = 0;
+
+    /* ------------------------------ Helpers ------------------------------ */
+    const $ = (selector, root) => (root || document).querySelector(selector);
+    const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
+    const plural = (count, word) => count === 1 ? word : word + 's';
+
+    function categoryKey(category) {
+      return CATEGORIES.indexOf(category) >= 0 ? category : 'general';
+    }
+    function categoryLabel(category) {
+      if (CATEGORY_LABELS[category]) return CATEGORY_LABELS[category];
+      const text = String(category || 'General').replace(/[-_]+/g, ' ').trim();
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'General';
+    }
+    function licenseLabel(license) {
+      return license === 'MIT' ? 'MIT' : String(license || 'Unspecified');
+    }
+    function languageLabel(code) {
+      if (code === 'en') return 'English';
+      if (code === 'zh') return '中文';
+      if (!code || code === 'unknown') return 'Unavailable';
+      return String(code);
+    }
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      try { return DATE_FMT.format(date); } catch (err) { return String(value); }
+    }
+    function formatSize(bytes) {
+      const n = Number(bytes);
+      if (!Number.isFinite(n) || n < 0) return '—';
+      if (n < 1024) return n + ' B';
+      return (n / 1024).toFixed(1) + ' KB';
+    }
+    function formatBytesExact(bytes) {
+      const n = Number(bytes);
+      return Number.isFinite(n) ? n.toLocaleString('en-US') + ' bytes' : '';
+    }
+    function authorName(entry) {
+      return (entry.author && (entry.author.name || entry.author.github)) || 'Unknown author';
+    }
+    function authorHandle(entry) {
+      return (entry.author && entry.author.github) || 'unknown';
+    }
+    function avatarInitial(entry) {
+      const source = (entry.author && (entry.author.name || entry.author.github)) || entry.id || '?';
+      return String(source).trim().charAt(0).toUpperCase() || '?';
+    }
+    function githubUrl(login) {
+      return 'https://github.com/' + encodeURIComponent(String(login || ''));
+    }
+    function isSafePath(path) {
+      if (typeof path !== 'string' || !path || path.length > 200) return false;
+      const parts = path.split('/');
+      if (parts.length < 3 || parts[0] !== 'workflows') return false;
+      return parts.every((part) => part && part !== '.' && part !== '..' && /^[A-Za-z0-9._+-]+$/.test(part)) && /\.json$/.test(parts[parts.length - 1]);
+    }
+    function rawUrl(path) { return RAW_BASE + '/' + path; }
+    function mirrorUrl(path) { return MIRROR_BASE + '/' + path; }
+
+    function describeError(err) {
+      if (!err) return 'Unknown error';
+      const message = err.message || String(err);
+      if (err.name === 'AbortError' || /aborted/i.test(message)) return 'request timed out';
+      return message;
+    }
+
+    /* --------------------------- Network loading -------------------------- */
+    async function fetchText(url, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs || 7000);
+      try {
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return await response.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function normalizeEntries(data) {
+      if (!data || typeof data !== 'object' || data.schema !== 1 || !Array.isArray(data.workflows)) {
+        throw new Error('index.json does not match the expected schema 1 shape');
+      }
+      const entries = [];
+      for (const raw of data.workflows) {
+        if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !Array.isArray(raw.versions)) continue;
+        const versions = raw.versions.filter((release) => (
+          release && typeof release === 'object' &&
+          typeof release.version === 'string' && isSafePath(release.path) &&
+          typeof release.checksum === 'string' && Number.isFinite(Number(release.size))
+        )).map((release) => ({
+          version: release.version,
+          path: release.path,
+          checksum: release.checksum,
+          size: Number(release.size),
+          publishedAt: typeof release.publishedAt === 'string' ? release.publishedAt : '',
+          minPluginVersion: typeof release.minPluginVersion === 'string' ? release.minPluginVersion : ''
+        }));
+        if (!versions.length) continue;
+        const author = raw.author && typeof raw.author === 'object' ? raw.author : {};
+        const entry = {
+          id: raw.id,
+          name: typeof raw.name === 'string' && raw.name ? raw.name : raw.id,
+          description: typeof raw.description === 'string' ? raw.description : '',
+          author: {
+            github: typeof author.github === 'string' ? author.github : '',
+            name: typeof author.name === 'string' ? author.name : ''
+          },
+          license: typeof raw.license === 'string' ? raw.license : '',
+          category: typeof raw.category === 'string' ? raw.category : 'general',
+          tags: Array.isArray(raw.tags) ? raw.tags.filter((tag) => typeof tag === 'string') : [],
+          latest: typeof raw.latest === 'string' ? raw.latest : '',
+          versions,
+          language: null,
+          languageKnown: false
+        };
+        entry.latestRelease = entry.versions.find((release) => release.version === entry.latest) || entry.versions[entry.versions.length - 1];
+        entries.push(entry);
+      }
+      return entries;
+    }
+
+    function packageCandidates(path) {
+      const candidates = [];
+      try { candidates.push({ key: 'site', label: 'this site', url: new URL(path, document.baseURI).href }); } catch (err) { /* ignore */ }
+      candidates.push({ key: 'raw', label: 'raw.githubusercontent.com', url: rawUrl(path) });
+      candidates.push({ key: 'mirror', label: 'jsDelivr', url: mirrorUrl(path) });
+      return candidates;
+    }
+
+    function getPackage(path) {
+      if (state.packageCache.has(path)) return state.packageCache.get(path);
+      const promise = (async () => {
+        const failures = [];
+        for (const source of packageCandidates(path)) {
+          try {
+            const text = await fetchText(source.url, 8000);
+            let data;
+            try { data = JSON.parse(text); } catch (err) { throw new Error('package was not valid JSON'); }
+            if (!data || typeof data !== 'object' || typeof data.id !== 'string' || typeof data.version !== 'string' || !data.flow || typeof data.flow !== 'object') {
+              throw new Error('file is not a workflow package');
+            }
+            return { ok: true, data, source };
+          } catch (err) {
+            failures.push(source.label + ': ' + describeError(err));
+          }
+        }
+        return { ok: false, error: failures.join('; ') };
+      })();
+      state.packageCache.set(path, promise);
+      return promise;
+    }
+
+    function updateLanguageFilterLabels() {
+      const counts = { en: 0, zh: 0 };
+      for (const entry of state.entries) {
+        if (entry.language === 'en' || entry.language === 'zh') counts[entry.language] += 1;
+      }
+      const select = $('#language-filter');
+      if (!select) return;
+      for (const option of LANGUAGE_OPTIONS) {
+        const node = select.querySelector('option[value="' + option.value + '"]');
+        if (node) node.textContent = state.status === 'ready' && state.enrichedOnce ? option.label + ' (' + counts[option.value] + ')' : option.label;
+      }
+    }
+    function resetLanguageFilterLabels() {
+      const select = $('#language-filter');
+      if (!select) return;
+      for (const option of LANGUAGE_OPTIONS) {
+        const node = select.querySelector('option[value="' + option.value + '"]');
+        if (node) node.textContent = option.label;
+      }
+    }
+
+    async function enrichLanguages(token) {
+      const entries = state.entries.slice();
+      await Promise.all(entries.map(async (entry) => {
+        const result = await getPackage(entry.latestRelease.path);
+        const lang = result.ok && result.data.flow && typeof result.data.flow.language === 'string' ? result.data.flow.language : null;
+        entry.language = lang || 'unknown';
+        entry.languageKnown = Boolean(lang);
+      }));
+      if (token !== state.enrichToken || token !== state.loadToken) return;
+      state.enrichedOnce = true;
+      updateLanguageFilterLabels();
+      if (state.route.name === 'home' && state.status === 'ready') renderCatalog();
+    }
+
+    async function loadCatalog() {
+      const token = ++state.loadToken;
+      state.status = 'loading';
+      state.error = null;
+      state.data = null;
+      state.entries = [];
+      state.sourceLabel = '';
+      state.enrichedOnce = false;
+      state.packageCache.clear();
+      state.currentDetail = null;
+      resetLanguageFilterLabels();
+      renderView();
+
+      const failures = [];
+      for (const source of INDEX_SOURCES) {
+        if (token !== state.loadToken) return;
+        try {
+          const text = await fetchText(source.url, 7000);
+          let data;
+          try { data = JSON.parse(text); } catch (err) { throw new Error('response was not valid JSON'); }
+          const entries = normalizeEntries(data);
+          if (token !== state.loadToken) return;
+          state.status = 'ready';
+          state.data = data;
+          state.entries = entries;
+          state.sourceLabel = source.label;
+          state.enrichToken = token;
+          if (state.filters.category !== 'all' && !entries.some((entry) => entry.category === state.filters.category)) {
+            state.filters.category = 'all';
+          }
+          renderView();
+          if (entries.length) enrichLanguages(token);
+          else { state.enrichedOnce = true; updateLanguageFilterLabels(); }
+          return;
+        } catch (err) {
+          failures.push(source.label + ': ' + describeError(err));
+        }
+      }
+      if (token !== state.loadToken) return;
+      state.status = 'error';
+      state.error = failures;
+      state.errorSummary = 'The catalog index could not be loaded from this site, raw.githubusercontent.com, or jsDelivr.';
+      renderView();
+    }
+
+    /* ------------------------------ Routing ------------------------------- */
+    function parseRoute() {
+      const raw = String(location.hash || '').replace(/^#/, '');
+      if (!raw.startsWith('/')) return { name: 'home' };
+      const segments = raw.replace(/^\/+/, '').replace(/\/+$/, '').split('/').map((segment) => {
+        try { return decodeURIComponent(segment); } catch (err) { return null; }
+      });
+      if (segments[0] === 'workflow' && segments.length >= 2 && segments.length <= 3) {
+        if (segments.some((segment) => segment === null || segment === '')) return { name: 'notfound' };
+        return { name: 'detail', id: segments[1], version: segments[2] || null };
+      }
+      if (segments.length === 1 && (segments[0] === '' || segments[0] === 'workflow')) return { name: 'home' };
+      return { name: 'notfound' };
+    }
+
+    function goHomeAndScroll(target) {
+      if (state.route.name === 'home') {
+        if (!String(location.hash || '').startsWith('#/')) history.replaceState(null, '', '#/');
+        scrollToTarget(target);
+        return;
+      }
+      pendingScroll = target || 'top';
+      location.hash = '#/';
+    }
+
+    function scrollToTarget(target) {
+      const behavior = REDUCED_MOTION ? 'auto' : 'smooth';
+      if (!target || target === 'top') {
+        window.scrollTo({ top: 0, left: 0, behavior });
+        return;
+      }
+      const element = document.getElementById(target);
+      if (!element) { window.scrollTo({ top: 0, left: 0, behavior }); return; }
+      const top = element.getBoundingClientRect().top + window.scrollY - 16;
+      window.scrollTo({ top: Math.max(0, top), left: 0, behavior });
+    }
+
+    function handleRouteChange() {
+      state.route = parseRoute();
+      renderView();
+      const target = pendingScroll;
+      pendingScroll = null;
+      if (state.route.name === 'home' && target) {
+        requestAnimationFrame(() => scrollToTarget(target));
+      } else {
+        window.scrollTo(0, 0);
+        if (state.route.name !== 'home' && state.status === 'ready') {
+          const title = document.getElementById('detail-title');
+          if (title) title.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    /* --------------------------- Markdown renderer ------------------------ */
+    /* Package READMEs are untrusted text. Every block escapes first; only a
+       small allow-list of Markdown constructs produces HTML, and links are
+       limited to http(s), mailto and in-page anchors. */
+    function safeHref(url) {
+      if (typeof url !== 'string' || !url || /[\u0000-\u0020\u007f]/.test(url)) return null;
+      if (/^https?:\/\//i.test(url) || /^mailto:/i.test(url) || /^#/.test(url)) return url;
+      return null;
+    }
+
+    function renderInline(raw) {
+      let text = esc(raw);
+      const stash = [];
+      const keep = (html) => {
+        const index = stash.length;
+        stash.push(html);
+        return '\u0000' + index + '\u0000';
+      };
+      const emphasize = (value) => value
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+        .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+      text = text.replace(/`([^`\n]+)`/g, (match, code) => keep('<code>' + code + '</code>'));
+      text = text.replace(/!\[([^\]\n]*)\]\(([^)\s]+)\)/g, (match, alt, url) => {
+        const href = safeHref(url);
+        const label = alt || 'image';
+        return href
+          ? keep('<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + emphasize(label) + '</a>')
+          : keep(emphasize(label));
+      });
+      text = text.replace(/\[([^\]\n]+)\]\(([^)\s]+)(?:\s+&quot;[^)]*&quot;)?\)/g, (match, label, url) => {
+        const href = safeHref(url);
+        return href
+          ? keep('<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + emphasize(label) + '</a>')
+          : keep(emphasize(label));
+      });
+      text = emphasize(text);
+      let guard = 0;
+      while (text.indexOf('\u0000') >= 0 && guard < 50) {
+        text = text.replace(/\u0000(\d+)\u0000/g, (match, index) => stash[Number(index)] == null ? '' : stash[Number(index)]);
+        guard += 1;
+      }
+      return text;
+    }
+
+    function splitTableRow(line) {
+      let trimmed = String(line).trim();
+      if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+      if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+      return trimmed.split('|').map((cell) => cell.trim());
+    }
+    function isTableSeparator(line) {
+      if (!line || !line.includes('-')) return false;
+      const cells = splitTableRow(line);
+      return cells.length > 0 && cells.every((cell) => /^:?-{2,}:?$/.test(cell));
+    }
+    function isTableStart(lines, index) {
+      return lines[index].includes('|') && index + 1 < lines.length && lines[index + 1].includes('|') && isTableSeparator(lines[index + 1]);
+    }
+    function isBlockStart(lines, index) {
+      const line = lines[index];
+      if (!line || !line.trim()) return true;
+      if (/^\s{0,3}(```+|~~~+)/.test(line)) return true;
+      if (/^\s{0,3}#{1,6}\s+/.test(line)) return true;
+      if (/^\s{0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)) return true;
+      if (/^\s{0,3}>\s?/.test(line)) return true;
+      if (/^\s{0,3}([-*+]|\d{1,9}[.)])\s+/.test(line)) return true;
+      if (isTableStart(lines, index)) return true;
+      return false;
+    }
+
+    function renderList(lines, start) {
+      const first = lines[start].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+      const baseIndent = first[1].replace(/\t/g, '    ').length;
+      const root = { type: /\d/.test(first[2]) ? 'ol' : 'ul', children: [] };
+      const stack = [{ indent: baseIndent, list: root, lastItem: null }];
+      let index = start;
+      while (index < lines.length) {
+        const line = lines[index];
+        if (!line.trim()) {
+          let next = index + 1;
+          while (next < lines.length && !lines[next].trim()) next += 1;
+          const nextMatch = next < lines.length ? lines[next].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+/) : null;
+          if (nextMatch && nextMatch[1].replace(/\t/g, '    ').length >= baseIndent) { index = next; continue; }
+          break;
+        }
+        const match = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+        if (match) {
+          const indent = match[1].replace(/\t/g, '    ').length;
+          if (indent < baseIndent) break;
+          while (stack.length > 1 && indent < stack[stack.length - 1].indent) stack.pop();
+          let top = stack[stack.length - 1];
+          if (indent > top.indent) {
+            if (!top.lastItem) break;
+            if (!top.lastItem.childList) top.lastItem.childList = { type: /\d/.test(match[2]) ? 'ol' : 'ul', children: [] };
+            const parentList = top.lastItem.childList;
+            stack.push({ indent, list: parentList, lastItem: null });
+            top = stack[stack.length - 1];
+          }
+          const item = { text: match[3], childList: null };
+          top.list.children.push(item);
+          top.lastItem = item;
+          index += 1;
+          continue;
+        }
+        const indent = (line.match(/^\s*/) || [''])[0].replace(/\t/g, '    ').length;
+        if (indent > baseIndent && stack.length) {
+          let target = stack[stack.length - 1].lastItem;
+          if (!target && stack.length > 1) target = stack[stack.length - 2].lastItem;
+          if (target) {
+            target.text += ' ' + line.trim();
+            index += 1;
+            continue;
+          }
+        }
+        break;
+      }
+      const render = (list) => '<' + list.type + '>' + list.children.map((item) => (
+        '<li>' + renderInline(item.text) + (item.childList ? render(item.childList) : '') + '</li>'
+      )).join('') + '</' + list.type + '>';
+      return { html: render(root), next: index };
+    }
+
+    function renderTable(header, rows) {
+      const head = header.map((cell) => '<th>' + renderInline(cell) + '</th>').join('');
+      const width = Math.max(header.length, ...rows.map((row) => row.length));
+      const body = rows.map((row) => {
+        let cells = '';
+        for (let i = 0; i < width; i += 1) cells += '<td>' + renderInline(row[i] || '') + '</td>';
+        return '<tr>' + cells + '</tr>';
+      }).join('');
+      return '<div class="table-wrap"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    }
+
+    function markdownToHtml(markdown) {
+      const lines = String(markdown == null ? '' : markdown).replace(/\r\n?/g, '\n').split('\n');
+      const out = [];
+      let index = 0;
+      while (index < lines.length) {
+        const line = lines[index];
+        if (!line.trim()) { index += 1; continue; }
+
+        const fence = line.match(/^\s{0,3}(```+|~~~+)\s*([\w-]*)\s*$/);
+        if (fence) {
+          const marker = fence[1][0];
+          const length = fence[1].length;
+          const language = fence[2] || '';
+          const closeRe = new RegExp('^\\s{0,3}' + (marker === '`' ? '`' : '~') + '{' + length + ',}\\s*$');
+          const buffer = [];
+          index += 1;
+          while (index < lines.length && !closeRe.test(lines[index])) { buffer.push(lines[index]); index += 1; }
+          if (index < lines.length) index += 1;
+          out.push('<pre><code' + (language && /^[A-Za-z0-9_-]+$/.test(language) ? ' class="language-' + language + '"' : '') + '>' + esc(buffer.join('\n')) + '</code></pre>');
+          continue;
+        }
+
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
+        if (heading) {
+          const level = Math.min(heading[1].length + 1, 5);
+          out.push('<h' + level + '>' + renderInline(heading[2].trim()) + '</h' + level + '>');
+          index += 1;
+          continue;
+        }
+
+        if (/^\s{0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)) {
+          out.push('<hr>');
+          index += 1;
+          continue;
+        }
+
+        if (isTableStart(lines, index)) {
+          const header = splitTableRow(line);
+          index += 2;
+          const rows = [];
+          while (index < lines.length && lines[index].trim() && lines[index].includes('|')) {
+            rows.push(splitTableRow(lines[index]));
+            index += 1;
+          }
+          out.push(renderTable(header, rows));
+          continue;
+        }
+
+        if (/^\s{0,3}>\s?/.test(line)) {
+          const buffer = [];
+          while (index < lines.length && /^\s{0,3}>\s?/.test(lines[index])) {
+            buffer.push(lines[index].replace(/^\s{0,3}>\s?/, ''));
+            index += 1;
+          }
+          out.push('<blockquote>' + markdownToHtml(buffer.join('\n')) + '</blockquote>');
+          continue;
+        }
+
+        if (/^\s{0,3}([-*+]|\d{1,9}[.)])\s+/.test(line)) {
+          const list = renderList(lines, index);
+          out.push(list.html);
+          index = list.next;
+          continue;
+        }
+
+        const paragraph = [];
+        while (index < lines.length && lines[index].trim() && !isBlockStart(lines, index)) {
+          paragraph.push(lines[index].trim());
+          index += 1;
+        }
+        if (!paragraph.length) {
+          paragraph.push(lines[index].trim());
+          index += 1;
+        }
+        out.push('<p>' + renderInline(paragraph.join(' ')) + '</p>');
+      }
+      return out.join('\n');
+    }
+
+    function readmeLoadingHtml() {
+      return '<div class="readme-loading" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span>Loading the README from the package…</span></div>';
+    }
+
+    /* ------------------------------ Home view ----------------------------- */
+    function renderHero() {
+      const board = $('#hero-board');
+      const list = $('#hero-list');
+      const source = $('#hero-source');
+      const dot = $('#hero-dot');
+      if (!board || !list || !source || !dot) return;
+      const setStat = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = String(value); };
+
+      if (state.status === 'ready') {
+        board.setAttribute('aria-busy', 'false');
+        const entries = state.entries;
+        const releases = entries.reduce((total, entry) => total + entry.versions.length, 0);
+        const categories = new Set(entries.map((entry) => entry.category)).size;
+        setStat('stat-workflows', entries.length);
+        setStat('stat-releases', releases);
+        setStat('stat-categories', categories);
+        const latest = entries.slice().sort((a, b) => (
+          String(b.latestRelease.publishedAt || '').localeCompare(String(a.latestRelease.publishedAt || '')) || a.name.localeCompare(b.name)
+        )).slice(0, 3);
+        list.innerHTML = latest.length
+          ? latest.map((entry) => (
+            '<li><a class="hero-row" href="#/workflow/' + encodeURIComponent(entry.id) + '">' +
+            '<span class="cat-dot ' + 'cat-' + categoryKey(entry.category) + '"></span>' +
+            '<span class="hero-name">' + esc(entry.name) + '</span>' +
+            '<span class="hero-ver">v' + esc(entry.latestRelease.version) + '</span>' +
+            ICON.arrowRight +
+            '</a></li>'
+          )).join('')
+          : '<li class="hero-empty">No releases are listed in the index yet.</li>';
+        source.textContent = 'Served from ' + state.sourceLabel + ' · built ' + formatDate(state.data.generatedAt);
+        dot.classList.remove('is-warn');
+      } else if (state.status === 'error') {
+        board.setAttribute('aria-busy', 'false');
+        ['stat-workflows', 'stat-releases', 'stat-categories'].forEach((id) => setStat(id, '—'));
+        list.innerHTML = '<li class="hero-empty hero-empty-error">Catalog index unavailable. <a href="#/" data-scroll="catalog">See the error and retry below</a>.</li>';
+        source.textContent = 'No index loaded';
+        dot.classList.add('is-warn');
+      } else {
+        board.setAttribute('aria-busy', 'true');
+        ['stat-workflows', 'stat-releases', 'stat-categories'].forEach((id) => setStat(id, '–'));
+        list.innerHTML = [1, 2, 3].map(() => '<li class="skeleton-row"><span class="sk sk-w1"></span><span class="sk sk-w2"></span></li>').join('');
+        source.textContent = 'Reading index.json…';
+        dot.classList.remove('is-warn');
+      }
+    }
+
+    function renderCategoryChips() {
+      const wrap = $('#category-chips');
+      if (!wrap) return;
+      if (state.status !== 'ready') {
+        wrap.innerHTML = '<button type="button" class="chip" disabled>All categories</button>';
+        return;
+      }
+      const counts = {};
+      for (const entry of state.entries) counts[entry.category] = (counts[entry.category] || 0) + 1;
+      const parts = [
+        '<button type="button" class="chip" data-category="all" aria-pressed="' + (state.filters.category === 'all') + '">All<span class="chip-count">' + state.entries.length + '</span></button>'
+      ];
+      for (const category of CATEGORIES) {
+        if (!counts[category]) continue;
+        const key = categoryKey(category);
+        parts.push(
+          '<button type="button" class="chip" data-category="' + esc(category) + '" aria-pressed="' + (state.filters.category === category) + '">' +
+          '<span class="cat-dot cat-' + key + '"></span>' + esc(categoryLabel(category)) +
+          '<span class="chip-count">' + counts[category] + '</span></button>'
+        );
+      }
+      wrap.innerHTML = parts.join('');
+    }
+
+    function hasActiveFilters() {
+      return Boolean(state.filters.q.trim()) || state.filters.category !== 'all' || state.filters.language !== 'all';
+    }
+
+    function filteredEntries() {
+      const tokens = state.filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const category = state.filters.category;
+      const language = state.filters.language;
+      const haystack = (entry) => [
+        entry.id, entry.name, entry.description, entry.category, categoryLabel(entry.category),
+        entry.license, entry.author.github, entry.author.name, entry.tags.join(' '),
+        entry.language ? languageLabel(entry.language) : ''
+      ].join(' ').toLowerCase();
+      const sorter = SORTS[state.filters.sort] || SORTS.name;
+      return state.entries.filter((entry) => {
+        if (category !== 'all' && entry.category !== category) return false;
+        if (language !== 'all' && entry.language !== language) return false;
+        if (tokens.length) {
+          const text = haystack(entry);
+          if (!tokens.every((token) => text.indexOf(token) >= 0)) return false;
+        }
+        return true;
+      }).sort(sorter);
+    }
+
+    function renderCard(entry) {
+      const release = entry.latestRelease;
+      const key = categoryKey(entry.category);
+      const tags = entry.tags.slice(0, 4);
+      const extraTags = entry.tags.length - tags.length;
+      const label = entry.name + ', ' + categoryLabel(entry.category) + ', version ' + release.version + ', by @' + authorHandle(entry) + '. View workflow.';
+      return (
+        '<a class="card cat-' + key + '" href="#/workflow/' + encodeURIComponent(entry.id) + '" aria-label="' + esc(label) + '">' +
+        '<div class="card-top">' +
+        '<span class="badge badge-cat"><span class="cat-dot"></span>' + esc(categoryLabel(entry.category)) + '</span>' +
+        '<span class="badge badge-license">' + esc(licenseLabel(entry.license)) + '</span>' +
+        '</div>' +
+        '<h3 class="card-title">' + esc(entry.name) + '</h3>' +
+        '<p class="card-desc">' + esc(entry.description) + '</p>' +
+        (tags.length
+          ? '<div class="card-tags">' + tags.map((tag) => '<span class="tag">' + esc(tag) + '</span>').join('') +
+            (extraTags > 0 ? '<span class="tag tag-more">+' + extraTags + '</span>' : '') + '</div>'
+          : '') +
+        '<div class="card-foot">' +
+        '<span class="author-inline"><span class="avatar avatar-sm" aria-hidden="true">' + esc(avatarInitial(entry)) + '</span><span class="author-handle">@' + esc(authorHandle(entry)) + '</span></span>' +
+        '<span class="card-release"><span class="ver-chip">v' + esc(release.version) + '</span>' +
+        '<time datetime="' + esc(release.publishedAt) + '">' + esc(formatDate(release.publishedAt)) + '</time>' +
+        '<span class="card-go" aria-hidden="true">' + ICON.arrowRight + '</span></span>' +
+        '</div>' +
+        '</a>'
+      );
+    }
+
+    function renderSkeletonGrid() {
+      const card = '<div class="card skeleton-card" aria-hidden="true"><div class="card-top"><span class="sk sk-badge"></span><span class="sk sk-badge short"></span></div><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line mid"></div><div class="sk sk-line short"></div><div class="sk-foot"><span class="sk sk-avatar"></span><span class="sk sk-chip"></span></div></div>';
+      return '<div class="grid">' + card + card + card + '</div>';
+    }
+
+    function errorDetailsHtml() {
+      if (!Array.isArray(state.error) || !state.error.length) return '';
+      return '<details class="error-details"><summary>Technical details</summary><ul>' +
+        state.error.map((item) => '<li><code>' + esc(item) + '</code></li>').join('') +
+        '</ul></details>';
+    }
+
+    function renderErrorPanel(title, message) {
+      return (
+        '<div class="error-panel" role="alert">' +
+        '<div class="error-icon" aria-hidden="true">' + ICON.alert + '</div>' +
+        '<div class="error-copy">' +
+        '<h3>' + esc(title) + '</h3>' +
+        '<p>' + esc(message) + '</p>' +
+        errorDetailsHtml() +
+        '<div class="error-actions">' +
+        '<button type="button" class="btn btn-dark" data-action="retry-index">' + ICON.refresh + ' Try again</button>' +
+        '<a class="btn btn-outline" href="' + REPO_URL + '/blob/main/index.json" target="_blank" rel="noopener noreferrer">View index.json on GitHub ' + ICON.external + '</a>' +
+        '</div>' +
+        '<p class="error-hint">The catalog is read from <code>index.json</code> on <code>main</code>: this site first, then raw.githubusercontent.com, then jsDelivr.</p>' +
+        '</div></div>'
+      );
+    }
+
+    function renderCatalogEmpty() {
+      if (!state.entries.length) {
+        return (
+          '<div class="state-panel">' +
+          '<div class="state-icon" aria-hidden="true">' + ICON.layers + '</div>' +
+          '<h3>No workflows are published yet</h3>' +
+          '<p>The index loaded successfully but lists no releases. New workflows appear here after their pull request is reviewed and merged into <code>main</code>.</p>' +
+          '<div class="state-actions"><button type="button" class="btn btn-dark" data-action="retry-index">' + ICON.refresh + ' Reload catalog</button>' +
+          '<a class="btn btn-outline" href="' + REPO_URL + '/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Publishing guide ' + ICON.external + '</a></div>' +
+          '</div>'
+        );
+      }
+      return (
+        '<div class="state-panel">' +
+        '<div class="state-icon" aria-hidden="true">' + ICON.search + '</div>' +
+        '<h3>No workflows match those filters</h3>' +
+        '<p>Try a broader search term, another category or a different language. There ' + (state.entries.length === 1 ? 'is 1 published workflow' : 'are ' + state.entries.length + ' published workflows') + ' in the catalog.</p>' +
+        '<div class="state-actions"><button type="button" class="btn btn-dark" data-action="reset-filters">Clear all filters</button></div>' +
+        '</div>'
+      );
+    }
+
+    function renderCatalog() {
+      const body = $('#catalog-body');
+      if (!body) return;
+      const searchInput = $('#search');
+      const languageSelect = $('#language-filter');
+      const sortSelect = $('#sort-filter');
+      const clearButton = $('#clear-search');
+      const resetButton = $('#reset-filters');
+      const searchField = $('#search-field');
+      const resultCount = $('#result-count');
+      const disabled = state.status !== 'ready';
+      if (searchInput && searchInput.value !== state.filters.q) searchInput.value = state.filters.q;
+      if (languageSelect) {
+        const selected = state.filters.language === 'all' ? 'all' : state.filters.language;
+        if (languageSelect.value !== selected) languageSelect.value = selected;
+      }
+      if (sortSelect && sortSelect.value !== state.filters.sort) sortSelect.value = state.filters.sort;
+      if (searchInput) searchInput.disabled = disabled;
+      if (languageSelect) languageSelect.disabled = disabled;
+      if (sortSelect) sortSelect.disabled = disabled;
+      if (searchField) searchField.classList.toggle('has-value', Boolean(searchInput && searchInput.value));
+      if (clearButton) clearButton.hidden = !(searchInput && searchInput.value);
+      if (resetButton) resetButton.hidden = !hasActiveFilters();
+
+      renderCategoryChips();
+      updateLanguageFilterLabels();
+
+      if (state.status === 'loading') {
+        if (resultCount) resultCount.textContent = 'Loading catalog…';
+        body.setAttribute('aria-busy', 'true');
+        body.innerHTML = renderSkeletonGrid();
+        return;
+      }
+      if (state.status === 'error') {
+        if (resultCount) resultCount.textContent = 'Catalog unavailable';
+        body.setAttribute('aria-busy', 'false');
+        body.innerHTML = renderErrorPanel(
+          'We couldn’t load the workflow catalog',
+          'The index was not reachable from this site, raw.githubusercontent.com, or jsDelivr. Check your connection and try again — the rest of this page still works.'
+        );
+        return;
+      }
+      body.setAttribute('aria-busy', 'false');
+      if (!state.entries.length) {
+        if (resultCount) resultCount.textContent = 'No workflows published yet';
+        body.innerHTML = renderCatalogEmpty();
+        return;
+      }
+      if (state.filters.language !== 'all' && !state.enrichedOnce) {
+        if (resultCount) resultCount.textContent = 'Checking workflow languages…';
+        body.innerHTML = renderSkeletonGrid();
+        return;
+      }
+      const list = filteredEntries();
+      const active = hasActiveFilters();
+      if (resultCount) {
+        resultCount.textContent = active
+          ? 'Showing ' + list.length + ' of ' + state.entries.length + ' ' + plural(state.entries.length, 'workflow')
+          : state.entries.length + ' ' + plural(state.entries.length, 'workflow');
+      }
+      if (!list.length) {
+        body.innerHTML = renderCatalogEmpty();
+        return;
+      }
+      body.innerHTML = '<div class="grid" id="workflow-grid">' + list.map(renderCard).join('') + '</div>';
+    }
+
+    function renderHome() {
+      document.title = HOME_TITLE;
+      renderHero();
+      renderCatalog();
+    }
+
+    /* ----------------------------- Detail view ---------------------------- */
+    const ALL_WORKFLOWS_LINK = '<a class="back-link" href="#/" data-scroll="catalog">' + ICON.arrowLeft + ' All workflows</a>';
+
+    function authorLinkHtml(entry) {
+      const gh = entry.author && entry.author.github;
+      const avatar = '<span class="author-avatar" aria-hidden="true">' + esc(avatarInitial(entry)) + '</span>';
+      const text = '<span class="author-text"><span class="author-name">' + esc(authorName(entry)) + '</span>' +
+        '<span class="author-handle">@' + esc(authorHandle(entry)) + '</span></span>';
+      if (gh) {
+        return '<a class="author-link" href="' + githubUrl(gh) + '" target="_blank" rel="noopener noreferrer" aria-label="Maintainer ' +
+          esc(authorName(entry)) + ' on GitHub">' + avatar + text + '</a>';
+      }
+      return '<span class="author-link">' + avatar + text + '</span>';
+    }
+
+    function installCopyText(entry, release) {
+      return [
+        'Install "' + entry.name + '" v' + release.version + ' from DeepSeek Flow Studio -> Workflow Hub',
+        '',
+        '1. Open DeepSeek Flow Studio and go to Workflow Hub.',
+        '2. Find "' + entry.name + '" by @' + authorHandle(entry) + ' (workflow id: ' + entry.id + ').',
+        '3. Choose version ' + release.version + ', review what it does, and install it into your current Session.',
+        '',
+        'Requires DeepSeek Flow plugin v' + release.minPluginVersion + ' or newer (the minimum declared by this release).',
+        'Raw package: ' + rawUrl(release.path),
+        'SHA-256: ' + release.checksum,
+        'Release path: ' + release.path
+      ].join('\n');
+    }
+
+    function installCardHtml(entry, release) {
+      const gh = entry.author && entry.author.github;
+      const by = gh ? ' by <strong>@' + esc(gh) + '</strong>' : '';
+      return (
+        '<aside class="install-card" aria-labelledby="install-title">' +
+        '<p class="install-kicker">Install from the Hub</p>' +
+        '<h2 id="install-title">Add this workflow in Studio</h2>' +
+        '<p class="install-lead"><strong>DeepSeek Flow Studio</strong> includes Workflow Hub, the reviewed catalog this page lists. Install the workflow there, then run it in a Session.</p>' +
+        '<ol class="install-steps">' +
+        '<li>Open <strong>DeepSeek Flow Studio</strong> and go to <strong>Workflow Hub</strong>.</li>' +
+        '<li>Find <strong>' + esc(entry.name) + '</strong>' + by + ' (workflow id <code>' + esc(entry.id) + '</code>).</li>' +
+        '<li>Choose version <code>' + esc(release.version) + '</code>, review what it does, and install it into your current Session.</li>' +
+        '</ol>' +
+        '<p class="install-req">' + ICON.info + '<span>Requires DeepSeek Flow plugin <code>v' + esc(release.minPluginVersion || '0.10.0') + '</code> or newer. This is the minimum declared by the release.</span></p>' +
+        '<button type="button" class="btn-copy" data-action="copy-install">' + ICON.copy + '<span class="btn-copy-label">Copy install instructions</span></button>' +
+        '<span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>' +
+        '<p class="install-fine">Only workflows listed in the merged catalog index are installable. This page never installs anything by itself — installation always happens inside Studio.</p>' +
+        '</aside>'
+      );
+    }
+
+    function readmeCardHtml(release) {
+      return (
+        '<section class="readme-card" aria-labelledby="readme-title">' +
+        '<div class="readme-head">' +
+        '<h2 id="readme-title">README</h2>' +
+        '<div class="readme-tools">' +
+        '<code class="path-chip" title="Release package path in the catalog repository">' + esc(release.path) + '</code>' +
+        '<a class="icon-btn" href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer" aria-label="Open the raw package JSON on GitHub" title="Open the raw package JSON on GitHub">' + ICON.download + '</a>' +
+        '<button type="button" class="icon-btn" data-action="copy-link" aria-label="Copy link to this release" title="Copy link to this release">' + ICON.link + '</button>' +
+        '</div></div>' +
+        '<div id="readme-body">' + readmeLoadingHtml() + '</div>' +
+        '</section>'
+      );
+    }
+
+    function releaseCardHtml(entry, release, isLatest) {
+      return (
+        '<section class="side-card" aria-labelledby="release-facts-title">' +
+        '<h2 id="release-facts-title">Release details</h2>' +
+        '<dl class="facts">' +
+        '<div class="fact"><dt>Version</dt><dd><code>v' + esc(release.version) + '</code>' + (isLatest ? ' <span class="latest-tag">Latest</span>' : '') + '</dd></div>' +
+        '<div class="fact"><dt>Published</dt><dd><time datetime="' + esc(release.publishedAt) + '">' + esc(formatDate(release.publishedAt)) + '</time></dd></div>' +
+        '<div class="fact"><dt>License</dt><dd>' + esc(licenseLabel(entry.license)) + '</dd></div>' +
+        '<div class="fact"><dt>Category</dt><dd>' + esc(categoryLabel(entry.category)) + '</dd></div>' +
+        '<div class="fact"><dt>Language</dt><dd id="detail-language">' + esc(entry.language && entry.language !== 'unknown' ? languageLabel(entry.language) : (entry.language === 'unknown' ? 'Unavailable' : 'Checking…')) + '</dd></div>' +
+        '<div class="fact"><dt>Minimum plugin</dt><dd><code>v' + esc(release.minPluginVersion || '0.10.0') + '</code> <span class="or-newer">or newer</span></dd></div>' +
+        '<div class="fact"><dt>Package size</dt><dd title="' + esc(formatBytesExact(release.size)) + '">' + esc(formatSize(release.size)) + ' <span class="or-newer">' + esc(formatBytesExact(release.size)) + '</span></dd></div>' +
+        '<div class="fact"><dt>SHA-256</dt><dd><div class="sha-wrap"><code class="sha" id="detail-sha">' + esc(release.checksum) + '</code>' +
+        '<button type="button" class="copy-mini" data-copy="' + esc(release.checksum) + '" data-copy-label="SHA-256 checksum">' + ICON.copy + ' Copy checksum</button></div></dd></div>' +
+        '<div class="fact"><dt>Workflow ID</dt><dd><code>' + esc(entry.id) + '</code></dd></div>' +
+        '<div class="fact"><dt>Maintainer</dt><dd>@' + esc(authorHandle(entry)) + '</dd></div>' +
+        '</dl>' +
+        '<div class="download-actions">' +
+        '<a class="btn-download" href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer" download="' + esc(entry.id + '-' + release.version + '.json') + '">' + ICON.download + ' Download raw package JSON</a>' +
+        '</div>' +
+        '<div class="download-links">' +
+        '<a href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer">GitHub raw</a>' +
+        '<span aria-hidden="true">·</span>' +
+        '<a href="' + mirrorUrl(release.path) + '" target="_blank" rel="noopener noreferrer">jsDelivr mirror</a>' +
+        '<span aria-hidden="true">·</span>' +
+        '<button type="button" data-copy="' + esc(rawUrl(release.path)) + '" data-copy-label="raw package URL">Copy raw URL</button>' +
+        '</div>' +
+        '<p class="package-path">' + esc(release.path) + '</p>' +
+        '</section>'
+      );
+    }
+
+    function versionsCardHtml(entry, release) {
+      const ordered = entry.versions.slice().reverse();
+      return (
+        '<section class="side-card versions-card" aria-labelledby="versions-title">' +
+        '<h2 id="versions-title">Versions <span class="count-pill" aria-label="' + entry.versions.length + ' ' + plural(entry.versions.length, 'release') + '">' + entry.versions.length + '</span></h2>' +
+        '<ul class="version-list">' +
+        ordered.map((item) => {
+          const current = item.version === release.version;
+          const latest = item.version === entry.latestRelease.version;
+          return (
+            '<li><a class="version-link" href="#/workflow/' + encodeURIComponent(entry.id) + '/' + encodeURIComponent(item.version) + '"' + (current ? ' aria-current="true"' : '') + '>' +
+            '<span class="version-left"><span class="version-dot" aria-hidden="true"></span><span class="version-main">v' + esc(item.version) + (latest ? ' <span class="latest-tag">Latest</span>' : '') + '</span></span>' +
+            '<span class="version-sub">' + esc(formatDate(item.publishedAt)) + '</span>' +
+            '</a></li>'
+          );
+        }).join('') +
+        '</ul>' +
+        '<p class="side-note">Every version listed in the merged index is pinned to its SHA-256 checksum. DeepSeek Flow verifies package size and checksum when installing from Workflow Hub.</p>' +
+        '</section>'
+      );
+    }
+
+    function backRowHtml(entry, release) {
+      const current = release.version === entry.latestRelease.version ? entry.name : entry.name + ' v' + release.version;
+      return (
+        '<div class="detail-back-row">' + ALL_WORKFLOWS_LINK +
+        '<nav class="crumbs" aria-label="Breadcrumb">' +
+        '<a href="#/">Workflows</a><span class="sep" aria-hidden="true">/</span>' +
+        '<a href="#/" data-category="' + esc(categoryKey(entry.category)) + '">' + esc(categoryLabel(entry.category)) + '</a><span class="sep" aria-hidden="true">/</span>' +
+        '<span aria-current="page">' + esc(current) + '</span>' +
+        '</nav></div>'
+      );
+    }
+
+    function renderDetail(entry, release, token) {
+      const root = $('#detail-root');
+      if (!root) return;
+      const isLatest = release.version === entry.latestRelease.version;
+      const key = categoryKey(entry.category);
+      document.title = entry.name + ' — DeepSeek Flow Hub';
+      const hero = (
+        '<article class="detail-hero cat-' + key + '">' +
+        '<div class="detail-topline">' +
+        '<span class="badge badge-cat"><span class="cat-dot"></span>' + esc(categoryLabel(entry.category)) + '</span>' +
+        '<span class="badge badge-license">' + esc(licenseLabel(entry.license)) + '</span>' +
+        '<span class="badge badge-version">v' + esc(release.version) + '</span>' +
+        (isLatest ? '<span class="badge badge-latest">Latest release</span>' : '<span class="badge badge-warn">Earlier release</span>') +
+        '</div>' +
+        '<h1 class="detail-title" id="detail-title" tabindex="-1">' + esc(entry.name) + '</h1>' +
+        '<p class="detail-lede">' + esc(entry.description) + '</p>' +
+        (isLatest ? '' : (
+          '<div class="release-warning">' + ICON.alert + '<span>You’re viewing an earlier release, v' + esc(release.version) + '. ' +
+          'The latest reviewed release is <a href="#/workflow/' + encodeURIComponent(entry.id) + '">v' + esc(entry.latestRelease.version) + '</a>.</span></div>'
+        )) +
+        '<div class="detail-author-row">' + authorLinkHtml(entry) +
+        '<span class="meta-item">' + ICON.calendar + '<span>Published <time datetime="' + esc(release.publishedAt) + '">' + esc(formatDate(release.publishedAt)) + '</time></span></span>' +
+        '<span class="meta-item">' + ICON.layers + '<span>Workflow ID <code style="font-family:var(--mono);font-size:.76rem;color:#475569">' + esc(entry.id) + '</code></span></span>' +
+        '</div>' +
+        (entry.tags.length ? '<div class="detail-tags">' + entry.tags.map((tag) => '<span class="tag">' + esc(tag) + '</span>').join('') + '</div>' : '') +
+        '</article>'
+      );
+      const aside = (
+        '<aside class="detail-side" aria-label="Release details and versions">' +
+        releaseCardHtml(entry, release, isLatest) +
+        versionsCardHtml(entry, release) +
+        '</aside>'
+      );
+      root.innerHTML = (
+        backRowHtml(entry, release) +
+        '<div class="detail-top">' + hero + installCardHtml(entry, release) + '</div>' +
+        '<div class="detail-grid"><div class="detail-main">' + readmeCardHtml(release) + '</div>' + aside + '</div>'
+      );
+      loadDetailPackage(entry, release, token);
+    }
+
+    function setDetailLanguage(code, entry) {
+      if (!state.currentDetail || !entry || state.currentDetail.entry.id !== entry.id) return;
+      const node = document.getElementById('detail-language');
+      if (!node) return;
+      if (code && code !== 'unknown') node.textContent = languageLabel(code) + ' (' + code + ')';
+      else node.textContent = 'Unavailable';
+    }
+
+    async function loadDetailPackage(entry, release, token) {
+      const result = await getPackage(release.path);
+      if (token !== detailToken) return;
+      const body = document.getElementById('readme-body');
+      if (!body) return;
+      if (!result.ok) {
+        setDetailLanguage(entry.language, entry);
+        body.innerHTML = (
+          '<div class="readme-error" role="alert">' +
+          '<strong>We couldn’t load the package README</strong>' +
+          '<p>The README travels inside the release package at <code>' + esc(release.path) + '</code>. It could not be fetched from this site, GitHub raw, or jsDelivr. ' +
+          'Check your connection and try again. <span class="error-detail">(' + esc(result.error) + ')</span></p>' +
+          '<div class="readme-error-actions">' +
+          '<button type="button" class="btn btn-dark" data-action="retry-package">' + ICON.refresh + ' Retry package</button>' +
+          '<a class="btn btn-outline" href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer">Open raw JSON ' + ICON.external + '</a>' +
+          '</div></div>'
+        );
+        return;
+      }
+      const flow = result.data.flow || {};
+      const actualLanguage = typeof flow.language === 'string' ? flow.language : '';
+      if (actualLanguage) {
+        entry.language = actualLanguage;
+        entry.languageKnown = true;
+        setDetailLanguage(actualLanguage, entry);
+        updateLanguageFilterLabels();
+      } else {
+        setDetailLanguage(entry.language, entry);
+      }
+      const readme = typeof result.data.readme === 'string' && result.data.readme.trim()
+        ? result.data.readme
+        : (typeof flow.readme === 'string' && flow.readme.trim() ? flow.readme : '');
+      if (!readme) {
+        body.innerHTML = (
+          '<div class="readme-error"><strong>No README is embedded in this package</strong>' +
+          '<p>The release package at <code>' + esc(release.path) + '</code> does not include a README. Use the raw package link on the right to inspect the workflow definition.</p></div>'
+        );
+        return;
+      }
+      body.innerHTML = '<div class="prose">' + markdownToHtml(readme) + '</div>';
+    }
+
+    function retryCurrentPackage() {
+      if (!state.currentDetail) return;
+      const entry = state.currentDetail.entry;
+      const release = state.currentDetail.release;
+      state.packageCache.delete(release.path);
+      const body = document.getElementById('readme-body');
+      if (body) body.innerHTML = readmeLoadingHtml();
+      const token = ++detailToken;
+      loadDetailPackage(entry, release, token);
+    }
+
+    function renderDetailView(token) {
+      const root = $('#detail-root');
+      if (!root) return;
+
+      if (state.status === 'loading') {
+        document.title = 'Loading release… — DeepSeek Flow Hub';
+        root.innerHTML = '<div class="detail-back-row">' + ALL_WORKFLOWS_LINK + '</div>' +
+          '<div class="detail-loading-card" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading release…</span></div>';
+        return;
+      }
+      if (state.status === 'error') {
+        document.title = 'Catalog unavailable — DeepSeek Flow Hub';
+        state.currentDetail = null;
+        root.innerHTML = '<div class="detail-back-row">' + ALL_WORKFLOWS_LINK + '</div>' +
+          renderErrorPanel(
+            'We couldn’t load this release',
+            'The catalog index is unavailable, so this release can’t be resolved right now. Check your connection and try again — the raw package link will be back once the index loads.'
+          );
+        return;
+      }
+
+      const route = state.route;
+      if (route.name === 'notfound') {
+        state.currentDetail = null;
+        renderNotFound('page');
+        return;
+      }
+      if (route.name !== 'detail') return;
+      const entry = state.entries.find((item) => item.id === route.id);
+      if (!entry) {
+        state.currentDetail = null;
+        renderNotFound('workflow', route.id);
+        return;
+      }
+      const release = route.version
+        ? entry.versions.find((item) => item.version === route.version)
+        : entry.latestRelease;
+      if (!release) {
+        state.currentDetail = null;
+        renderNotFound('version', route.id, route.version, entry);
+        return;
+      }
+      state.currentDetail = { entry, release };
+      renderDetail(entry, release, token);
+    }
+
+    function renderNotFound(kind, id, version, entry) {
+      const root = $('#detail-root');
+      if (!root) return;
+      let title = 'Page not found';
+      let body = 'That link doesn’t match a catalog route. Published workflows live at <code>#/workflow/&lt;id&gt;</code> and their releases at <code>#/workflow/&lt;id&gt;/&lt;version&gt;</code>.';
+      let actions = '<a class="btn btn-dark" href="#/" data-scroll="catalog">Browse published workflows ' + ICON.arrowRight + '</a>';
+
+      if (kind === 'workflow') {
+        title = 'Workflow not found';
+        body = 'No published workflow with the id <code>' + esc(id) + '</code> is listed in the merged catalog index. It may have been renamed, or it has not been published — only releases listed in the merged index are installable through Workflow Hub.';
+      } else if (kind === 'version') {
+        title = 'Version not found';
+        const available = entry.versions.map((item) => 'v' + item.version).join(', ');
+        body = '<strong>' + esc(entry.name) + '</strong> is published, but it has no release <code>v' + esc(version) + '</code> in the merged index. Available ' +
+          (entry.versions.length === 1 ? 'version: ' : 'versions: ') + esc(available) + '.';
+        actions = '<a class="btn btn-dark" href="#/workflow/' + encodeURIComponent(entry.id) + '">View latest release (v' + esc(entry.latestRelease.version) + ') ' + ICON.arrowRight + '</a>' +
+          '<a class="btn btn-outline" href="#/" data-scroll="catalog">All workflows</a>';
+      } else if (kind === 'page') {
+        const rawHash = String(location.hash || '').replace(/^#/, '');
+        body = 'That link doesn’t match a catalog route' + (rawHash ? ' (<code>#' + esc(rawHash.slice(0, 120)) + '</code>)' : '') +
+          '. Published workflows live at <code>#/workflow/&lt;id&gt;</code> and their releases at <code>#/workflow/&lt;id&gt;/&lt;version&gt;</code>.';
+        actions = '<a class="btn btn-dark" href="#/" data-scroll="catalog">Browse published workflows ' + ICON.arrowRight + '</a>';
+      }
+      document.title = title + ' — DeepSeek Flow Hub';
+      root.innerHTML = (
+        '<div class="detail-back-row">' + ALL_WORKFLOWS_LINK + '</div>' +
+        '<div class="notfound-card" role="alert">' +
+        '<div class="notfound-icon" aria-hidden="true">' + (kind === 'workflow' || kind === 'version' ? ICON.layers : ICON.search) + '</div>' +
+        '<h1>' + esc(title) + '</h1>' +
+        '<p>' + body + '</p>' +
+        '<div class="notfound-actions">' + actions + '</div>' +
+        '</div>'
+      );
+    }
+
+    /* --------------------------- Filters and copy ------------------------- */
+    function renderView() {
+      const isDetail = state.route.name !== 'home';
+      const home = $('#view-home');
+      const detail = $('#view-detail');
+      if (home) home.hidden = isDetail;
+      if (detail) detail.hidden = !isDetail;
+      const catalogNav = $('#nav-catalog');
+      if (catalogNav) {
+        if (isDetail) catalogNav.removeAttribute('aria-current');
+        else catalogNav.setAttribute('aria-current', 'page');
+      }
+      if (isDetail) {
+        const token = ++detailToken;
+        renderDetailView(token);
+      } else {
+        detailToken += 1;
+        state.currentDetail = null;
+        renderHome();
+      }
+    }
+
+    function setCategory(category) {
+      const next = category === 'all' || CATEGORIES.indexOf(category) >= 0 ? category : 'all';
+      state.filters.category = next;
+      if (state.route.name !== 'home') {
+        pendingScroll = 'catalog';
+        location.hash = '#/';
+        return;
+      }
+      renderCatalog();
+    }
+
+    function clearSearchAndFocus() {
+      state.filters.q = '';
+      const input = $('#search');
+      if (input) input.value = '';
+      renderCatalog();
+      if (input && state.status === 'ready' && !input.disabled) input.focus();
+    }
+
+    function resetFilters() {
+      state.filters = { q: '', category: 'all', language: 'all', sort: 'name' };
+      renderCatalog();
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (err) { /* fall through to the selection-based path */ }
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '0';
+        area.style.left = '0';
+        area.style.opacity = '0';
+        area.style.pointerEvents = 'none';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showToast(message, isError) {
+      const toast = $('#toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.toggle('is-error', Boolean(isError));
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+    }
+
+    function setCopyFeedback(message, isError) {
+      const node = $('#copy-feedback');
+      if (!node) return;
+      node.textContent = message;
+      node.classList.toggle('is-error', Boolean(isError));
+    }
+
+    let installCopyReset = 0;
+    async function copyInstallInstructions(button) {
+      if (!state.currentDetail) return;
+      const { entry, release } = state.currentDetail;
+      const ok = await copyText(installCopyText(entry, release));
+      if (!ok) {
+        setCopyFeedback('Copy didn’t work in this browser. Select the steps above and copy them manually.', true);
+        showToast('Couldn’t copy install instructions', true);
+        return;
+      }
+      setCopyFeedback('Install instructions copied to clipboard.', false);
+      const label = button.querySelector('.btn-copy-label');
+      if (label) {
+        if (!label.dataset.original) label.dataset.original = label.textContent;
+        label.textContent = 'Copied to clipboard';
+        clearTimeout(installCopyReset);
+        installCopyReset = setTimeout(() => {
+          const live = $('.btn-copy-label');
+          if (live && live.dataset.original) live.textContent = live.dataset.original;
+        }, 2000);
+      }
+      showToast('Install instructions copied');
+    }
+
+    async function copyFactValue(element) {
+      const value = element.getAttribute('data-copy') || '';
+      const label = element.getAttribute('data-copy-label') || 'Value';
+      const ok = await copyText(value);
+      if (ok) showToast(label + ' copied');
+      else showToast('Couldn’t copy ' + label.toLowerCase(), true);
+    }
+
+    async function copyCurrentLink() {
+      const ok = await copyText(location.href);
+      if (ok) showToast('Link to this release copied');
+      else showToast('Couldn’t copy this link', true);
+    }
+
+    /* ------------------------------- Events ------------------------------- */
+    function handleDocumentClick(event) {
+      const origin = event.target instanceof Element ? event.target : null;
+      if (!origin) return;
+
+      if (origin.closest('.skip-link')) {
+        event.preventDefault();
+        const main = $('#main');
+        if (main) { main.focus({ preventScroll: true }); main.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth' }); }
+        return;
+      }
+
+      const actionEl = origin.closest('[data-action]');
+      if (actionEl) {
+        const action = actionEl.getAttribute('data-action');
+        if (action === 'retry-index') { event.preventDefault(); loadCatalog(); return; }
+        if (action === 'retry-package') { event.preventDefault(); retryCurrentPackage(); return; }
+        if (action === 'reset-filters') { event.preventDefault(); resetFilters(); return; }
+        if (action === 'clear-search') { event.preventDefault(); clearSearchAndFocus(); return; }
+        if (action === 'copy-install') { event.preventDefault(); copyInstallInstructions(actionEl); return; }
+        if (action === 'copy-link') { event.preventDefault(); copyCurrentLink(); return; }
+      }
+
+      const copyEl = origin.closest('[data-copy]');
+      if (copyEl) { event.preventDefault(); copyFactValue(copyEl); return; }
+
+      const scrollEl = origin.closest('[data-scroll]');
+      if (scrollEl) {
+        const href = scrollEl.getAttribute('href') || '';
+        if (href.charAt(0) === '#') {
+          event.preventDefault();
+          goHomeAndScroll(scrollEl.getAttribute('data-scroll') || 'top');
+        }
+        return;
+      }
+
+      const categoryEl = origin.closest('[data-category]');
+      if (categoryEl) {
+        event.preventDefault();
+        setCategory(categoryEl.getAttribute('data-category'));
+      }
+    }
+
+    function handleKeydown(event) {
+      const target = event.target;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target && target.isContentEditable);
+      if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const input = $('#search');
+        if (input && !input.disabled) {
+          event.preventDefault();
+          input.focus();
+          input.select();
+        }
+        return;
+      }
+      if (event.key === 'Escape' && target && target.id === 'search') {
+        if (state.filters.q) {
+          event.preventDefault();
+          clearSearchAndFocus();
+        } else {
+          target.blur();
+        }
+      }
+    }
+
+    function bindEvents() {
+      const search = $('#search');
+      if (search) {
+        search.addEventListener('input', () => {
+          state.filters.q = search.value;
+          renderCatalog();
+        });
+      }
+      const language = $('#language-filter');
+      if (language) {
+        language.addEventListener('change', () => {
+          const value = language.value;
+          state.filters.language = !value || value === 'all' ? 'all' : value;
+          renderCatalog();
+        });
+      }
+      const sort = $('#sort-filter');
+      if (sort) {
+        sort.addEventListener('change', () => {
+          state.filters.sort = SORTS[sort.value] ? sort.value : 'name';
+          renderCatalog();
+        });
+      }
+      document.addEventListener('click', handleDocumentClick);
+      document.addEventListener('keydown', handleKeydown);
+      window.addEventListener('hashchange', handleRouteChange);
+    }
+
+    function init() {
+      bindEvents();
+      state.route = parseRoute();
+      renderView();
+      loadCatalog();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+</body>
+</html>

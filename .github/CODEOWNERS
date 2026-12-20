@@ -1,0 +1,12 @@
+# Maintainers review every change. Workflow submissions are never self-approved.
+* @kanghelyu
+
+# High-risk surfaces: protocol copy, validator, CI, review policy, and the catalog itself.
+/.github/ @kanghelyu
+/.github/workflows/ @kanghelyu
+/.github/CODEOWNERS @kanghelyu
+/scripts/ @kanghelyu
+/scripts/vendor/ @kanghelyu
+/index.json @kanghelyu
+/workflows/ @kanghelyu
+/site/ @kanghelyu

@@ -1,0 +1,34 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "repository": "kanghelyu/deepseek-flow-hub",
+  "source": {
+    "repository": "kanghelyu/dsh-deepseek-flow",
+    "url": "https://github.com/kanghelyu/dsh-deepseek-flow",
+    "pluginVersion": "0.10.0",
+    "sourceDirectory": "lib/",
+    "vendoredAt": "2026-12-20",
+    "license": "MIT"
+  },
+  "files": {
+    "condition-gates.js": {
+      "sha256": "7932da659d5790e4f2f4951035000b14eb7816ecd0222205835aad6058ae253f",
+      "bytes": 4352
+    },
+    "flow-validation.js": {
+      "sha256": "6410e58d2f8737c96c9857a0e437cee678ebd6d9e06f15cfdb4102f3d2357d80",
+      "bytes": 5847
+    },
+    "graph-analysis.js": {
+      "sha256": "d27ea7895c789c77602fedd8cf0e51c2f216166e374c02e5f63484a439f42314",
+      "bytes": 5149
+    },
+    "hub-protocol.js": {
+      "sha256": "5c70ff6e760eea932101e67bd8228da6ed493348b089d27bfd13ff15a964ba8a",
+      "bytes": 25391
+    },
+    "logic-semantics.js": {
+      "sha256": "850a4276a9c415451c2083cc3b1c8566d1c07f886708edb5812bb40902bf367d",
+      "bytes": 11713
+    }
+  }
+}

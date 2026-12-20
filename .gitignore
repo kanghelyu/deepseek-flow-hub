@@ -1,0 +1,17 @@
+# Staged GitHub Pages artifact (built in CI by scripts/build-site.mjs)
+_site/
+site/_site/
+.artifact/
+
+# Local test / build leftovers
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/
+
+# Editors and local tooling
+.vscode/
+.idea/
+*.swp
+*~

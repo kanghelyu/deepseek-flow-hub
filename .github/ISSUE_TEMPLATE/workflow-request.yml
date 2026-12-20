@@ -1,0 +1,62 @@
+name: Workflow request
+description: Suggest a workflow the hub should include (do not include secrets or private data).
+title: "[Workflow request] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Requests are for **new workflow ideas**; a maintainer or contributor still has to build, upload from DeepSeek Flow Studio, and pass review before anything is published. Do not include secrets, credentials, customer data, or private transcripts.
+  - type: input
+    id: workflow-name
+    attributes:
+      label: Working name
+      description: A short kebab-case or human name for the workflow.
+      placeholder: e.g. incident-postmortem-brief
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended user
+      description: What job should this workflow do, for whom, and why is it a better fit for a reusable workflow than a one-off prompt?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Inputs, key steps or gates, expected outputs, and how quality or uncertainty should be handled.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Best-fit category
+      options:
+        - general
+        - research
+        - engineering
+        - writing
+        - data
+        - automation
+        - education
+        - productivity
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References or prior art (optional)
+      description: Links to public sources or related workflows. Only public, non-sensitive material.
+    validations:
+      required: false
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Acknowledgements
+      options:
+        - label: I have not included secrets, credentials, private transcripts, or customer data in this request.
+          required: true
+        - label: I understand this issue is a suggestion and does not publish or install anything.
+          required: true
