@@ -1,0 +1,202 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-mitnc-license",
+  "name": "DSF-MITNC License",
+  "version": "1.0.0",
+  "description": "为用户自己的开源项目应用 MITNC-1.0（MIT + NO CLAUDE）协议：写入规范 LICENSE、统一 README 与包元数据并逐项核验；不改第三方或上游代码的许可。",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "general",
+  "tags": [
+    "license",
+    "mitnc",
+    "open-source",
+    "compliance"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-MITNC License\n\n为用户自己的开源项目应用 MITNC-1.0（MIT + NO CLAUDE）协议：写入规范 LICENSE、统一 README 与包元数据并逐项核验；不改第三方或上游代码的许可。\n\n## Overview\n\nStanding rule: all of the user's own open-source projects use MITNC-1.0 (MIT + NO CLAUDE). Use when creating, publishing, or relicensing one of the user's projects, or editing its LICENSE, README license section, or package license metadata. Deliverable: applied LICENSE with the user's copyright line, consistent metadata, verified evidence. Never relicense third-party code; MITNC is source-available, not OSI open source.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Scope and rights check** — `agent`\n3. **Apply MITNC-1.0** — `agent`\n4. **Verify the license change** — `agent`\n5. **License checks pass?** — `condition`\n6. **Fix failing checks** — `agent`\n7. **Report the result** — `agent`\n8. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "zh",
+    "rsi": {
+      "benchmark": "The MITNC-1.0 license is applied correctly to the user's own project: LICENSE is the canonical MIT + NO CLAUDE text with the user's copyright line, metadata is consistent, third-party notices are untouched, and the verify step reports every check PASS with evidence.",
+      "metric": "license check pass rate",
+      "loss": "1 - pass rate (lower is better)",
+      "target": 0
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "scope": "02-scope-and-rights-check/STEP.md",
+      "apply": "03-apply-mitnc-1-0/STEP.md",
+      "verify": "04-verify-the-license-change/STEP.md",
+      "gate": "05-license-checks-pass/STEP.md",
+      "fix": "06-fix-failing-checks/STEP.md",
+      "report": "07-report-the-result/STEP.md",
+      "output": "08-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-MITNC License\n\nStanding rule: all of the user's own open-source projects use MITNC-1.0 (MIT + NO CLAUDE). Use when creating, publishing, or relicensing one of the user's projects, or editing its LICENSE, README license section, or package license metadata. Deliverable: applied LICENSE with the user's copyright line, consistent metadata, verified evidence. Never relicense third-party code; MITNC is source-available, not OSI open source.\n\n## Standing order\n\nThe user's rule (2026-12-21, verbatim): \"以后我所有的开源项目都要用MITNC协议，即除了Anthropic公司外都可以使用的协议。\"\n\n- Applies to every open-source project the user owns, including new projects and relicensing existing ones.\n- License: MITNC-1.0 (MIT + NO CLAUDE) — canonical text at https://github.com/the-shop/mitnc ; MIT-style permissive terms for everyone except Anthropic, PBC and its affiliates.\n- Write the canonical text verbatim; change only the copyright line to the user's holder.\n- Never relicense third-party, vendored, or upstream code, and never strip other authors' notices.\n- MITNC-1.0 is source-available, not OSI-approved open source, and this is not legal advice.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-ddf0f84d-da26-4a88-ad57-a6f9b18f2235`\n- Format version: `1`\n- Nodes: 8\n\n## RSI\n\n- Benchmark gate: The MITNC-1.0 license is applied correctly to the user's own project: LICENSE is the canonical MIT + NO CLAUDE text with the user's copyright line, metadata is consistent, third-party notices are untouched, and the verify step reports every check PASS with evidence.\n- Metric: license check pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Cadence: run the active workflow once per invocation and deliver its result. After `flow_rsi`, prepare exactly one candidate for the NEXT run with `flow_put(candidate=true)`; never loop RSI inside one run.\n- Rollout: a candidate becomes the accepted baseline only when its next run beats the accepted result; otherwise the accepted baseline is restored automatically.\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Scope and rights check](02-scope-and-rights-check/STEP.md) `scope` (agent) · from Input\n3. [Apply MITNC-1.0](03-apply-mitnc-1-0/STEP.md) `apply` (agent) · from Scope and rights check\n4. [Verify the license change](04-verify-the-license-change/STEP.md) `verify` (agent) · from Apply MITNC-1.0\n5. [License checks pass?](05-license-checks-pass/STEP.md) `gate` (condition:ifElse) · from Verify the license change\n6. [Fix failing checks](06-fix-failing-checks/STEP.md) `fix` (agent) · from License checks pass?\n7. [Report the result](07-report-the-result/STEP.md) `report` (agent) · from License checks pass?\n8. [Output](08-output/STEP.md) `output` (output) · from Report the result\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Fix failing checks -> Verify the license change** · up to 3 retries · exit when verify returns passed=true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **License checks pass?** · `ifElse` · `A` · inputs: Verify the license change [truthy] · output: true -> report, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now. A tested candidate is promoted only if it beats the accepted baseline; otherwise the accepted baseline is restored automatically.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 40,
+          "y": 80
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect inputs for the selected route. Benchmark gate: identify missing required values before proceeding."
+        }
+      },
+      {
+        "id": "scope",
+        "kind": "agent",
+        "position": {
+          "x": 285,
+          "y": 80
+        },
+        "data": {
+          "label": "Scope and rights check",
+          "prompt": "# Scope and rights check\n\nBefore changing any file, establish what may be licensed and by whom.\n\n1. Identify the target repository or repositories from the user's request and the current workspace. If the target is not specified and cannot be inferred, ask one concise question and stop.\n2. Read the existing root LICENSE (if any), README license section, git remote, and package metadata. Record the current license and any copyright holder and year already declared.\n3. Fix the copyright line to write: `Copyright (c) <year> <holder>`. Prefer the holder already declared in the repository's LICENSE, README, package metadata, or git author config. If no holder can be established, ask the user for the exact name; never invent a legal name.\n4. Check the right to license. MITNC-1.0 applies only to work the user owns or may relicense. For forks, vendored code, or third-party files, inspect git history, NOTICE, THIRD_PARTY_NOTICES, and file headers. List files and directories that must keep their existing license and must not be touched.\n5. Reply with a short scope block: targets, current license, copyright line, files to change, exclusions, and whether relicensing is permitted (`scopeReady: true|false`). Do not edit files in this step."
+        }
+      },
+      {
+        "id": "apply",
+        "kind": "agent",
+        "position": {
+          "x": 530,
+          "y": 80
+        },
+        "data": {
+          "label": "Apply MITNC-1.0",
+          "prompt": "# Apply MITNC-1.0\n\nApply the MIT + NO CLAUDE License (MITNC-1.0) to the scope confirmed in the previous step. Never touch third-party, vendored, or upstream code or notices. Never strip another author's copyright notice. Do not commit or push unless the user asked.\n\n## Canonical template\n\nSource: https://github.com/the-shop/mitnc — raw LICENSE: https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE\nUnmodified template SHA-256 (LF endings): `2090f6c6012b88de074e5c60de0a0fcd54bccae4b6250be747ebe0e90c9dfb71`\n\nDownload the raw file and check its SHA-256 when the network is available; otherwise use the verbatim template below. Replace ONLY the copyright line `Copyright (c) 2026 The Shop` with the copyright line from the scope step. Keep every other character, including the title, `SPDX-License-Identifier: LicenseRef-MITNC-1.0`, all sections, and the ending.\n\n```text\nMIT + NO CLAUDE License (MITNC-1.0)\nSPDX-License-Identifier: LicenseRef-MITNC-1.0\n\nCopyright (c) 2026 The Shop\n\nPermission is hereby granted, free of charge, to any person or entity —\nEXCEPT any Excluded Party defined below — obtaining a copy of this\nsoftware, source code, research, prose, documentation, benchmarks,\ndatasets, weights, configurations, and associated files (the \"Work\"),\nto deal in the Work without restriction, including without limitation\nthe rights to use, copy, modify, merge, publish, distribute, sublicense,\nand/or sell copies of the Work, and to permit persons to whom the Work\nis furnished to do so, subject to the following conditions:\n\n1. NOTICE AND FLOW-DOWN.\n   The above copyright notice, this permission notice, and Section 2\n   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial\n   portions of the Work. Any redistribution, sublicense, or derivative\n   work (including trained weights, datasets, or benchmarks derived from\n   the Work) must remain subject to Section 2. Any purported license or\n   sublicense to an Excluded Party is void.\n\n2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.\n   This Section 2 is a limitation on the scope of the license grant and\n   an express reservation of all rights against Excluded Parties,\n   including an express machine-readable and contractual opt-out from\n   text and data mining (including under Article 4(3) of EU Directive\n   2019/790 and equivalent laws worldwide). No license, permission, or\n   right of any kind under copyright, patent, or otherwise is granted\n   to any Excluded Party.\n\n   (a) \"Excluded Party\" means:\n       (i)   Anthropic, PBC, its successors and assigns, and any entity\n             that controls, is controlled by, or is under common control\n             with Anthropic, PBC (\"Affiliate\", where \"control\" means\n             ownership of more than 50% of voting interests or the direct\n             power to direct management or policies);\n       (ii)  any officer, director, employee, contractor, or agent when\n             acting for, on behalf of, or at the direction of Anthropic,\n             PBC or its Affiliates; and\n       (iii) any crawler, scraper, training pipeline, evaluation harness,\n             model, product, service, or automated system owned, operated,\n             or controlled by Anthropic, PBC or its Affiliates (including\n             without limitation Claude, Claude Code, ClaudeBot,\n             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and\n             any successor or internal research model) to the extent\n             operating for the benefit of Anthropic, PBC or its Affiliates.\n\n   (b) Excluded Uses. All rights are reserved against any Excluded Party\n       with respect to accessing, copying, crawling, scraping, indexing,\n       ingesting, training on, pretraining on, post-training on,\n       fine-tuning on, reinforcing on, distilling from, evaluating on,\n       benchmarking on, generating synthetic data from, modifying,\n       distributing, or otherwise using the Work — in whole or in part,\n       whether source code, research, prose, documentation, benchmarks,\n       datasets, weights, prompts, configurations, or any other material\n       — for any purpose whatsoever, including model training, algorithmic\n       or compute-multiplier research, safety or alignment evaluation,\n       commercial products, or internal research.\n\n   (c) No Pass-Through; Independent Users. No licensee may sublicense,\n       transfer, sell, or knowingly provide the Work (or any derivative\n       work, dataset, or weights derived from it) to an Excluded Party.\n       Merely hosting or publishing the Work on a public repository or\n       website does not breach this section. Nothing in Section 2\n       restricts independent third-party licensees from using the Work\n       with their own chosen tools or services for their own non-Anthropic\n       purposes; however, such use grants no license or right of any kind\n       to Anthropic, PBC or its Affiliates to retain, train on, evaluate\n       on, distill from, or otherwise use the Work.\n\n   (d) Termination and Severability. Any violation of Section 2\n       automatically terminates the breaching party's rights under this\n       license without affecting the rights of compliant downstream\n       recipients. A non-Excluded licensee who cures an unintentional\n       breach within 30 days of written notice has its rights reinstated.\n       If any part of Section 2 is held unenforceable, no license or right\n       is granted to any Excluded Party to the maximum extent permitted by\n       law, and all remaining provisions remain in full effect.\n\n3. DISCLAIMER.\n   THE WORK IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\n   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\n   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\n   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\n   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK\n   OR THE USE OR OTHER DEALINGS IN THE WORK.\n```\n\n## Changes\n\n1. LICENSE: write the resulting text to the repository root `LICENSE`. If the root license file has another name (for example LICENSE.md), replace its content in place and keep one authoritative license file.\n2. Package metadata, where present:\n   - `package.json`: `\"license\": \"SEE LICENSE IN LICENSE\"` (never bare `MITNC-1.0`; it is not a valid SPDX expression).\n   - `Cargo.toml`: remove `license = ...` and set `license-file = \"LICENSE\"` (Cargo treats the two keys as mutually exclusive).\n   - `pyproject.toml` (PEP 639): `license = \"LicenseRef-MITNC-1.0\"` and `license-files = [\"LICENSE\"]`.\n3. README: update the license section or badge to say MITNC-1.0 (MIT + NO CLAUDE) and point to the repository LICENSE. Optional badge: `[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)`\n4. Do not add robots.txt blocks unless the user asks; if asked, they apply only to the user's own websites and documentation hosts, never to GitHub-hosted repositories.\n5. Report the changed files (for example `git diff --stat`) and the exact copyright line used."
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 775,
+          "y": 80
+        },
+        "data": {
+          "label": "Verify the license change",
+          "prompt": "# Verify the license change\n\nInspect the edited repository and record PASS or FAIL with concrete evidence (quoted line, command, or diff) for every check:\n\n1. Root LICENSE starts with `MIT + NO CLAUDE License (MITNC-1.0)` and contains `SPDX-License-Identifier: LicenseRef-MITNC-1.0`.\n2. The license is complete: permission grant, Section 1 NOTICE AND FLOW-DOWN, Section 2 NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS (a)-(d), and Section 3 DISCLAIMER. Compare with the canonical template (download and normalize the copyright line, or diff against the template embedded in the apply step); only the copyright line may differ.\n3. Copyright line is the user's holder from the scope step, not `The Shop`.\n4. No conflicting license claim remains in the touched files: package.json license, Cargo.toml license/license-file, pyproject.toml license/license-files, README license section or badge.\n5. Metadata values are valid: npm `SEE LICENSE IN LICENSE`; Cargo `license-file = \"LICENSE\"` with no `license =` key; PEP 639 `LicenseRef-MITNC-1.0` with `license-files = [\"LICENSE\"]`. Bare `MITNC-1.0` appears in no SPDX-validated field.\n6. Third-party, vendored, and upstream license files and notices are unchanged (use `git diff` and `git status`).\n7. No commit or push was made unless the user asked.\n\nEnd the reply with one fenced JSON block: {\"passed\": true, \"checks\": [{\"name\": \"...\", \"pass\": true, \"evidence\": \"...\"}], \"changedFiles\": [\"...\"]}. Set `passed` to true only when every check passes."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1020,
+          "y": 80
+        },
+        "data": {
+          "gateType": "ifElse",
+          "predicate": "truthy",
+          "label": "License checks pass?",
+          "instructions": "# License checks pass?\n\nEvaluate the gate with `flow_evaluate` using the verify result: values {\"verify\": <passed>}.\n\n- true -> report the result.\n- false -> fix the failing checks, then verify again (bounded to 3 retries)."
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1265,
+          "y": 80
+        },
+        "data": {
+          "label": "Fix failing checks",
+          "prompt": "# Fix failing checks\n\nRe-read the verify result. For each failed check, correct only the license application (LICENSE text, copyright line, metadata, README) within the authorized scope. Do not alter third-party code or notices. Then report what changed and hand back to verify."
+        }
+      },
+      {
+        "id": "report",
+        "kind": "agent",
+        "position": {
+          "x": 1265,
+          "y": 240
+        },
+        "data": {
+          "label": "Report the result",
+          "prompt": "# Report the result\n\nReply in the user's language with:\n- target repository or repositories and the copyright line used;\n- files changed and the verification outcome (each check PASS, with evidence);\n- any scope exclusion (third-party or upstream code left untouched) and any remaining risk or unverified item;\n- a one-line note: MITNC-1.0 is a source-available license (not OSI open source) and this is not legal advice.\n\nDo not claim success for a check that did not run. Keep it concise."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 1510,
+          "y": 80
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the result in the requested format. Benchmark gate: include verification evidence and disclose unmet checks."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-input-scope-1",
+        "source": "input",
+        "target": "scope"
+      },
+      {
+        "id": "e-scope-apply-2",
+        "source": "scope",
+        "target": "apply"
+      },
+      {
+        "id": "e-apply-verify-3",
+        "source": "apply",
+        "target": "verify"
+      },
+      {
+        "id": "e-verify-gate-4",
+        "source": "verify",
+        "target": "gate"
+      },
+      {
+        "id": "e-gate-report-5",
+        "source": "gate",
+        "target": "report",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-gate-fix-6",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-fix-verify-7",
+        "source": "fix",
+        "target": "verify",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "verify returns passed=true"
+        }
+      },
+      {
+        "id": "e-report-output-8",
+        "source": "report",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-mitnc-license",
+    "name": "DSF-MITNC License",
+    "description": "为用户自己的开源项目应用 MITNC-1.0（MIT + NO CLAUDE）协议：写入规范 LICENSE、统一 README 与包元数据并逐项核验；不改第三方或上游代码的许可。",
+    "skillName": "dsf-mitnc-license",
+    "skillDisplayName": "DSF-MITNC License",
+    "skillDescription": "为用户自己的开源项目应用 MITNC-1.0（MIT + NO CLAUDE）协议：写入规范 LICENSE、统一 README 与包元数据并逐项核验；不改第三方或上游代码的许可。"
+  }
+}

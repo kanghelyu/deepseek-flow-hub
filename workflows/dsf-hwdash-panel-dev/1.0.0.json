@@ -1,0 +1,239 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-hwdash-panel-dev",
+  "name": "DSF-HWDash Panel Dev",
+  "version": "1.0.0",
+  "description": "Develop or optimize the local GTK4 hardware panel hw-dash: back up before edits, implement hardware and UI changes, and prove them with four selftests plus a headless snapshot.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "engineering",
+  "tags": [
+    "gtk4",
+    "hardware",
+    "linux",
+    "desktop"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-HWDash Panel Dev\n\nDevelop or optimize the local GTK4 hardware panel hw-dash: back up before edits, implement hardware and UI changes, and prove them with four selftests plus a headless snapshot.\n\n## Overview\n\nDevelop/optimize the local hardware panel app ~/Applications/hw-dash (GTK4 + libadwaita: hwdash.py UI, hwdashd.py daemon, hwhw.py hardware, openrgb_sdk.py lighting). Deliver the change + four selftests/--snapshot evidence; back up first (no git). 触发词：硬件面板、hw-dash、hwdash、温度/风扇/电压/灯光面板、显卡条形图、面板优化。\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Read conventions and back up the files to touch** — `agent`\n3. **Implement the change and make it take effect** — `agent`\n4. **Apply hardware, power and performance rules** — `agent`\n5. **Run the four selftests and the headless snapshot check** — `agent`\n6. **Judge the run against the hard checks** — `agent`\n7. **Run passed all hard checks?** — `condition`\n8. **Close the failed checks on the real artifact** — `agent`\n9. **Compose the verified delivery report** — `agent`\n10. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "A hardware-panel change is accepted only when the pre-edit backup exists and is reported, all four selftests and the headless --snapshot checks ran with recorded evidence after the last code edit, the change's effect-taking rule was applied without force-killing the user's window, and the i18n, fixture-tree and performance rules relevant to the change were honoured; estimates are never presented as measurements.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "preflight": "02-read-conventions-and-back-up-the-files-to-touch/STEP.md",
+      "apply": "03-implement-the-change-and-make-it-take-effect/STEP.md",
+      "hardware": "04-apply-hardware-power-and-performance-rules/STEP.md",
+      "selfcheck": "05-run-the-four-selftests-and-the-headless-snapshot/STEP.md",
+      "check": "06-judge-the-run-against-the-hard-checks/STEP.md",
+      "gate": "07-run-passed-all-hard-checks/STEP.md",
+      "fix": "08-close-the-failed-checks-on-the-real-artifact/STEP.md",
+      "deliver": "09-compose-the-verified-delivery-report/STEP.md",
+      "output": "10-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-HWDash Panel Dev\n\nDevelop or optimize the local hardware panel app `~/Applications/hw-dash` (GTK4 + libadwaita: `hwdash.py` UI, `hwdashd.py` root daemon, `hwhw.py` hardware abstraction, `openrgb_sdk.py` lighting), then prove it with the four selftests and headless `--snapshot` verification. 触发词：硬件面板、hw-dash、hwdash、温度/风扇/电压/灯光面板、显卡条形图、面板优化。\n\n## Use this when\n\nThe requester wants to develop, fix, optimize or review the local native desktop app `~/Applications/hw-dash` — **不是 WebUI** — on its own machine: change how the code takes effect (daemon vs GUI), add or fix hardware collection (i915 / AMD / NVIDIA, RAPL power, NVML performance), adjust the GTK4 + libadwaita UI, keep the Chinese-source UI bilingual, or verify a change through the four selftests and `--snapshot` screenshots. Before changing it, read `~/Applications/hw-dash/README.md` — 那份文件按日期记录了每条设计决策与实测结论，是这个项目的事实来源. Not for web front-ends or other projects; if `~/Applications/hw-dash` is absent, report that instead of proceeding.\n\n## Route\n\nInput → preflight (read README, 文件与职责, 唯一写者原则, pre-edit backup) → apply (implement + how the change takes effect + GTK4/i18n rules) → hardware (collection / RAPL / performance pitfalls + synthetic fixture-tree rules) → selfcheck (four selftests, `--snapshot`, i18n, performance re-test) → check (one JSON Boolean verdict) → gate. True → deliver → output; false → fix → back to check via a feedback edge (`maxIterations` 3, `exitCondition` \"check returns passed = true\"). Every reached step runs once per pass; when the retry budget is exhausted at `output`, the run reports failure honestly and names the unresolved checks.\n\n## Hard laws\n\n1. **Read the source of truth first.** 本机专用原生桌面应用，**不是 WebUI**。改它之前先读 `~/Applications/hw-dash/README.md` —— 那份文件按日期记录了每条设计决策与实测结论，是这个项目的事实来源。\n2. **唯一写者原则**: only `hwdashd` writes PWM/RGB. The UI always hands hardware access to the daemon over HTTP (`127.0.0.1:8788`).\n3. **Back up before editing.** `~/Applications/hw-dash` **不是 git 仓库**: before touching `hwdash.py` / `hwhw.py` / `hwdashd.py` / `README.md`, copy it to `~/Applications/hw-dash/.backup-<日期>/`, and tell the user where the backup is at the end (这样才回滚得动).\n4. **All four selftests must run after any code change**: `selftest-gpu.py`, `selftest-sensors.py`, `selftest-power.py`, `selftest-i18n.py` with `/usr/bin/python3`; they need no root and never touch real sysfs (`HWMON_ROOT` / `drm_root=` point at a `tempfile.mkdtemp()` fixture tree). When adding a collected field, add the fixture assertion first.\n5. **Make the change take effect by the table**: `hwhw.py` → `sudo systemctl restart hwdashd` (the daemon imports it at start, 必须重启); `hwdash.py` → close and reopen the panel — **不要替用户强杀正在跑的窗口**; `hwdashd.service` / port → `sudo systemctl daemon-reload && sudo systemctl restart hwdashd`. **绝不要在用户窗口还开着时篡改 `/etc/hw-dash/config.json`**. The PWM snapshot in `/run/hw-dash/pwm-snapshot.json` (tmpfs) is restored on SIGTERM — 别用 `kill -9`.\n6. **Headless self-check**: `GSK_RENDERER=cairo /usr/bin/python3 hwdash.py --snapshot /tmp/shots` renders five PNGs. `--snapshot` uses the independent `org.hwdash.Panel.Snapshot` application id (the plain `org.hwdash.Panel` would activate an existing window and exit 0 with nothing written); `_GPU_DEMO=True` demo values are not real readings (use `HWDASH_GPU_REAL=1` for real); the 信息 page is taller than the window — capture below-fold cards with a one-off `/tmp` `HwDash` subclass overriding `_shoot()` and setting the ScrolledWindow vadjustment, 不要为自检往应用里加代码.\n7. **Hardware collection**: i915 frequency is in `cardN/gt_*`, not `cardN/device/`; enumerate sysfs cards with `re.fullmatch(r\"card\\d+\", name)`; bar denominators come from hardware maxima and an unreadable maximum means no bar (不要猜分母); `[N/A]` → None; keep a basic nvidia-smi query fallback; hide a whole missing-metric row.\n8. **Power / RAPL**: `energy_uj` is root-only 0400 → the daemon is required; this machine has no psys; dedupe the identical package-0 keeping the non-mmio MSR domain; power = adjacent energy difference / time difference, sampled by the daemon loop (`INTERVAL` = 2 s), windows <0.2 s or >15 s and wraparound/reset → None; 整机 = CPU 封装 + 独显 + 基线 (default 35 W, `power.baseline_w`), labelled 估算, `≈`, different colour — 绝不把估算混成测量值; the power bar denominator is shared (default 500 W) with `100% = N W`.\n9. **Performance**: NVML ctypes direct (do not fork nvidia-smi), fallback every 60 s, cache static `nvmlDeviceGetMaxClockInfo` (10 min; invalidate with handles when the device count changes), no `nvmlShutdown`; cache channel lists by TTL + sorted overrides fingerprint, never cache values; `update()` mutates in place, no per-tick widget rebuild (rebuilding widgets crashes in GTK emission); to save power raise the refresh interval, don't split collection.\n10. **i18n**: Chinese source strings, English via the `_EN` dict at module top (`T(s)`); run `selftest-i18n.py` after writing; translate hardware names at display time; `_sensor_label()` splits the `\"{分组} {通道}\"` fallback; duplicate `_EN` keys silently override — grep first; don't wrap icon names / print / exception messages in `T()`; keep fragment-level `T()` (`f\"{T('平均')} {v:.3f} V\"`); temporary other-language rendering via `hwdash._LANG = \"zh\"` then `main()`.\n11. **GTK4 / libadwaita pitfalls**: ASCII-only `CSS = b\"\"\"...\"\"\"` bytes literal; `Adw.TimedAnimation` jumps to its end value on unmapped widgets → `GLib.timeout_add(16, ...)` ease-out cubic `1-(1-k)**3`; ProgressBar colours via the CSS node selector `.hw-bar-xxx > trough > progress`; use `Adw.ApplicationWindow`, not `Gtk.Window()`; `Gtk.Box.reorder_child()` is gone in GTK4 and its `AttributeError` in a callback silently aborts the rest of `update()` → append once in daemon order or use `Gtk.Widget.insert_child_after`; never self-reference `set_activatable_widget(row)`.\n12. **Other conventions**: deletions go to the recycle bin, never `rm` user data; `/usr/bin/python3` (system python with gi + cairo; a managed venv has no gi); one Edit per message per file, then read back; use `ast.parse(open(...).read())` when `py_compile` would hit a root-owned `__pycache__`; README records decisions as dated measured conclusions (`（2026-10-08 修）`).\n13. **Honesty**: no invented technical claims; estimates are never presented as measurements; missing evidence is stated, not filled in; at the retry limit the run reports failure honestly.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-7eaece42-8dbc-4ab2-9249-37238568eeeb`\n- Format version: `1`\n- Nodes: 10\n\n## RSI\n\n- Benchmark gate: A hardware-panel change is accepted only when the pre-edit backup exists and is reported, all four selftests and the headless --snapshot checks ran with recorded evidence after the last code edit, the change's effect-taking rule was applied without force-killing the user's window, and the i18n, fixture-tree and performance rules relevant to the change were honoured; estimates are never presented as measurements.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Read conventions and back up the files to touch](02-read-conventions-and-back-up-the-files-to-touch/STEP.md) `preflight` (agent) · from Input\n3. [Implement the change and make it take effect](03-implement-the-change-and-make-it-take-effect/STEP.md) `apply` (agent) · from Read conventions and back up the files to touch\n4. [Apply hardware, power and performance rules](04-apply-hardware-power-and-performance-rules/STEP.md) `hardware` (agent) · from Implement the change and make it take effect\n5. [Run the four selftests and the headless snapshot check](05-run-the-four-selftests-and-the-headless-snapshot/STEP.md) `selfcheck` (agent) · from Apply hardware, power and performance rules\n6. [Judge the run against the hard checks](06-judge-the-run-against-the-hard-checks/STEP.md) `check` (agent) · from Run the four selftests and the headless snapshot check\n7. [Run passed all hard checks?](07-run-passed-all-hard-checks/STEP.md) `gate` (condition:ifElse) · from Judge the run against the hard checks\n8. [Close the failed checks on the real artifact](08-close-the-failed-checks-on-the-real-artifact/STEP.md) `fix` (agent) · from Run passed all hard checks?\n9. [Compose the verified delivery report](09-compose-the-verified-delivery-report/STEP.md) `deliver` (agent) · from Run passed all hard checks?\n10. [Output](10-output/STEP.md) `output` (output) · from Compose the verified delivery report\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks on the real artifact -> Judge the run against the hard checks** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Run passed all hard checks?** · `ifElse` · `A` · inputs: Judge the run against the hard checks [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nPassed only when the pre-edit backup exists in `~/Applications/hw-dash/.backup-<日期>/` and will be reported, all four selftests (`selftest-gpu.py`, `selftest-sensors.py`, `selftest-power.py`, `selftest-i18n.py`) ran and passed with recorded evidence after the last code edit, the change's effect-taking rule was applied (daemon restarted for `hwhw.py`; GUI reopened by its owner for `hwdash.py`; never force-killing the user's window or using `kill -9`; config not tampered with while the window is open), UI changes were inspected through `--snapshot` PNGs (with `HWDASH_GPU_REAL=1` for real readings, and a `/tmp` `HwDash` subclass for below-fold cards), and the i18n, fixture-tree and performance rules relevant to the change were honoured. A missing command output, a skipped selftest, an unverified claim, or an estimate presented as a measurement counts as failure.\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: the requester wants to develop, fix, optimize or review the local \"硬件面板\" app at `~/Applications/hw-dash` (GTK4 + libadwaita). Collect the request and hand it to `preflight`.\n\nThis workflow is for the local native desktop app `~/Applications/hw-dash` — **不是 WebUI** — made of `hwdash.py` (GTK4 + libadwaita UI, five pages: 温度 / 风扇 / 电压 / 信息 / 灯光), `hwdashd.py` (root daemon), `hwhw.py` (shared hardware abstraction) and `openrgb_sdk.py` (OpenRGB SDK lighting client). Triggers: 硬件面板、hw-dash、hwdash、温度/风扇/电压/灯光面板、显卡条形图、面板优化.\n\nCollect before acting:\n- the concrete change / optimization / question: which page, which collected field, which power or performance issue, which snapshot or i18n concern, and what \"done\" looks like;\n- any evidence already observed (error text, log line, CPU numbers, screenshot path);\n- constraints: whether the user's panel window is open and when it may be closed/reopened, the current `~/.config/hw-dash/lang` setting, and whether the check runs on the real machine or only with synthetic fixtures.\n\nIf the request is not about this app, or the target/acceptance is unclear, stop and ask one concise question instead of guessing. If `~/Applications/hw-dash` or its `README.md` is absent on this machine, say so and stop: this workflow is written for that local app and must not be pointed at a different project.\n\nRouting gate: consume the requester's request; hand off the change brief, evidence and constraints to `preflight`.\n\nBenchmark gate: the request names a concrete target (file, page, field or behaviour) or question about `~/Applications/hw-dash`; missing required inputs were asked for, not invented."
+        }
+      },
+      {
+        "id": "preflight",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Read conventions and back up the files to touch",
+          "prompt": "# Read the project conventions and make the pre-edit backup\n\nRouting gate: consume the change brief, evidence and constraints from `input`. Before editing anything: read the project's source of truth, identify the affected files, and make the pre-edit backup.\n\n本机专用原生桌面应用，**不是 WebUI**。改它之前先读 `~/Applications/hw-dash/README.md`\n—— 那份文件按日期记录了每条设计决策与实测结论，是这个项目的事实来源。\n\n## 文件与职责\n\n| 文件 | 职责 |\n| --- | --- |\n| `hwdash.py` | GTK4 + libadwaita 界面（以普通用户跑）。五个页面：温度 / 风扇 / 电压 / 信息 / 灯光 |\n| `hwdashd.py` | root 守护进程，HTTP `127.0.0.1:8788`，systemd `hwdashd.service` |\n| `hwhw.py` | 共享硬件抽象（sysfs PWM、MSR 电压、GPU/NVML、内存、DMI）。**UI 与 daemon 都 import 它** |\n| `openrgb_sdk.py` | OpenRGB SDK 网络协议客户端（纯标准库） |\n| `selftest-gpu.py` / `selftest-sensors.py` / `selftest-power.py` / `selftest-i18n.py` | 四套自检（合成夹具 + 双语覆盖），改完**必须全跑** |\n\n**唯一写者原则**：只有 `hwdashd` 写 PWM/RGB。界面永远通过 HTTP 交给 daemon。\n\n## 无 git 仓库 —— 改动前先备份\n\n`~/Applications/hw-dash` **不是 git 仓库**。动 `hwdash.py` / `hwhw.py` / `hwdashd.py` /\n`README.md` 之前，先复制到 `~/Applications/hw-dash/.backup-<日期>/`，并在最后告诉用户\n备份在哪（这样才回滚得动）。\n\n## 其他约定\n\n* 删除一律走回收站，不对用户数据 `rm`。\n* Python 用 `/usr/bin/python3`（系统解释器带 gi + cairo）；managed venv 里没有 gi。\n* 编辑同一个文件时**一次只发一个 Edit**，发完读回确认 —— 同一消息里多个编辑会竞态丢改动。\n  （另一处相关坑：`__pycache__` 可能是 root 属主，`py_compile` 会 PermissionError，\n  改用 `ast.parse(open(...).read())` 做语法检查。）\n* README 用**带日期的实测结论**记录决策（`（2026-10-08 修）`），新增重要结论照这个风格追加。\n\n## Do this now, before any edit\n\n1. Read `~/Applications/hw-dash/README.md` fully. Treat it as the project's source of truth for design decisions and measured conclusions; it also tells you what has already been tried.\n2. Name the files this request will touch (and which page/field they belong to). Any file among `hwdash.py` / `hwhw.py` / `hwdashd.py` / `README.md` that you will edit must be copied to `~/Applications/hw-dash/.backup-<日期>/` **before** the first edit.\n3. Verify the copies exist (list the backup directory) and record the backup path for the final report.\n4. Check whether the panel window is open: `ps aux | grep hwdash`. Record the result — it decides how the GUI change and `/etc/hw-dash/config.json` are handled in `apply`.\n\nRouting gate: consume the change brief; hand off the affected files, README facts, backup directory path and the running-panel facts to `apply`.\n\nBenchmark gate: README.md was read; the affected files and their roles are named; the backup directory exists and contains a copy of every file about to be edited; the running-process facts are recorded. State the backup path in the step result."
+        }
+      },
+      {
+        "id": "apply",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Implement the change and make it take effect",
+          "prompt": "# Implement the change and make it take effect\n\nRouting gate: use the change brief, affected files, backup path and running-panel facts from `preflight`. Implement the requested change in `~/Applications/hw-dash` now, following every rule below that is relevant to the files you edit, then make it take effect the way the table requires.\n\nEnglish lead-in: edit only inside `~/Applications/hw-dash` (plus a throwaway `/tmp` script if the self-check needs one); never touch the user's `lang` config or `/etc/hw-dash/config.json` while the user's window is open. Follow the preflight conventions: one Edit per file per message with a read-back, `ast.parse(open(...).read())` for syntax checks when `py_compile` hits a root-owned `__pycache__`, `/usr/bin/python3`, deletions via the recycle bin only.\n\n## 改完代码怎么生效\n\n| 改了什么 | 生效方式 |\n| --- | --- |\n| `hwhw.py`（采集字段/解析逻辑） | `sudo systemctl restart hwdashd` —— 守护进程启动时 import，**必须重启** |\n| `hwdash.py`（界面） | 关掉重开面板即可（**不要替用户强杀正在跑的窗口**，那是他的前台应用） |\n| `hwdashd.service` / 端口 | `sudo systemctl daemon-reload && sudo systemctl restart hwdashd` |\n\n面板可能正开着（`ps aux | grep hwdash`）。**绝不要在用户窗口还开着时篡改 `/etc/hw-dash/config.json`**。\nPWM 快照在 `/run/hw-dash/pwm-snapshot.json`（tmpfs），daemon 收到 SIGTERM 会还原 —— 别用 `kill -9`。\n\n## GTK4 / libadwaita 的坑\n\n* **`CSS = b\"\"\"...\"\"\"` 是 bytes 字面量，里面不能有非 ASCII** —— 中文注释会让整个模块\n  `SyntaxError: bytes can only contain ASCII literal characters`。CSS 注释写英文，\n  中文说明放到字面量外面。\n* **`Adw.TimedAnimation` 对未 map 的控件会瞬间跳到终值**：页面不在前台、窗口最小化时\n  拿不到 frame clock。想要\"一定会动的缓动\"，自己用 `GLib.timeout_add(16, ...)` 推\n  ease-out cubic（`1-(1-k)**3`），不依赖 map 状态，也方便无头验证。\n* **`Gtk.ProgressBar` 自定义配色**走 CSS 节点选择器：\n  `.hw-bar-xxx > trough > progress { background-color: #...; }`（`> trough` 上设\n  `min-height`/`border-radius` 得到矮圆角条）。\n* **`Gtk.Window()`（而不是 `Adw.ApplicationWindow(application=...)`）不会注册到\n  application**，无窗口的 app 会立刻退出；临时脚本里必须用 ApplicationWindow。\n* **`Gtk.Box.reorder_child()` 在 GTK4 里已经没有了**（GTK3 的 API）。调它抛\n  `AttributeError`，而它若在 GTK 回调里抛出，会被 GLib 记成回调异常 —— 整个\n  `update()` 后续步骤**静默不执行**（现象：卡片里只有标题、行不出现，日志也不明显）。\n  行顺序要么按 daemon 给的数据顺序 append 一次，要么用 `Gtk.Widget.insert_child_after`。\n* 行控件自引用 `set_activatable_widget(row)` 会无限 emission 到段错误（见 README\n  灯光页崩溃取证），别重犯。\n\n## 界面双语（i18n）—— 有自检看着\n\n界面**中文为源串**，英文查模块顶部 `_EN` 表（`T(s)`）；查不到原样返回，所以漏条目\n= 英文模式下漏中文。**英文模式用户真的在看**（`~/.config/hw-dash/lang` 里是 `en`），\n写完必须跑 `selftest-i18n.py`。\n\n* **硬件层（hwhw）给的分组名/通道名/轨道名/灯区名也是中文源串**，界面**显示时**才过\n  `T()`（如 `T(s[\"label\"])`、`_sensor_label(s)`）。用户改过名的传感器查不到条目就\n  原样显示 —— 这条链路上 T() 是\"查表，查不到就放过\"的语义。\n* 通道没有 label 文件时 hwhw 会用 `\"{分组} {通道}\"` 兜底拼串（如 `网卡 temp1`），\n  那种复合串查不到译文 → `_sensor_label()` 拆开只翻分组。\n* **`_EN` 是 dict 字面量，重复键会静默后者覆盖前者** —— 加条目先 grep 一遍。\n  （本项目曾把标签页 \"Fans\" 覆盖成 \"Fan\"。）\n* **图标名 / print / 异常消息不是文案**，别包 `T()`（老代码把\n  `document-save-symbolic` 包进 T() 了）。\n* 切换语言会整页重建（`_build_pages`），所以 `T()` 在控件构造时求值是可以的。\n* 新加复合句时保持\"碎片级 T()\"的既有风格：`f\"{T('平均')} {v:.3f} V\"`。\n* 想在不改用户 lang 配置的前提下渲染另一种语言：临时脚本里 import 后直接\n  `hwdash._LANG = \"zh\"` 再 `main()`（T() 在调用点读这个全局）。\n\n## Handoff\n\nAfter the edit: apply the \"改完代码怎么生效\" row that matches what you changed — restart the daemon after `hwhw.py` or `hwdashd.service`/port changes, and for a GUI-only change ask the owner to close and reopen the panel rather than force-killing the window. Record the files changed, the edit summary, the effect-taking command/action, and any i18n entry added. Then hand to `hardware`, which carries the collection/power/performance rules and the fixture-tree requirements.\n\nRouting gate: consume the change brief and preflight facts; hand off changed files + edit summary + effect-taking action + i18n entries to `hardware`.\n\nBenchmark gate: the requested edit is in place in `~/Applications/hw-dash`; each relevant rule above was followed (or the change does not touch that area); the effect-taking action matches the table and is recorded; no forbidden action (force-killing the user's window, `kill -9`, editing `/etc/hw-dash/config.json` while the window is open, `rm` on user data) was taken. State the changed files in the step result."
+        }
+      },
+      {
+        "id": "hardware",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Apply hardware, power and performance rules",
+          "prompt": "# Apply the hardware-collection, power and performance rules\n\nRouting gate: consume the changed-files list and edit summary from `apply`. Read every rule below while you implement or review the hardware-collection, power or collection-performance part of this change; they are the original project's hard-won pitfalls (`hwhw.py`, NVML, RAPL, sysfs/hwmon). Record the rules your change relies on for `check`.\n\nEnglish lead-in: if `hwhw.py` (collected fields / parsing logic / performance) changes, these rules are binding. If the change touches none of this area, confirm that and mark the section \"not applicable\" rather than inventing edits. The fixture-tree section also decides which proof `selfcheck` must demand.\n\n## 硬件采集的坑（i915 / AMD / NVIDIA）\n\n* **Intel 核显频率在 DRM 卡目录本身**：`/sys/class/drm/cardN/gt_cur_freq_mhz`、\n  `cardN/gt_RP0_freq_mhz`、兜底 `cardN/gt/gt0/rps_*`。**不在 `cardN/device/`**\n  —— 那里是 PCI 设备目录，i915 不在此建 gt 节点。写成 `cardN/device/gt_*` 会永远读\n  到 None（本项目真的这样错了很久，核显只显示个名字）。\n* **枚举 sysfs 卡必须 `re.fullmatch(r\"card\\d+\", name)`**：`card0-DP-1`、\n  `card1-HDMI-A-1` 这类连接器条目也以 `card` 开头，宽松前缀匹配会把它们当成卡。\n  顺带：连接器的 `device` 软链指向 drm 卡目录，所以偶尔能\"意外\"读到 gt 节点，别被误导。\n* **条形图的分母取硬件上限**：NVIDIA `clocks.max.gr` / `clocks.max.mem`；\n  Intel `gt_RP0_freq_mhz`；AMD 取 `pp_dpm_sclk` / `pp_dpm_mclk` 里**所有档位的最大值**\n  （带 `*` 的是当前档）。上限读不到就别画那条，**不要猜分母**。\n* nvidia-smi 单次查询可拿全指标：`clocks.max.gr, clocks.max.mem, power.draw,\n  power.limit, fan.speed`。`[N/A]` 要当 None 处理（`float()` 会抛 ValueError）。\n  老驱动不认新字段时整条查询会失败 → 保留一条基础查询兜底。\n* 缺指标的显示策略是**整条隐藏**（不拿「—」占位），一张卡一条都读不到才提示「无遥测数据」。\n\n## 功耗（RAPL）—— 本机只有 CPU 侧，整机只能估算\n\n* 数据在 `/sys/class/powercap/intel-rapl:*` 的 `energy_uj`（**root-only 0400** → 功耗\n  功能必须有守护进程，只读模式只能提示\"需要守护进程\"）。本机域：\n  `package-0` / `core` / `uncore`，**没有 psys**。\n* **`intel-rapl:0` 与 `intel-rapl-mmio:0` 同名（都叫 package-0）且读数逐位相同**；\n  只保留一个，且要优先非 mmio 的 MSR 域 —— mmio 域的 `constraint_*` 全是 0，\n  只有 MSR 域的 constraint 才是 BIOS 真写的功率约束。枚举时用\n  `sorted(names, key=lambda d: (\"mmio\" in d, d))` 把 mmio 排后面即可。\n* 状态目录（`intel-rapl/`、`intel-rapl-mmio/`）没有 `name` 文件 → 天然跳过。\n* **功率 = 相邻两次能量差 / 时间差**，所以必须由守护进程的定时循环（`INTERVAL` = 2 s）\n  采样，不能放在 `state()` 里 —— 请求间隔不定会把\"十分钟平均\"当瞬时值。\n  窗口 <0.2 s（量化噪声）或 >15 s（长平均）、计数器回绕、复位后跳变都返回 None。\n  回绕判据：`cur < prev` 时补 `max_energy_range_uj`，补完仍为负或 >1500 W 判为复位。\n* **整机功耗拿不到实测**（无 psys、无 hwmon power 节点、台式机无 power_supply、\n  nvme-cli 也不给实时功耗）。做法是如实标注：\n  `整机 = CPU 封装 + 独显 + 基线`，基线默认 35 W（主板 PCH/VRM 尾段/2×DDR5/2×NVMe/\n  风扇/网卡+USB），可在 `config.json` 的 `power.baseline_w` 覆盖；界面上标签写「估算」、\n  数值前加 `≈`、用另一个颜色，**绝不把估算混成测量值**。\n* 功耗条的**分母要整卡共用**（本机默认 500 W，会话峰值更高时抬升），否则每行各自归一化\n  后长度不可比，看不出\"谁在吃电\"。右上角常显 `100% = N W` 让人能解读。\n* 想验证：`selftest-power.py`（合成夹具 + 边界）；真机对照读\n  `selftest-power.py` 末尾打印的域清单，用 `sudo` 看 `energy_uj` 才读得到。\n\n## 采集性能（守护进程每 2 秒一轮，别让它白烧 CPU）\n\n守护进程每次 `/api/state` 都重采一遍硬件。踩过的两个大头（2026-10-08 全量优化，\n合计 31.4 ms → 5.3 ms CPU/次）：\n\n* **NVIDIA 走 NVML ctypes 直连，不要 fork nvidia-smi**：nvidia-smi 每次 ~30 ms（其中\n  ~25 ms CPU），NVML 单卡读取 ~0.74 ms。`ctypes.util.find_library(\"nvidia-ml\")` +\n  `nvmlInit_v2` / `nvmlDeviceGet*`，纯标准库；库不在或 init 失败就回退 nvidia-smi，\n  失败后每 60 s 再试一次。两个细节：\n  - `nvmlDeviceGetMaxClockInfo` 单次 **2.2 ms**（其余调用亚微秒级），而频率上限是静态值\n    → 必须缓存（本项目缓 10 分钟，设备数变化时连同句柄一起作废）。\n  - `nvmlDeviceGetFanSpeed` ~0.74 ms，是剩余开销的主要项。\n  - 不要调 `nvmlShutdown`（进程退出由内核回收，避免句柄失效后再读）。\n* **传感器通道清单要缓存，值不能缓存**：枚举通道 + 读标签 ≈ 100 次 sysfs 小文件读\n  （10–38 ms），只有热插拔/改名才变；值每拍必须重读。缓存键放 **TTL + overrides 指纹**\n  （改名的 dict repr 顺序不稳定，指纹要排序后构造）。依赖当拍数值的去重\n  （nvme Sensor 1 vs Composite）留在缓存外逐拍判定。\n* 残留的 5.3 ms 大半是 **NVMe 温度**（驱动每次读要走 SMART/admin，2–3.6 ms/路），\n  这是真实硬件成本，别去\"优化\"掉。\n* 界面侧各页 `update()` 都是就地改文本 / 追加 deque，**没有每拍重建控件**；新加东西\n  时别破坏这个性质（重建控件还会撞 GTK 的 emission 段错误）。\n* 想省电就把自动刷新间隔调大，而不是拆采集逻辑。\n\n## 验证硬件解析逻辑：合成夹具树\n\n特权/硬件路径**不要**靠真机试。`hwhw.read_gpus(drm_root=...)` 与 `hwhw.HWMON_ROOT`\n就是为此留的入口，照 `selftest-gpu.py` / `selftest-sensors.py` 的写法：\n`tempfile.mkdtemp()` 里造假 sysfs 树 → 断言字段 → 跑完 `shutil.rmtree`。要点：\n\n* 测夹具前**把两条真实来源都屏蔽**：`shutil.which(\"nvidia-smi\")` **和**\n  `hwhw._NVML.available`（只屏蔽前者时 NVML 会把真卡塞进夹具结果，断言长度对不上）。\n* 缓存类改动要证两件事：**命中结果 == 强制重建结果**，以及**该失效时确实失效**\n  （overrides 变化 / TTL 到期）。命中路径可以把枚举函数换成\"一调用就抛\"的桩来证明没重建。\n* 覆盖退化路径：连接器条目、无 vendor 的卡、属性全缺的卡、兜底路径。\n* 跑法：`/usr/bin/python3 selftest-gpu.py`（系统 python 才有 gi/cairo）。\n\n## Handoff\n\nIf the change adds a collected field or fixes a parsing path, make sure the fixture assertion exists before (or together with) the implementation change, shield both real sources, and cover the degradation paths above; the relevant selftest will be rerun in `selfcheck`. If an edit from `apply` violates a rule above, correct the edit now before continuing. Record the rules checked, fixture/test changes, and any remaining risk for `check`.\n\nRouting gate: consume changed files/edit summary from `apply`; hand off the rules checked, fixture/test changes and remaining risk to `selfcheck`.\n\nBenchmark gate: each rule relevant to the changed files is either honoured with evidence (file/code location) or explicitly marked not applicable; any fixture assertion the change requires exists; no hardware path was verified only on real hardware. State the changed files in the step result."
+        }
+      },
+      {
+        "id": "selfcheck",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Run the four selftests and the headless snapshot check",
+          "prompt": "# Run the four selftests and the headless snapshot self-check\n\nRouting gate: use the changed-files list and the fixture/risk notes from `apply` and `hardware`. Run the standard regression and produce evidence; hand the results to `check`.\n\n## 四套自检（改完代码的标准回归）\n\n```bash\ncd ~/Applications/hw-dash\n/usr/bin/python3 selftest-gpu.py       # 显卡：合成 sysfs 夹具 + NVML↔nvidia-smi 一致性\n/usr/bin/python3 selftest-sensors.py   # 温度：合成 hwmon 夹具 + 通道清单缓存语义\n/usr/bin/python3 selftest-power.py     # 功耗：合成 powercap 夹具 + 能量→功率边界\n/usr/bin/python3 selftest-i18n.py      # 双语：缺译 / 绕过 T() 的中文 / 疑似死条目\n```\n\n都**不需要 root、不碰真实 sysfs**，靠 `HWMON_ROOT` / `drm_root=` 指向\n`tempfile.mkdtemp()` 造的夹具树。加新采集字段时先加夹具断言，再改实现。\n\n性能复测（不依赖界面在跑）：\n\n```bash\nA=$(systemctl show -p CPUUsageNSec --value hwdashd)\nfor i in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:8788/api/state; done\nB=$(systemctl show -p CPUUsageNSec --value hwdashd)     # (B-A)/30 = 单次采样 CPU\n```\n\n## 无头自检（Wayland 下唯一的验证手段）\n\n外部截图接口在 Wayland 拿不到窗口像素，程序自带自渲染：\n\n```bash\ncd ~/Applications/hw-dash\nGSK_RENDERER=cairo /usr/bin/python3 hwdash.py --snapshot /tmp/shots   # 五页各一张 PNG\n```\n\n三个必须知道的点：\n\n1. **application_id 陷阱（最容易白跑一次）**：面板正开着时，用同一个\n   `org.hwdash.Panel` 起的新进程会被 session bus 判成**远端实例**，把 activate\n   交给已在跑的窗口然后**立刻退出**——什么都不打印、什么都不截、退出码 0。\n   所以 `--snapshot` 走独立 id `org.hwdash.Panel.Snapshot`。自己写临时自检脚本时也要照做。\n2. **自检输出可以造假数值**：`--snapshot` 下 `_GPU_DEMO=True`，显卡条用\n   `_demo_gpu()` 的合成值（按该卡自己的上限取比例）。原因是真实待机读数\n   （占用 0%、显存 44/12288 MB）画出来几乎是空条，**看不出条形到底有没有成型**。\n   要真实读数：`HWDASH_GPU_REAL=1 ... --snapshot`。\n3. **信息页比窗口高**，默认只截首屏。要核对靠下的卡片（如显卡），临时把该页\n   ScrolledWindow 的 vadjustment 设到目标位置再截 —— 写个 `/tmp` 下的一次性脚本\n   子类化 `HwDash` 覆盖 `_shoot()` 即可，**不要为自检往应用里加代码**。\n\n## What to run and record\n\n1. `cd ~/Applications/hw-dash` and run all four selftests with `/usr/bin/python3` (`selftest-gpu.py`, `selftest-sensors.py`, `selftest-power.py`, `selftest-i18n.py`) **after the last code edit**. Record each command's exit code and key output lines; all four must pass. They need no root and do not touch real sysfs.\n2. For a UI change, run the headless snapshot command and inspect the five PNGs (温度 / 风扇 / 电压 / 信息 / 灯光). If the claim is about real readings, run with `HWDASH_GPU_REAL=1`; snapshot demo values are never reported as real. If a card to verify is below the fold on 信息, use the one-off `/tmp` subclass of `HwDash` overriding `_shoot()` with the ScrolledWindow vadjustment set to the target; never add code to the app for the self-check. (The independent `org.hwdash.Panel.Snapshot` id is what makes `--snapshot` actually run while the panel is open.)\n3. For an i18n change, `selftest-i18n.py` is mandatory (缺译 / 绕过 T() 的中文 / 疑似死条目); the new strings must follow the 界面双语 rules from `apply`.\n4. If the change makes a performance claim or touches collection cost, re-run the performance re-test block (30 requests, `systemctl show -p CPUUsageNSec --value hwdashd`, `(B-A)/30 = 单次采样 CPU`) and report the numbers.\n5. If `hwhw.py` changed, confirm the daemon was restarted after the final edit (`sudo systemctl restart hwdashd`).\n6. If new important measured conclusions were recorded, confirm `README.md` carries them as dated conclusions in the project's style.\n\nRecord every command, its exit code, key output lines, the snapshot directory/PNG paths and the measured numbers (if any) in the step result. If a prerequisite is missing (for example no `/usr/bin/python3` with gi/cairo, no running `hwdashd`, or the app folder is absent), report exactly what could not run — do not fake results, and do not mark it as passed.\n\nRouting gate: consume changed files and rule/fixture notes; hand off the full evidence record (commands, exit codes, outputs, snapshot paths, numbers) to `check`.\n\nBenchmark gate: all four selftests were executed with recorded exit codes after the last code edit; the snapshot command produced the expected five PNGs for UI changes (or the step states why no UI change exists); i18n check ran; performance evidence is present when claimed; every claim has a command/output reference. State the artifact paths in the step result."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the run against the hard checks",
+          "prompt": "# Judge the run against the hard checks\n\nRouting gate: consume the whole run: the `input` request, `preflight` (README read, file roles, backup), `apply` (edits + how they take effect), `hardware` (rules/fixtures) and `selfcheck` (commands, exit codes, outputs, snapshot paths). Decide whether the run may be delivered. Return one JSON Boolean verdict in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only when ALL of the following hold with evidence from this run — otherwise false, and every failed item is named in `failed_checks`:\n\n1. **Backup**: before edits, every touched file among `hwdash.py` / `hwhw.py` / `hwdashd.py` / `README.md` was copied to `~/Applications/hw-dash/.backup-<日期>/`; the backup path is recorded and will be reported to the user. A backup created after the edit does not discharge \"改动前先备份\" — mark it as a gap.\n2. **唯一写者原则**: only `hwdashd` writes PWM/RGB; the UI goes through HTTP to the daemon. No evidence of the UI writing hardware directly.\n3. **Four selftests**: `selftest-gpu.py`, `selftest-sensors.py`, `selftest-power.py`, `selftest-i18n.py` were all run with `/usr/bin/python3` after the last code edit and passed, with exit codes/output recorded. \"Not run\" or \"skipped\" is not passed.\n4. **Effect-taking**: if `hwhw.py` changed → `sudo systemctl restart hwdashd` was run after the final edit; if `hwdashd.service`/port changed → `sudo systemctl daemon-reload && sudo systemctl restart hwdashd`; if `hwdash.py` changed → the panel was closed and reopened by its owner and never force-killed by us. `/etc/hw-dash/config.json` was not tampered with while the user's window was open; no `kill -9` was used.\n5. **Headless verification (UI changes)**: `GSK_RENDERER=cairo /usr/bin/python3 hwdash.py --snapshot <dir>` produced five PNGs and they were inspected. Claims about real GPU readings come from `HWDASH_GPU_REAL=1`; snapshot demo values (`_GPU_DEMO=True`, `_demo_gpu()`) are never presented as real. Below-fold cards were captured with the one-off `/tmp` `HwDash` subclass + vadjustment trick, with no self-check code added to the app.\n6. **i18n**: new/changed visible strings have `_EN` entries looked up via `T()` (grep before adding — duplicate dict keys silently override); hardware group/channel/rail/zone names are translated at display time; composite fallback strings go through `_sensor_label()`'s split; icon names/print/exception messages were not wrapped in `T()`; the fragment-level T() style is kept; `selftest-i18n.py` passed.\n7. **Hardware logic changes**: the fixture assertion was added first; both `shutil.which(\"nvidia-smi\")` and `hwhw._NVML.available` are shielded; cache changes prove hit == forced rebuild and invalidation (overrides change / TTL expiry); degradation paths covered; fixture tree uses `tempfile.mkdtemp()` then `shutil.rmtree`; the `hardware` rules (i915 `cardN/gt_*` paths, `re.fullmatch(r\"card\\d+\", name)`, hardware-max denominators / no guessing, `[N/A]`→None + fallback query, hide missing metric rows, RAPL duplicate-mmio handling, interval bounds, baseline labelling, shared power denominator, NVML caching details, no `nvmlShutdown`, sorted overrides fingerprint, in-place `update()`) are honoured where relevant. If no hardware logic changed, this item is \"not applicable\" and that is acceptable.\n8. **Performance claims**: backed by the 30-request `CPUUsageNSec` re-test (or explicitly not claimed). No \"optimization\" removes the real NVMe temperature cost.\n9. **README**: any new important measured conclusion was appended in the dated style (`（2026-10-08 修）`-style dated conclusions). No important finding is silently dropped.\n10. **Conventions**: no `rm` on user data (deletions go to the recycle bin); `/usr/bin/python3` was used; one Edit per file per message with a read-back (report a violation); `ast.parse` used for syntax checks where `py_compile` would hit a root-owned `__pycache__`.\n11. **Honesty**: nothing is asserted as measured when it is an estimate (整机功耗 label 估算 / `≈` / different colour); no invented technical claims; missing evidence is named as missing rather than filled in.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, `failed_checks` (empty when passed) and concrete evidence references (paths/commands) per item; never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Run passed all hard checks?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, record the failed status and do not choose a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks on the real artifact",
+          "prompt": "# Close the failed checks on the real artifact\n\nRouting gate: use `check`'s `failed_checks` and its evidence. Address each failed item with a concrete action — make the missing edit, add the missing fixture assertion, rerun the affected selftests / snapshot, restart the daemon after the final edit, or add the dated README note. Hand the updated evidence back to `check`.\n\nDo not weaken or delete a check to make it pass, and do not claim a command you did not run. If an item cannot be discharged (for example a required tool is unavailable), say so explicitly, record what would be required, and let `check` return false. If the pre-edit backup was missed, copying the current files now is only an after-the-fact snapshot — record that and report the gap; never present it as a pre-edit backup. If the fix changes code in `hwdash.py` / `hwhw.py` / `hwdashd.py`, re-apply the matching \"改完代码怎么生效\" row (restart the daemon after `hwhw.py` or `hwdashd.service`/port changes; ask the owner to close and reopen the panel for `hwdash.py`) before handing back.\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence from this run or explicitly marked unresolved with its reason; state the changed files and commands in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 210
+        },
+        "data": {
+          "label": "Compose the verified delivery report",
+          "prompt": "# Compose the verified delivery report\n\nRouting gate: use the passing `check` verdict and the evidence from `apply`, `hardware`, `selfcheck` and any `fix` round. Compose the final answer in the requester's language and hand it to `output`.\n\nReport:\n- what changed and why, with the files touched (`hwdash.py` / `hwhw.py` / `hwdashd.py` / `openrgb_sdk.py` / `selftest-*.py` / `README.md`);\n- how the change takes effect: `hwhw.py` → `sudo systemctl restart hwdashd` already run; `hwdash.py` → the user closes and reopens the panel; `hwdashd.service`/port → `daemon-reload` + restart;\n- the four selftest results (`selftest-gpu.py`, `selftest-sensors.py`, `selftest-power.py`, `selftest-i18n.py`) with pass/fail evidence;\n- for UI changes: the headless `--snapshot` PNG directory and what was inspected; whether `HWDASH_GPU_REAL=1` was used (demo values are not real readings);\n- performance numbers if the change touches collection cost (the 30-request `CPUUsageNSec` re-test) — estimates are labelled 估算 / `≈`, never mixed into measured values;\n- the dated README note added, if any important measured conclusion was recorded;\n- **the backup location** `~/Applications/hw-dash/.backup-<日期>/` so the user can roll back (the original rule: 并在最后告诉用户备份在哪（这样才回滚得动）);\n- any limitation, skipped step or unresolved item, stated honestly.\n\nDo not claim a selftest, snapshot or measurement that this run did not produce. The Session calls `flow_rsi` after the run ends; this step does not.\n\nBenchmark gate: every statement maps to a command output, file read or artifact path from this run; the backup path is included; limitations are disclosed. State the artifact paths in the step result."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2460,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the final result in the requester's language. On the passing path, use the verified answer composed in `deliver`. If `check` returned false and the retry budget is exhausted, deliver an honest failure report instead: list every unresolved `failed_checks` item with its evidence, the files changed, the backup path (if any), and what remains to be done — do not present unverified work as verified.\n\nFinal deliverable format:\n- **Summary** — what changed / the answer, one short paragraph.\n- **Files & how it takes effect** — files touched and the daemon-restart / GUI-reopen / daemon-reload command applied.\n- **Verification evidence** — four selftest results with exit codes, `--snapshot` PNG paths (and whether `HWDASH_GPU_REAL=1`), i18n result, performance numbers if measured, fixture changes if any.\n- **Backup** — `~/Applications/hw-dash/.backup-<日期>/` path.\n- **Limitations** — anything not run or unresolved, stated plainly.\n\nBenchmark gate: every claim maps to evidence from this run; estimates are labelled as estimates (`估算`, `≈`); unresolved checks are disclosed. The Session (not this step) calls `flow_rsi` once after the run ends."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "preflight"
+      },
+      {
+        "id": "e02",
+        "source": "preflight",
+        "target": "apply"
+      },
+      {
+        "id": "e03",
+        "source": "apply",
+        "target": "hardware"
+      },
+      {
+        "id": "e04",
+        "source": "hardware",
+        "target": "selfcheck"
+      },
+      {
+        "id": "e05",
+        "source": "selfcheck",
+        "target": "check"
+      },
+      {
+        "id": "e06",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e08",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e09",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e10",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-hwdash-panel-dev",
+    "name": "DSF-HWDash Panel Dev",
+    "description": "Develop or optimize the local GTK4 hardware panel hw-dash: back up before edits, implement hardware and UI changes, and prove them with four selftests plus a headless snapshot.",
+    "skillName": "dsf-hwdash-panel-dev",
+    "skillDisplayName": "DSF-HWDash Panel Dev",
+    "skillDescription": "Develop or optimize the local GTK4 hardware panel hw-dash: back up before edits, implement hardware and UI changes, and prove them with four selftests plus a headless snapshot."
+  }
+}

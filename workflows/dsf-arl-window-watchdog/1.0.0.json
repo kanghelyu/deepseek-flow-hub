@@ -1,0 +1,216 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-arl-window-watchdog",
+  "name": "DSF-ARL Window Watchdog",
+  "version": "1.0.0",
+  "description": "Watchdog a self-driving WorkBuddy/IDE research window: re-measure alive versus stalled with a 90-second probe, reply okay only when genuinely working, and take over the whole stack when stopped.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "automation",
+  "tags": [
+    "watchdog",
+    "automation",
+    "research"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-ARL Window Watchdog\n\nWatchdog a self-driving WorkBuddy/IDE research window: re-measure alive versus stalled with a 90-second probe, reply okay only when genuinely working, and take over the whole stack when stopped.\n\n## Overview\n\nWatchdog a self-driving WorkBuddy/IDE window on an autonomous-research-loop campaign: is it genuinely working, or stalled and to be taken over at full scale? For recurring watchdogs: 'if the window stopped, take over; if it is still running, say okay'. Carries three measured false signals, 90-second re-measure, kill discipline and probe.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Inspect the window and beacon evidence** — `agent`\n3. **Decide genuinely working vs stalled** — `agent`\n4. **Genuinely working?** — `condition`\n5. **Report okay** — `agent`\n6. **Kill the dead window's stack** — `agent`\n7. **Reclaim the lock and take over the whole work** — `agent`\n8. **Verify the takeover** — `agent`\n9. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<ARL_ROOT>` — the user's existing ARL workspace root (the directory that contains their ARL projects).\n- `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` — the local checkout of the autonomous-research-loop project.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "A watchdog run is accepted only when its verdict is backed by the full probe taken twice at least 90 s apart: the alive branch replies exactly 'okay' with zero writes after any positive signal in either reading, or the not-alive branch has two agreeing readings (or the stated fallback ghost) and reports every killed pid + cmdline + RSS, the lock outcome, the enumerated in-flight items worked at full scale, and any unmet item honestly.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "inspect": "02-inspect-the-window-and-beacon-evidence/STEP.md",
+      "verdict": "03-decide-genuinely-working-vs-stalled/STEP.md",
+      "gate": "04-genuinely-working/STEP.md",
+      "report-okay": "05-report-okay/STEP.md",
+      "stop-stack": "06-kill-the-dead-window-s-stack/STEP.md",
+      "takeover": "07-reclaim-the-lock-and-take-over-the-whole-work/STEP.md",
+      "verify": "08-verify-the-takeover/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-ARL Window Watchdog\n\nDecide whether a self-driving WorkBuddy/IDE window (a session driving an autonomous-research-loop campaign) is GENUINELY still working, and take the whole window's work over when it is not. One watchdog automation per window: genuinely working -> reply exactly `okay`, write nothing, make no further tool call; genuinely stopped -> kill its stack, then take its work over at FULL scale.\n\n## Use this when\n\nWriting or firing a recurring watchdog automation for a WorkBuddy/IDE window (\"if the window stopped, take over; if it is still running, say okay\"), or judging whether such a window is alive. A \"window\" is one WorkBuddy/IDE session driving a campaign. The hard part is the verdict, not the takeover: three measured traps all produce the same wrong answer — \"still running\" — so the takeover never fires and a dead session spins forever. (1) the campaign beacon's status token ignores the YIELD / stop note; (2) `pgrep -f '<pattern>'` matches the probe's own shell; (3) a live host process with its always-on MCP children is not evidence of work. This is not a general process killer: without a watched window workspace W and campaign workspace C, stop and ask.\n\nCarries: the three measured false signals; the per-session freshness signals (`/tmp/workbuddy-prompt-vars/<sid>.prompt-vars.json`, the session's own `.workbuddy/memory`, campaign-side writes); the 90-second second measurement that prevents killing a session whose sub-experts are merely slow; the kill discipline (host + its whole descendant tree only); the takeover rule (full scale, every in-flight item); and the ready-to-paste probe.\n\n## Route\n\nInput → inspect (identify W/SID/PV, run the probe, wait 90 s, run it again) → verdict (apply the three false signals and the positive list; emit a JSON Boolean `working`) → gate (`ifElse`: true → report-okay → output; false → stop-stack → takeover → verify → output). Every reached step is executed once; there is no retry loop. Both probe readings are taken at least 90 s apart before any verdict: any positive signal in either reading means alive, and a not-alive verdict needs both readings to agree — a single quiet reading is never a verdict. The alive branch's entire requester-facing reply is `okay`; the takeover branch reports the kill, the lock state and the full-scale work it actually did, with any unmet item stated honestly.\n\n## Hard laws\n\n1. Never judge from the campaign beacon's status TOKEN alone. Never judge from one reading. Never kill on a single measurement. Never kill a session whose sub-experts are merely slow. When the verdict is \"alive\", the reply is the single word `okay` — no summary, no writes, no extra tool call.\n2. `YIELD` in the beacon note means the previous writer has stopped; the status token can still print `age ALIVE, writer lead`. Read `tooling/.beacon.json` itself.\n3. The `SELF` ancestor chain and the unique guard marker `zzq-wd-probe-7f3a` are load-bearing: the probe's own cmdline contains `codebuddy --serve` and its cwd is the watched workspace. Never \"simplify\" these away; keep them in both the host loop and the tool-child loop. Never hardcode SID — a resumed session gets a new one, derive it from the prompt-vars grep.\n4. A live host is NOT work: MCP children (`lean-lsp-mcp`, `sheetagent`, `weixinpay`) idle forever; a working session has no executing tool subprocess most of the time. The tool list is a positive signal only; its emptiness proves nothing.\n5. Positive (any one is enough → alive): a `TOOL` line under its host; `PV` refreshed within ~15 min; its own `.workbuddy/memory` touched recently; campaign-side writes in the last ~3 min, or a unit `STATE` advancing. Not alive → re-run the probe after 90 seconds; both readings must agree before killing. Fallback clause — a window that is provably a ghost while a neighbour is still writing: `PV` untouched for >= 45 min AND its own workspace memory untouched for >= 45 min AND no tool subprocess under it → dead even though the campaign workspace is being written by someone else.\n6. Never print a bare `%TH:%TM` on an unfiltered file list — sorting times without dates picks the largest time-of-day across all days, which is a wrong number. Filter with `-newermt` first, or print the full date.\n7. Kill only the dead window's host pid and its whole descendant tree (tool shells, python/lean, and its MCP children — that last group is what actually frees memory). SIGTERM; SIGKILL only for what survives 60 s. Never the `SELF` chain, anything carrying `$CODEBUDDY_SESSION_ID`, another window's host, the gnome / WorkBuddy daemon processes. Print every killed pid + cmdline + the RSS it released. If a host cannot be killed, or the daemon respawns it, write that down and say the next firing will re-judge. Do not claim a kill you did not make.\n8. Reclaim the lock with `python3 tooling/night15h.py beat --writer <id> --step TAKE-OVER --note \"...\"` only if it is free or stale. If another LIVE window holds it, do not take its commit right — work on disjoint surfaces (`records/<new slug>/`, `lean/<new dir>/`) and say so.\n9. Take over at FULL scale: work every in-flight item in order from where that window stopped — the un-terminated `records/*/STATE` units, the DISPATCHed units, the `tooling/queue/CLAIMED/` set, the mandate's unlanded rows. Work the whole hour, not one item; re-beat every <=20 min; write `YIELD` into the note on stopping.\n10. Evidence discipline: every count printed by a command at write time; a classification prints its member SET; Lean counters from Lean's own diagnostics plus a per-declaration `#print axioms`; grep the RENDERED artefact. Deletions to the trash (`gio trash`), never `rm`. Never edit a frozen tree or a closed run. Never ask the author anything.\n11. Re-measure paths, session ids and writer names rather than trusting the standing facts block. `night15h.py`'s `WINDOW_END` constant is stale and informational; the automation's own schedule is the schedule.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-5535ff6c-818b-435b-9e96-c12737ebd3e0`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: A watchdog run is accepted only when its verdict is backed by the full probe taken twice at least 90 s apart: the alive branch replies exactly 'okay' with zero writes after any positive signal in either reading, or the not-alive branch has two agreeing readings (or the stated fallback ghost) and reports every killed pid + cmdline + RSS, the lock outcome, the enumerated in-flight items worked at full scale, and any unmet item honestly.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Inspect the window and beacon evidence](02-inspect-the-window-and-beacon-evidence/STEP.md) `inspect` (agent) · from Input\n3. [Decide genuinely working vs stalled](03-decide-genuinely-working-vs-stalled/STEP.md) `verdict` (agent) · from Inspect the window and beacon evidence\n4. [Genuinely working?](04-genuinely-working/STEP.md) `gate` (condition:ifElse) · from Decide genuinely working vs stalled\n5. [Report okay](05-report-okay/STEP.md) `report-okay` (agent) · from Genuinely working?\n6. [Kill the dead window's stack](06-kill-the-dead-window-s-stack/STEP.md) `stop-stack` (agent) · from Genuinely working?\n7. [Reclaim the lock and take over the whole work](07-reclaim-the-lock-and-take-over-the-whole-work/STEP.md) `takeover` (agent) · from Kill the dead window's stack\n8. [Verify the takeover](08-verify-the-takeover/STEP.md) `verify` (agent) · from Reclaim the lock and take over the whole work\n9. [Output](09-output/STEP.md) `output` (output) · from Report okay, Verify the takeover\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Genuinely working?** · `ifElse` · `A` · inputs: Decide genuinely working vs stalled [truthy] · output: true -> report-okay, false -> stop-stack\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nPassed only when the verdict is evidenced by the full probe taken twice at least 90 s apart: either the alive branch replies exactly `okay` and writes nothing, or the not-alive branch has two agreeing probe readings (or the stated fallback-clause ghost), kills only the dead host and its descendant tree with every killed pid + cmdline + RSS printed, reclaims the lock or names the disjoint surfaces, and takes over every in-flight item at full scale with command-printed evidence and honest reporting of any host not killed, respawned, or unmet item. A single reading, a beacon status token alone, the probe's own shell matched, or live MCP children do not count as evidence of work.\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# Input\n\nYou are the watchdog for ONE self-driving WorkBuddy/IDE window — one WorkBuddy/IDE session driving an autonomous-research-loop campaign. One watchdog automation per window. The automation's whole job:\n\n    window genuinely working  ->  reply exactly `okay`, write nothing, make no further tool call\n    window genuinely stopped  ->  kill its stack, then take its work over at FULL scale\n\nUse this when writing or firing a recurring watchdog automation for such a window (\"if the window stopped, take over; if it is still running, say okay\").\n\nCollect from the requester / automation invocation:\n- `W` — the watched window's workspace, e.g. `<ARL_ROOT>/WorkBuddy/2026-09-26-20-33-32`.\n- `C` — the campaign workspace, e.g. `<ARL_ROOT>/masa-selection-2026-09-20`.\n- the invocation context (the recurring watchdog firing for this one window).\n\nDo NOT ask for or hardcode SID: derive it by grepping `/tmp/workbuddy-prompt-vars/*.json` for `W` (the inspect step does this), because a resumed session gets a new one. If `W` or `C` is missing, stop and ask — do not guess a window or a campaign.\n\nRouting gate: use the requester's `W` and `C`; hand them to `inspect` unchanged. Do not inspect, kill or write anything yet.\n\nBenchmark gate: the watched workspace `W` and campaign workspace `C` are both named, the request is a liveness watchdog for that one window, and no session id has been hardcoded. State the accepted `W` and `C` in the step result."
+        }
+      },
+      {
+        "id": "inspect",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Inspect the window and beacon evidence",
+          "prompt": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# Inspect the window and beacon evidence\n\nRouting gate: consume `W` and `C` from `input`. Identify the window, run the probe, and record its raw output. Do not make the final verdict or kill anything in this step; hand the readings and evidence to `verdict`.\n\n## 1. Identify the window\n\n    W    the window's workspace, e.g. <ARL_ROOT>/WorkBuddy/2026-09-26-20-33-32\n    SID  its session id; find it by grepping /tmp/workbuddy-prompt-vars/*.json for W\n    PV   /tmp/workbuddy-prompt-vars/$SID.prompt-vars.json\n\nThe session's host process is a `codebuddy --serve | --prewarm | --resume` whose **cwd == W**. MCP children (`lean-lsp-mcp`, `sheetagent`, `weixinpay`, `mcp-server.mjs`) hang off it and inherit cwd == W.\n\n## 2. The probe\n\nRun this probe with the placeholders filled in:\n\n```bash\nW=<watched workspace>\nC=<campaign workspace>\nSID  do NOT hardcode it: derive it, because a resumed session gets a new one.\nSIDS=$(grep -l -- \"$W\" /tmp/workbuddy-prompt-vars/*.json 2>/dev/null | sed 's#.*/##; s#\\.prompt-vars\\.json$##')\nPV=/tmp/workbuddy-prompt-vars/$SID.prompt-vars.json     # one per SID in $SIDS\nGUARD='zzq-wd-probe-7f3a'    # see §3 trap 2 — the probe carries its own exclusion marker\nMY=\"${CODEBUDDY_SESSION_ID:-}\"\nSELF=\"\"; q=$$; while [ \"$q\" != 0 ] && [ \"$q\" != 1 ]; do SELF=\"$SELF $q\"; q=$(sed 's/^.*) //' \"/proc/$q/stat\" 2>/dev/null | awk '{print $2}'); done\nmine(){ case \" $SELF \" in *\" $1 \"*) return 0;; esac; return 1; }\nishost(){ case \"$1\" in *'codebuddy --serve'*|*'codebuddy --prewarm'*|*'codebuddy --resume'*) return 0;; esac; return 1; }\nHOSTS=\"\"\nfor p in $(ls /proc | grep -E '^[0-9]+$'); do mine $p && continue\n  cmd=$(tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null) || continue\n  case \"$cmd\" in *\"$GUARD\"*) continue;; esac\n  ishost \"$cmd\" || continue\n  [ -n \"$MY\" ] && case \"$cmd\" in *\"$MY\"*) continue;; esac\n  [ \"$(readlink /proc/$p/cwd 2>/dev/null)\" = \"$W\" ] || continue\n  HOSTS=\"$HOSTS $p\"; echo \"  HOST pid=$p et=$(ps -o etimes= -p $p|tr -d ' ')s cpu=$(ps -o cputimes= -p $p|tr -d ' ')s rss=$(ps -o rss= -p $p|tr -d ' ')KB\"\ndone; [ -z \"$HOSTS\" ] && echo \"  HOST: none\"\nfor h in $HOSTS; do ps -eo pid,ppid,etimes,pcpu,args --no-headers | awk -v root=\"$h\" '\n {pid[NR]=$1; pp[NR]=$2; line[NR]=$0} END{ want[root]=1; c=1; while(c){c=0; for(i=1;i<=NR;i++) if(!(pid[i] in want) && (pp[i] in want)){want[pid[i]]=1;c=1}} for(i=1;i<=NR;i++) if(pid[i] in want && pid[i]!=root) print line[i] }' \\\n | while read -r pid ppid et cpu rest; do case \"$rest\" in *zzq-wd-probe-7f3a*|*'lean-lsp-mcp'*|*sheetagent*|*'mcp-server.mjs'*|*'mcp/start.mjs'*|*'uv tool uvx'*|*weixinpay*) continue;; esac; echo \"    TOOL pid=$pid et=${et}s cpu=${cpu}% | $(echo \"$rest\" | cut -c1-110)\"; done; done\nfor s in $SIDS; do f=/tmp/workbuddy-prompt-vars/$s.prompt-vars.json; [ -f \"$f\" ] && stat -c \"  $s prompt-vars mtime %y\" \"$f\" || echo \"  $s prompt-vars absent\"; done\nfind \"$W/.workbuddy\" -type f -printf '  mem %TY-%Tm-%Td %TH:%TM:%TS %p\\n' 2>/dev/null | sort -r | head -3\ncd \"$C\"\npython3 tooling/night15h.py status; cat tooling/.beacon.json; echo\necho \"  writes: 10min=$(find \"$C\" -type f -not -path '*/.git/*' -not -name '.beacon.json' -newermt '-10 minutes' | wc -l) 3min=$(find \"$C\" -type f -not -path '*/.git/*' -not -name '.beacon.json' -newermt '-3 minutes' | wc -l)\"\nfind \"$C\" -type f -not -path '*/.git/*' -newermt '-3 minutes' -printf '  %TH:%TM %p\\n' | sort | head -10\nfor d in \"$C\"/records/*/; do s=\"$d/STATE\"; [ -f \"$s\" ] && printf '  %s | %s\\n' \"$(basename \"$d\")\" \"$(tr '\\n' ' ' < \"$s\" | cut -c1-120)\"; done\nfor k in OPEN CLAIMED DONE; do printf '%s=%s ' \"$k\" \"$(ls \"$C\"/tooling/queue/$k 2>/dev/null | wc -l)\"; done; echo\n```\n\nNever print a bare `%TH:%TM` on an unfiltered file list — sorting times without dates picks the largest time-of-day across all days, which is a wrong number. Filter with `-newermt` first, or print the full date.\n\n## 3. Measurement protocol\n\n- Record reading 1 exactly as the probe printed it: HOST lines, TOOL lines, prompt-vars mtimes, workspace memory mtimes, beacon output, write counts, STATE rows and queue counts.\n- A reading is alive when any one positive in `verdict` §4 is present: a `TOOL` line under its host; `PV` refreshed within ~15 min; its own `.workbuddy/memory` touched recently; campaign-side writes in the last ~3 min, or a unit `STATE` advancing.\n- Never judge from one reading: wait 90 seconds and re-run the probe for reading 2, whatever reading 1 showed. Any one positive in either reading is enough to conclude alive; a slow sub-expert is normal, not a death, and a single quiet reading is never a verdict. Never kill on a single measurement.\n- Record both raw readings and their times. Read `tooling/.beacon.json`'s own `note` for `YIELD` — the status token alone is not a verdict.\n\nBenchmark gate: the raw output of reading 1 and reading 2 at least 90 s later are both recorded; SID was derived by the prompt-vars grep rather than hardcoded; the evidence includes the beacon note, PV/memory mtimes, write counts, STATE rows and queue counts. State the evidence and reading times in the step result."
+        }
+      },
+      {
+        "id": "verdict",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Decide genuinely working vs stalled",
+          "prompt": "# Decide genuinely working vs stalled\n\nRouting gate: consume `inspect`'s probe readings and raw evidence. Apply the rules below and return one JSON Boolean `working` — true means genuinely still working, false means stalled/dead. Do not kill or write anything in this step.\n\n## 3. The three measured false signals\n\n1. **The beacon's status token ignores the handoff note.** Measured 2026-09-26 21:32: `status` printed\n   `age ALIVE, writer lead` while the same beacon's note read `... yielding -- YIELD` — the writer had\n   already stopped. Read `tooling/.beacon.json` itself; `YIELD` means the previous writer has stopped.\n2. **`pgrep -f '<pattern>'` matches the probe's own shell** (measured: the probe itself reported as a\n   lean process, cwd == the workspace, so the check said \"still running\" forever). Filter by the `SELF`\n   ancestor chain, by `$CODEBUDDY_SESSION_ID`, and require an age floor.\n   **Re-measured 2026-09-27, in this exact probe** (dry run for the window-C watchdog, with the `mine`\n   filter deliberately disabled): the probe runs as `/bin/bash -c '<the whole script text>'`, and that\n   cmdline *contains* the literal `codebuddy --serve` — so `ishost` fires on the probe itself, and its\n   cwd is the watched workspace. It then appears as a `HOST` line and the verdict is \"alive\" forever.\n   The `SELF` chain is the only thing preventing this, so it is load-bearing, not decoration. Keep a\n   **second, tree-independent gate** as belt and braces: put a unique marker in the script\n   (`GUARD='zzq-wd-probe-7f3a'`), whose own text then sits in the probe's cmdline, and `continue` on any\n   cmdline containing it — in both the host loop and the tool-child loop. Never \"simplify\" these away.\n3. **A live host is NOT work.** Every session's MCP children (`lean-lsp-mcp`, `sheetagent`,\n   `weixinpay`) live as long as the session and idle forever; and a session that IS working has **no\n   executing tool subprocess most of the time**, because the model is thinking between calls (measured:\n   the H2 compute job ran at 99.8% CPU and exited inside two minutes, leaving a working session with an\n   empty tool list). So the tool list is a POSITIVE signal only; its emptiness proves nothing.\n\n## 4. Verdict\n\nPositive (any one is enough -> the window is alive):\n\n- a `TOOL` line under its host (something is executing);\n- `PV` refreshed within ~15 min (its turn is being served);\n- its own `.workbuddy/memory` touched recently;\n- campaign-side writes in the last ~3 min, or a unit `STATE` advancing.\n\nNot alive -> **re-run the probe after 90 seconds**; both readings must agree before killing. A single\nquiet reading is not a verdict; a slow sub-expert is normal, not a death.\n\nFallback clause — a window that is provably a ghost while a neighbour is still writing: `PV` untouched\nfor **>= 45 min** AND its own workspace memory untouched for >= 45 min AND no tool subprocess under it\n-> dead even though the campaign workspace is being written by someone else.\n\n## Decision procedure\n\n1. Fallback clause first: `PV` untouched for >= 45 min AND its own workspace memory untouched for >= 45 min AND no tool subprocess under it makes the window a provable ghost even though the campaign workspace is being written by someone else — those campaign-side writes belong to a neighbour, not this window. Confirm it with a second probe reading at least 90 s later (never kill on a single measurement), then `working = false`.\n2. Otherwise, if either reading shows any positive signal (a `TOOL` line under its host; `PV` refreshed within ~15 min; its own `.workbuddy/memory` touched recently; campaign-side writes in the last ~3 min, or a unit `STATE` advancing) -> `working = true`. Any one is enough.\n3. Only if both readings, taken at least 90 seconds apart, agree that nothing is alive -> `working = false`.\n4. `YIELD` in the beacon note means the previous writer has stopped; the status token can still print `age ALIVE, writer lead`.\n5. A live host with only its always-on MCP children is not work; an empty tool list proves nothing.\n6. Never judge from the beacon's status TOKEN alone, and never judge from a single reading. If only one reading exists, do not return a verdict — take the second reading first; if it still cannot be taken, report the limitation instead of judging.\n\nReturn JSON in the step result:\n\n    {\"working\": true|false, \"positive_signals\": [\"...\"], \"readings\": \"<times + raw output / summary>\", \"fallback_applies\": true|false, \"evidence\": [\"...\"]}\n\nBenchmark gate: `working` is a JSON Boolean; it is true when any positive signal was observed, false only when two not-alive readings at least 90 s apart agree (or the fallback-clause ghost was observed twice). The evidence cites the concrete probe lines (TOOL / HOST / PV mtime / memory / writes / STATE / beacon note)."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Genuinely working?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"verdict\": <the boolean working verdict from the verdict step>}` (keyed by the upstream node id `verdict`) and follow only the computed branch: true -> `report-okay`; false -> `stop-stack`. A true verdict means the window is alive and the only reply is `okay`; a false verdict means it is stalled and the whole window's work must be taken over.\n\nBenchmark gate: the gate is evaluated by `flow_evaluate` with a JSON Boolean from `verdict`; never choose a branch by hand. If `verdict` did not return a JSON Boolean, record the failed status and report the missing evidence instead of guessing a branch or treating missing as false.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "report-okay",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Report okay",
+          "prompt": "# Report okay\n\nRouting gate: consume the `working = true` verdict from `verdict` and the true branch from `gate`. Compose the requester-facing reply and hand it to `output`.\n\nWhen the verdict is \"alive\", the reply is the single word `okay` — no summary, no writes, no extra tool call. The entire final reply is:\n\n    okay\n\nDo not run the probe again, do not write any file or beacon note, and do not take any action on the window: the live window keeps its work and its lock. (The Session's own `flow_progress` status report and the post-run `flow_rsi` bookkeeping are not part of this reply.)\n\nBenchmark gate: the reply text is exactly `okay` — one word, nothing else; zero file writes; no tool call beyond the DSF Session bookkeeping."
+        }
+      },
+      {
+        "id": "stop-stack",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 210
+        },
+        "data": {
+          "label": "Kill the dead window's stack",
+          "prompt": "# Kill the dead window's stack\n\nRouting gate: consume the `working = false` verdict and `inspect`'s `HOST`/`TOOL` evidence. Target only the dead window's host pid and its whole descendant tree; hand the kill record to `takeover`.\n\n- Targets: the dead window's host pid **and its whole descendant tree** (tool shells, python/lean, and its MCP children — that last group is what actually frees memory). SIGTERM; SIGKILL only for what survives 60 s.\n- Never: the `SELF` chain, anything carrying `$CODEBUDDY_SESSION_ID`, another window's host, the gnome / WorkBuddy daemon processes.\n- Print every killed pid + cmdline + the RSS it released. If a host cannot be killed, or the daemon respawns it, write that down and say the next firing will re-judge. Do not claim a kill you did not make.\n\nUse the host pids identified in `inspect`'s `HOST` lines and that host's whole descendant tree. (The TOOL display intentionally skips the always-on MCP children, but they are still part of the host's descendant tree for the kill.) Never select targets by a bare `pgrep -f '<pattern>'` — that pattern matches the probe's own shell. Confirm each target's pid and cmdline before signalling; do not signal protected processes.\n\nBenchmark gate: every killed pid is reported with its cmdline and the RSS it released; only the dead host and its descendants were targeted; the `SELF` chain, anything carrying `$CODEBUDDY_SESSION_ID`, another window's host and the gnome / WorkBuddy daemons were left untouched; any host that could not be killed or was respawned is recorded with \"the next firing will re-judge\". Never claim a kill you did not make."
+        }
+      },
+      {
+        "id": "takeover",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Reclaim the lock and take over the whole work",
+          "prompt": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects); `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` = the local checkout of the autonomous-research-loop project.\n\n# Reclaim the lock and take over the whole window's work\n\nRouting gate: consume the kill record from `stop-stack`, and `W`, `C` plus the beacon/STATE/queue evidence from `inspect`. Reclaim the window's lock and then take over at full scale; hand the work record to `verify`.\n\n- Reclaim the window's lock (`python3 tooling/night15h.py beat --writer <id> --step TAKE-OVER --note \"...\"`) if it is free or stale. If another LIVE window holds it, do not take its commit right — work on disjoint surfaces (`records/<new slug>/`, `lean/<new dir>/`) and say so.\n- Take over **at full scale**: load `autonomous-research-loop` (its canonical material stays at `<AUTONOMOUS_RESEARCH_LOOP_ROOT>`), read `$ARL_WORKSPACE/WORKFLOW.md` for the engine mechanics, read the workspace's own plan documents with commands (never recall them), and work **every** in-flight item in order from where that window stopped — the un-terminated `records/*/STATE` units, the DISPATCHed units, the `tooling/queue/CLAIMED/` set, the mandate's unlanded rows. Work the whole hour, not one item; re-beat every <=20 min; write `YIELD` into the note on stopping.\n- Evidence discipline on the takeover: every count printed by a command at write time; a classification prints its member SET; Lean counters from Lean's own diagnostics plus a per-declaration `#print axioms`; grep the RENDERED artefact. Deletions to the trash (`gio trash`), never `rm`. Never edit a frozen tree or a closed run. Never ask the author anything.\n\n## Standing facts, masa-selection, measured 2026-09-26\n\n    campaign      <ARL_ROOT>/masa-selection-2026-09-20\n    beacon        tooling/.beacon.json  (ts / writer / step / note)\n    beacon tool   python3 tooling/night15h.py {status,predicate,next,beat}\n    stale after   STALE_MIN = 35 in night15h.py; the ticks re-beat every <=20 min\n    writer names  `lead` (campaign window A), `tick` / `tick-b` (closure window B)\n    windows       A  WorkBuddy/2026-09-26-20-33-32  (watchdog DELETED 2026-09-27)\n                  B  WorkBuddy/2026-09-26-21-15-59  (watchdog DELETED 2026-09-27)\n                  C  WorkBuddy/2026-09-27-00-06-37  (the live one; LWP flavour — `lwp-research-unit`,\n                     producer `lwp-producer` / attacker `lwp-attacker` as two separate instances).\n                     Do not hardcode C's session id: re-derive it from the prompt-vars grep (§1).\n    products      campaign root `papers/{letter,companion-a-selection-machinery,companion-c-verification-record,hook}`;\n                  `evidence/` holds one script + one `.out.txt` per decided number. There is NO\n                  `workspaces/` at the campaign root any more — the plan docs still name it (stale path).\n    plan of record records/GOAL-LOOP-2026-09-26.md, records/PUBLICATION-PLAN-2026-09-26.md,\n                  records/AUTHOR-OVERRIDE-2026-09-26.md (queue 3->2->1->4), records/README.md\n    Lean          cd <ARL_ROOT>/lean-mathlib4 && lake env lean -DmaxErrors=100000 <abs>.lean\n                  (a bare `lean <file>` checks nothing); ordered fields are mixin-style\n                  `[Field K] [LinearOrder K] [IsStrictOrderedRing K]`\n    handoff       records/GOAL-LOOP-2026-09-26.md section `# HANDOFF` — the authoritative board as of\n                  2026-09-27T14:00: 15 units all closed (2 `SOLVED`: `klocal-per-term-charge`,\n                  `letter-kernel-list-fidelity`), 4 products byte-identical to the share folder, and the\n                  ordered TO-RESUME list. Read it (`tail -n 200`) before the older take-over lists.\n    superproject  `git status` shows ` M lean` permanently and **that is not a gitlink drift**: the\n                  recorded gitlink equals the bundle HEAD; the mark is the bundle's untracked\n                  `numeric/artifacts/`. Compare `git ls-files -s lean` against `git -C lean rev-parse HEAD`.\n    note          `assessments/` (129 files) and `lwp/` (96 files) were **trashed** on 2026-09-26T11:24:20\n                  and **restored out of the Trash** into the campaign root on 2026-09-27, sha-verified —\n                  so they exist and the plan's citations to them resolve. When a citation does not\n                  resolve, read the Trash before concluding the file is gone.\n    markers       a `RESULT-READY` can carry its own **superseded** line (the letter's said \"6 pages\"\n                  while its first line and the live PDF said 9). Read a marker top-down; line 1 is current.\n\n`night15h.py`'s `WINDOW_END` constant is stale and informational; the automation's own schedule is the schedule. Re-measure paths, session ids and writer names rather than trusting this block.\n\nBenchmark gate: the lock outcome is recorded (`beat` output with `--step TAKE-OVER`, or the disjoint surfaces when another LIVE window holds it); every in-flight item was enumerated from the workspace's own plan documents with the command that printed it and worked in order from where that window stopped; every count is command-printed at write time; `YIELD` was written into the note on stopping and re-beats happened every <=20 min; `gio trash` was used for deletions, no frozen tree or closed run edited, and no author question asked. State the item list and evidence in the step result."
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Verify the takeover",
+          "prompt": "# Verify the takeover\n\nRouting gate: consume `stop-stack`'s kill record, `takeover`'s lock/work record and the command outputs they cite. Check each requirement below against command-printed evidence; hand the verified record (including any unmet item) to `output`. Do not claim a check passed without its command output.\n\n## Checks\n\n1. Kill evidence — for every killed pid: pid + cmdline + the RSS it released was printed; only the dead window's host and its whole descendant tree (tool shells, python/lean, MCP children) were targeted; the `SELF` chain, anything carrying `$CODEBUDDY_SESSION_ID`, another window's host, and the gnome / WorkBuddy daemons were not killed. Any host that could not be killed or was respawned is written down with \"the next firing will re-judge\".\n2. Lock — the `beat` command output shows the window's lock was reclaimed with `--step TAKE-OVER`; or, if another LIVE window holds it, the disjoint surfaces (`records/<new slug>/`, `lean/<new dir>/`) are named and the report says so.\n3. Full-scale work — the in-flight item list was enumerated from the workspace's own plan documents with commands (never recalled): the un-terminated `records/*/STATE` units, the DISPATCHed units, the `tooling/queue/CLAIMED/` set, and the mandate's unlanded rows; every item was worked in order from where that window stopped. Work the whole hour, not one item; re-beat every <=20 min; `YIELD` was written into the note on stopping.\n4. Evidence discipline — every count printed by a command at write time; any classification printed its member SET; Lean counters came from Lean's own diagnostics plus a per-declaration `#print axioms`; the RENDERED artefact was grepped; deletions used `gio trash`, never `rm`; no frozen tree or closed run was edited; the author was never asked anything.\n\nIf any item is unmet, say exactly which and why (do not paper over it); the output still delivers the honest report. A host that cannot be killed, or is respawned, or a lock held by another LIVE window, is not a failure to hide.\n\nBenchmark gate: each of the four checks is answered with concrete command-printed evidence (pid/cmdline/RSS lines, beat output, item list and counts, diagnostics, `gio trash` records); every unmet item is named with its reason. State the evidence in the step result."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: consume `report-okay`'s reply on the true branch, or `verify`'s record on the false branch, and deliver the final answer.\n\n- Alive branch (`working = true`): the final answer is the single word `okay` — no summary, no writes, no extra tool call. Nothing else is added.\n- Takeover branch (`working = false`): report, in the requester's language, the kill record (every killed pid + cmdline + the RSS it released), any host that could not be killed or was respawned and the statement that the next firing will re-judge, the lock outcome (reclaimed with `--step TAKE-OVER`, or another LIVE window holds it and the disjoint surfaces used), the in-flight items enumerated from the workspace's own plan documents and the full-scale work done on every one in order from where the window stopped, the `YIELD` written into the note on stopping, the evidence commands/counts, and any unmet verification item. Never claim a kill you did not make. Do not hide an unmet item.\n- If the verdict could not be reached (missing input, unreadable probe, missing `W`/`C`), report the missing information honestly instead of claiming `okay` or a takeover.\n\nBenchmark gate: on the alive branch the reply is exactly `okay`, nothing else and zero writes; on the takeover branch every statement maps to a command output from this run and every unmet item or failed kill is disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "inspect"
+      },
+      {
+        "id": "e02",
+        "source": "inspect",
+        "target": "verdict"
+      },
+      {
+        "id": "e03",
+        "source": "verdict",
+        "target": "gate"
+      },
+      {
+        "id": "e04",
+        "source": "gate",
+        "target": "report-okay",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e05",
+        "source": "gate",
+        "target": "stop-stack",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e06",
+        "source": "report-okay",
+        "target": "output"
+      },
+      {
+        "id": "e07",
+        "source": "stop-stack",
+        "target": "takeover"
+      },
+      {
+        "id": "e08",
+        "source": "takeover",
+        "target": "verify"
+      },
+      {
+        "id": "e09",
+        "source": "verify",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-arl-window-watchdog",
+    "name": "DSF-ARL Window Watchdog",
+    "description": "Watchdog a self-driving WorkBuddy/IDE research window: re-measure alive versus stalled with a 90-second probe, reply okay only when genuinely working, and take over the whole stack when stopped.",
+    "skillName": "dsf-arl-window-watchdog",
+    "skillDisplayName": "DSF-ARL Window Watchdog",
+    "skillDescription": "Watchdog a self-driving WorkBuddy/IDE research window: re-measure alive versus stalled with a 90-second probe, reply okay only when genuinely working, and take over the whole stack when stopped."
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-vscode-fork-close-confirm",
+  "name": "DSF-VSCode Fork Close Confirm",
+  "version": "1.0.0",
+  "description": "Add close confirmation to VS Code forks and Electron apps: prefer the native window.confirmBeforeClose setting, and only when unavailable use a backed-up, equal-length asar byte patch verified by hash.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "engineering",
+  "tags": [
+    "electron",
+    "vscode",
+    "desktop",
+    "configuration"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-VSCode Fork Close Confirm\n\nAdd close confirmation to VS Code forks and Electron apps: prefer the native window.confirmBeforeClose setting, and only when unavailable use a backed-up, equal-length asar byte patch verified by hash.\n\n## Overview\n\n给 Electron / VS Code fork 桌面应用（Devin、Trae CN、ZCode、Cursor、Windsurf、WorkBuddy 等）加关闭确认弹窗：优先原生设置 window.confirmBeforeClose，原生不支持时才退化为 asar 等长字节补丁。Triggers: 加关闭确认, 点X直接关了, 误触关闭, confirm before close. Hard rules: 先 grep confirmBeforeClose；不要 kill 用户窗口；补丁必须等长并备份。\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Decide native setting or patch** — `agent`\n3. **Native setting supported?** — `condition`\n4. **Route A: write the native setting** — `agent`\n5. **Route B: equal-length byte patch** — `agent`\n6. **Judge the change** — `agent`\n7. **Change verified?** — `condition`\n8. **Close the failed checks** — `agent`\n9. **Deliver the change report** — `agent`\n10. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "交付被接受必须满足：先按决策顺序确认是否 VS Code fork 并 grep confirmBeforeClose（含所有 *main.js 入口），命中则只改 settings.json 为 \"window.confirmBeforeClose\": \"always\" 并验证 JSON 合法、无工作区覆盖；只有未命中才走 asar/JS 等长字节补丁，改前备份、sha256 双向核对、文件大小一致、差异恰为 2 字节、asar header 仍可解析；验证由用户点 X，不得 kill 用户窗口。",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "detect": "02-decide-native-setting-or-patch/STEP.md",
+      "route-gate": "03-native-setting-supported/STEP.md",
+      "native": "04-route-a-write-the-native-setting/STEP.md",
+      "patch": "05-route-b-equal-length-byte-patch/STEP.md",
+      "check": "06-judge-the-change/STEP.md",
+      "verify-gate": "07-change-verified/STEP.md",
+      "fix": "08-close-the-failed-checks/STEP.md",
+      "deliver": "09-deliver-the-change-report/STEP.md",
+      "output": "10-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-VSCode Fork Close Confirm\n\n给 Electron / VS Code fork 桌面应用（Devin、Trae CN、ZCode、Cursor、Windsurf、WorkBuddy 等）加「关闭确认弹窗」。优先用原生设置 `window.confirmBeforeClose`，原生不支持时才退化为 asar 等长字节补丁。触发词：加关闭确认、关闭窗口确认、确认退出弹窗、点X直接关了、误触关闭、关闭前询问、confirm before close、close confirmation。\n\n## Use this when\n\n需要让 Electron / VS Code fork 桌面应用在关闭窗口前询问；应用可能是 VS Code fork（有 `resources/app/out/vs/workbench/`），也可能是自研 Electron（如 Qoder）。**务必按决策顺序**：先 grep `confirmBeforeClose`，命中就改一行设置；只有厂商裁掉了该设置才打补丁。\n\n## Route\n\nInput → detect（是否支持原生设置，返回 `supported` 布尔）→ route-gate（ifElse）：true → native（路线 A：写设置）；false → patch（路线 B：等长字节补丁）→ 两条路都汇入 check（JSON Boolean）→ verify-gate：true → deliver → output；false → fix → 回到 check（有界重试，最多 3 次）。每个到达的步骤执行一次；重试只重跑 `check` 与 `fix`。\n\n## Hard laws\n\n1. 决策顺序：存在 `resources/app/out/vs/workbench/` 且 grep 命中 `confirmBeforeClose`（`vs/workbench/workbench.desktop.main.js` 或 `vs/sessions/sessions.desktop.main.js`）⇒ 改设置收工，**不要打补丁**；否则才走 asar 等长字节补丁。各 fork 的窗口可能是多入口（workbench + 自定义 sessions），`*main.js` 都要 grep。\n2. 路线 A 取值：`always` = **总是询问**（用户通常要的就是这个）；`keyboardOnly` = 只有用快捷键关闭才询问（**默认值**，点 X 不询问）；`never` = 从不询问。写入 `~/.config/<AppName>/User/settings.json` 的 `\"window.confirmBeforeClose\": \"always\"`。该值在 `handleBeforeUnload()` 里每次关闭时动态读取，通常无需重启；确认无工作区级 `.vscode/settings.json` 覆盖；应用内 File → \"Confirm Before Close\"（`workbench.action.toggleConfirmBeforeClose`）只在 `keyboardOnly`/`never` 之间切换。\n3. 路线 B：补丁必须**等长**（如 `o===\"keyboardOnly\"&&` → `o===\"keyboardOnly\"||`；Qoder 的 `s1.current===0&&!hasApplicationExitBlockers(j1.blockers)` → `...===0||!has...`）。改前 `cp -a app.asar app.asar.bak-<tag>` 并 `sha256sum` 双向核对；改后 `cmp -l 备份 当前 | wc -l` 恰为 2（`46(0x26 '&') → 174(0x7C '|')`）；文件大小完全一致；重解 asar header 确认 `{\"files\":...}` 仍可解析。asar 数据绝对偏移是 `12 + headerSize + payloadOffset`（headerSize 在第 5–8 字节小端 uint32），别用 header 内偏移。\n4. **不要为了验证而 kill 用户正在用的窗口**；让用户点 X。若没生效 → 重启该应用（设置热加载偶有失败）。asar 补丁升级后会失效；原生设置不会。\n5. 验证：`python3 -c \"import json;json.load(open('...settings.json'))\"` 确认 JSON 合法；用户点 X；没生效再重启应用。\n6. 读取设置说明文案时，`nls.metadata.json` = `{keys:{mod:[key]},messages:{mod:[idx]}}`，文案在**扁平数组** `nls.messages.json[idx]` 里。\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-80b63fc9-297e-422e-8dde-104585278454`\n- Format version: `1`\n- Nodes: 10\n\n## RSI\n\n- Benchmark gate: 交付被接受必须满足：先按决策顺序确认是否 VS Code fork 并 grep confirmBeforeClose（含所有 *main.js 入口），命中则只改 settings.json 为 \"window.confirmBeforeClose\": \"always\" 并验证 JSON 合法、无工作区覆盖；只有未命中才走 asar/JS 等长字节补丁，改前备份、sha256 双向核对、文件大小一致、差异恰为 2 字节、asar header 仍可解析；验证由用户点 X，不得 kill 用户窗口。\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Decide native setting or patch](02-decide-native-setting-or-patch/STEP.md) `detect` (agent) · from Input\n3. [Native setting supported?](03-native-setting-supported/STEP.md) `route-gate` (condition:ifElse) · from Decide native setting or patch\n4. [Route A: write the native setting](04-route-a-write-the-native-setting/STEP.md) `native` (agent) · from Native setting supported?\n5. [Route B: equal-length byte patch](05-route-b-equal-length-byte-patch/STEP.md) `patch` (agent) · from Native setting supported?\n6. [Judge the change](06-judge-the-change/STEP.md) `check` (agent) · from Route A: write the native setting, Route B: equal-length byte patch\n7. [Change verified?](07-change-verified/STEP.md) `verify-gate` (condition:ifElse) · from Judge the change\n8. [Close the failed checks](08-close-the-failed-checks/STEP.md) `fix` (agent) · from Change verified?\n9. [Deliver the change report](09-deliver-the-change-report/STEP.md) `deliver` (agent) · from Change verified?\n10. [Output](10-output/STEP.md) `output` (output) · from Deliver the change report\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks -> Judge the change** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Native setting supported?** · `ifElse` · `A` · inputs: Decide native setting or patch [truthy] · output: true -> native, false -> patch\n- **Change verified?** · `ifElse` · `A` · inputs: Judge the change [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\n通过条件：路线按决策顺序选定并有 grep 证据；路线 A 的 settings.json 合法 JSON 含 `\"always\"` 且无工作区覆盖；路线 B 的备份、sha256、同大小、恰 2 字节差异、asar header 可解析均有输出；用户点 X 验证（或明确标为待用户验证）。失败路径如实报告未通过的检查与证据。\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect the application name and install path (the directory containing `resources/app/` or `resources/app.asar`), the platform/user settings path if known, and the desired behaviour (usually: always ask on closing the window with X). Hand them to `detect`.\n\nBenchmark gate: app name and install path are stated, and the packaging form is identified (plain `resources/app/` directory vs single `resources/app.asar`). If missing, ask and stop. **不要为了验证而 kill 用户正在用的窗口** — verification is the user clicking X."
+        }
+      },
+      {
+        "id": "detect",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Decide native setting or patch",
+          "prompt": "# Decide native setting or patch\n\nRouting gate: consume app name/install path from Input. Follow the decision order below, then return the JSON verdict for the route gate.\n\n## 决策顺序（务必按此顺序，别一上来就打补丁）\n\n```\n1. 是 VS Code fork 吗？（存在 resources/app/out/vs/workbench/）\n   ├─ 是 → grep confirmBeforeClose   → 命中 ⇒ 改一行设置，收工（不要打补丁！）\n   └─ 否 / 未命中 → 走 asar 等长字节补丁\n```\n\n**经验事实**：绝大多数 VS Code fork 都内置了 `window.confirmBeforeClose`，改设置即可，永久有效、不随升级失效、无需 root、无需备份 asar。打补丁只适用于厂商把该设置裁掉的情况。\n\n### 判定是否支持\n\n```bash\nAPP=/path/to/app/resources/app        # 注意：有的应用是 resources/app/（明文）\ngrep -rlo \"confirmBeforeClose\" \"$APP/out\" | head\n```\n\n命中 `vs/workbench/workbench.desktop.main.js`（或 `vs/sessions/sessions.desktop.main.js`）即支持。\n\n- 各 fork 的窗口可能是多入口（workbench + 自定义 sessions），`*main.js` 都要 grep，不要只看一个。\n- 打包形态：`resources/app/` 明文目录 → 直接改 JS（最省事）；`resources/app.asar` 单文件 → 需字节级等长替换，改前 `cp` 备份成 `app.asar.bak-<标签>`。\n\nReturn the verdict as JSON in the step result:\n\n    {\"supported\": true|false, \"app_root\": \"...\", \"hits\": [\"...\"]}\n\n`supported` is true only when `resources/app/out/vs/workbench/` (or the plain app out dir) exists AND grep actually hit `confirmBeforeClose` in a main entry.\n\nBenchmark gate: the step result names the packaging form, the grep command and its hit file(s); `supported` is a JSON Boolean. If grep missed, list which `*main.js` entries were searched."
+        }
+      },
+      {
+        "id": "route-gate",
+        "kind": "condition",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Native setting supported?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"detect\": <the boolean supported verdict from detect>}` and follow only the computed branch: true -> `native`, false -> `patch`.\n\nBenchmark gate: never guess missing operands; if the verdict is not a JSON Boolean, return to `detect` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "native",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Route A: write the native setting",
+          "prompt": "# Route A: write the native setting\n\nRouting gate: consume the `detect` hit evidence (supported=true). Write the native setting and verify it; hand the evidence to `check`.\n\n## 路线 A：原生设置（首选）\n\n### 取值语义（实测自 VS Code 源码）\n\n| 值 | 含义 |\n|---|---|\n| `always` | **总是询问** ← 用户通常要的就是这个 |\n| `keyboardOnly` | 只有用快捷键关闭才询问（**默认值**，点 X 不询问） |\n| `never` | 从不询问 |\n\n设置声明原文：\n> Controls whether to show a confirmation dialog before closing a window or quitting the application.\n\n默认值表达式形如 `default: Zt && !$3e() ? \"keyboardOnly\" : \"never\"` —— 桌面端点 X 关闭**不会**询问，这就是「为什么默认没有关闭确认」的原因。\n\n### 写入用户设置\n\n路径按应用名：`~/.config/<AppName>/User/settings.json`（Linux）。\n\n```jsonc\n{\n  \"window.confirmBeforeClose\": \"always\"\n}\n```\n\n- 该值在 `handleBeforeUnload()` 里**每次关闭时动态读取**，所以通常**无需重启**即刻生效。\n- 确认无工作区级覆盖：检查该应用打开的目录下 `.vscode/settings.json`。\n- 应用内也提供了一个开关项：**File 菜单 → \"Confirm Before Close\"**（命令 id `workbench.action.toggleConfirmBeforeClose`，只在 `keyboardOnly`/`never` 之间切换，想要 `always` 还是得写设置）。\n\n### 验证\n\n1. `python3 -c \"import json;json.load(open('...settings.json'))\"` 确认 JSON 合法。\n2. 让用户点 X（**不要自己 kill 窗口，会丢用户未保存数据**）。\n3. 若没生效 → 重启该应用（设置热加载偶有失败）。\n\nBenchmark gate: settings.json contains `\"window.confirmBeforeClose\": \"always\"` and parses as valid JSON; no workspace-level `.vscode/settings.json` override remains (or it is reported); user was asked to click X; no asar patch was applied."
+        }
+      },
+      {
+        "id": "patch",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 210
+        },
+        "data": {
+          "label": "Route B: equal-length byte patch",
+          "prompt": "# Route B: equal-length byte patch\n\nRouting gate: consume the `detect` evidence (supported=false). Apply an equal-length byte patch with backup and checks; hand the evidence to `check`.\n\n## 路线 B：asar 等长字节补丁（原生不支持时）\n\nVS Code fork 关窗的锚点是 `handleBeforeUnload` 里的这段（实例）：\n\n```js\nlet o=this.configurationService.getValue(\"window.confirmBeforeClose\");\n(o===\"always\"||o===\"keyboardOnly\"&&bb.getInstance().isModifierPressed)&&this.confirmBeforeClose(e)\n```\n\n把 `\"keyboardOnly\"&&...` 改成恒真即可，**必须等长**，例如把 `o===\"keyboardOnly\"&&` 替换成 `o===\"keyboardOnly\"||`（同长度）。真实工程的锚点需按版本重新定位。\n\n参考实现：\n- `~/.local/bin/mac-winctl`（同类工具，演示了「锚点 find/replace 必须等长 + 自动备份 + patch|revert|status 三态」的写法）\n- `~/.local/bin/qoder-close-confirm.py`（Qoder CN 实战版，见下方案例）\n\n打包形态判断：\n- `resources/app/` 明文目录 → 直接改 JS（最省事）\n- `resources/app.asar` 单文件 → 需字节级等长替换，改前 `cp` 备份成 `app.asar.bak-<标签>`\n\n### 案例：Qoder（非 VS Code fork，自研 Electron）\n\nQoder 是 `out/main/index.js` + `out/renderer/assets/index-*.js` 的普通 Electron + Vite 结构，**没有** `window.confirmBeforeClose`。它自带的退出保护是这样分层的：\n\n```\n主进程 close 事件\n  └─ Q.preventDefault()  恒定拦截（有意设计，用于走异步确认流程）\n      └─ D7e(win, reason, blocker)  reason ∈ {window-close, application-quit, update-restart}\n          └─ 通过 IPC workbenchCloseRequested 发给渲染进程\n              └─ 渲染侧决定：直接关闭 还是 弹确认框\n```\n\n渲染侧的**决定性一句**（React 组件里）：\n\n```js\nn1.onWorkbenchCloseRequested(j1=>{\n  if (s1.current===0 && !hasApplicationExitBlockers(j1.blockers)) {\n    n1.respondWorkbenchClose?.(j1.requestId, j1.revision, \"proceed\"); return;\n  }\n  p1(null), o1.current=j1, l1(j1)          // 走弹确认框分支\n})\n```\n\n`hasApplicationExitBlockers` 只认「有未完成的工作」：\n\n```js\ne1.protectedTurnCount>0 || e1.backgroundAgentCount>0\n|| e1.queuedTurnCount>0 || e1.pendingInteractionCount>0\n```\n\n**所以 Qoder 空闲时点 X 直接关、不询问**。要改成「总是询问」，把 `&&` 改成 `||` 即可（**等长**）：\n\n```python\nOLD = b's1.current===0&&!hasApplicationExitBlockers(j1.blockers)'\nNEW = b's1.current===0||!hasApplicationExitBlockers(j1.blockers)'\n```\n\n验证要点（见 `~/.local/bin/qoder-close-confirm.py`）：\n1. 改前 `sudo cp -a app.asar app.asar.bak-<tag>`，`sha256sum` 双向核对；\n2. 改后 `cmp -l 备份 当前 | wc -l` 应恰好为 **2**（`&`→`|` 一个字符占 1 字节，但 cmp 按八进制逐字节报告，`&&`→`||` 是两字节各变一次）；确认数值 `46(0x26 '&') → 174(0x7C '|')`；\n3. 文件大小必须与改前完全一致；\n4. 重解 asar header 确认 `{\"files\":...}` 仍可解析。\n\n定位锚点的通用技巧：asar 里 `f.seek(12 + headerSize + payloadOffset)` 才是数据绝对偏移（`12 = 4(uint32=4) + 4(headerSize) + 4(headerStrSize)`，headerSize 在**第 5–8 字节**为小端 uint32）。**别用 header 内偏移当绝对偏移** —— 会读到完全无关的代码。\n\n### 坑\n\n- **不要为了验证而 kill 用户正在用的窗口。**\n- asar 补丁会导致「升级后失效」；原生设置不会 —— 这是首选路线的核心理由。\n- 各 fork 的窗口可能是多入口（workbench + 自定义 sessions），`*main.js` 都要 grep，不要只看一个。\n- 读取设置说明文案时，`nls.metadata.json` = `{keys:{mod:[key]},messages:{mod:[idx]}}`，文案在**扁平数组** `nls.messages.json[idx]` 里。\n\nBenchmark gate: backup file exists with recorded sha256 matching the original; patched file has identical size; `cmp -l` shows exactly the expected 2 byte changes (e.g. 0x26→0x7C); asar header re-parses; the anchor was located using the absolute offset formula. Do not claim success without these outputs."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the change",
+          "prompt": "# Judge the change\n\nRouting gate: consume evidence from whichever route ran (`native` or `patch`). Decide whether the change is accepted.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the route matched the decision order (native setting when supported; patch only when not), and the route's verification passed: for native, settings.json is valid JSON with `\"always\"` and no workspace override; for patch, backup + sha256 + same size + exactly 2 byte changes + parseable asar header.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete command output per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "verify-gate",
+        "kind": "condition",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Change verified?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks",
+          "prompt": "# Close the failed checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (re-grep all `*main.js` entries; write `\"always\"` into the correct app's settings.json; remove or report a workspace override; for a patch, restore from backup and redo an equal-length replacement, re-check sha256/size/cmp and the asar header). Hand the updated evidence back to `check`.\n\n不要为了让检查通过而 kill 用户窗口或把不等长补丁说成等长；如果某项确实无法完成，明确说明并让 `check` 返回 false。\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed files/commands in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the change report",
+          "prompt": "# Deliver the change report\n\nRouting gate: use the verified evidence from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- the route taken (A native setting vs B byte patch) and why (grep hit or miss);\n- for route A: the settings.json path, the value `\"window.confirmBeforeClose\": \"always\"`, the value semantics reminder (`keyboardOnly` is the default and X does not ask), and the File → \"Confirm Before Close\" toggle note;\n- for route B: the anchor, OLD/NEW bytes, backup path, sha256, size and cmp evidence, asar offset formula used;\n- the user verification step: 点 X 确认弹窗（不要自己 kill 窗口）；if it doesn't work, restart the app;\n- caveats: patch invalidates on upgrade; native setting does not.\n\nBenchmark gate: every claim maps to a command output from this run; the verification by user click is stated as pending or done, never faked. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted result in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the evidence, and what would be required to close them — never present an unverified patch or setting as working.\n\nBenchmark gate: every statement maps to a command output or artefact from this run; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "detect"
+      },
+      {
+        "id": "e02",
+        "source": "detect",
+        "target": "route-gate"
+      },
+      {
+        "id": "e03",
+        "source": "route-gate",
+        "target": "native",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e04",
+        "source": "route-gate",
+        "target": "patch",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e05",
+        "source": "native",
+        "target": "check"
+      },
+      {
+        "id": "e06",
+        "source": "patch",
+        "target": "check"
+      },
+      {
+        "id": "e07",
+        "source": "check",
+        "target": "verify-gate"
+      },
+      {
+        "id": "e08",
+        "source": "verify-gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e09",
+        "source": "verify-gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e10",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e11",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-vscode-fork-close-confirm",
+    "name": "DSF-VSCode Fork Close Confirm",
+    "description": "Add close confirmation to VS Code forks and Electron apps: prefer the native window.confirmBeforeClose setting, and only when unavailable use a backed-up, equal-length asar byte patch verified by hash.",
+    "skillName": "dsf-vscode-fork-close-confirm",
+    "skillDisplayName": "DSF-VSCode Fork Close Confirm",
+    "skillDescription": "Add close confirmation to VS Code forks and Electron apps: prefer the native window.confirmBeforeClose setting, and only when unavailable use a backed-up, equal-length asar byte patch verified by hash."
+  }
+}

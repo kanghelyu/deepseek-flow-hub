@@ -1,7 +1,574 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-21T02:35:00.000Z",
+  "generatedAt": "2026-12-21T10:36:48.568Z",
   "workflows": [
+    {
+      "id": "dsf-3",
+      "name": "DSF-同频门禁 · 上下文极简主义 等 3 条",
+      "description": "把同频门禁、上下文极简主义等 3 条团队标准编译为可复核的 DSF 闭环：执行自检、独立复核、失败修正并重验，最多 3 轮反馈。",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "productivity",
+      "tags": [
+        "team-standards",
+        "verification",
+        "context"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-3/1.0.0.json",
+          "checksum": "2af597515555e3c5574df76c0fbbeb155c6d6a11bf71e295ae4a934b9ccdba60",
+          "size": 17237,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-acp-agent-auth-diagnosis",
+      "name": "DSF-ACP Agent Auth Diagnosis",
+      "description": "Diagnose ACP subagent connection failures in editors and IDEs: use host logs and an ACP JSON-RPC probe to separate startup, protocol, and authentication layers, then apply and verify a login or environment-token fix.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "acp",
+        "diagnosis",
+        "authentication",
+        "ide"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-acp-agent-auth-diagnosis/1.0.0.json",
+          "checksum": "66dc0943721c1e2cdf8ee5d9641ed83f4102868675317557d72bf7d92fdb8919",
+          "size": 38448,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-arl-critical-audit",
+      "name": "DSF-ARL Critical Audit",
+      "description": "Run eight evidence gates over an autonomous-research-loop result: preflight Lean channels, verify proof integrity, statement fidelity, falsification teeth, and honest write-ups before calling a result verified.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "audit",
+        "research",
+        "lean",
+        "evidence"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-arl-critical-audit/1.0.0.json",
+          "checksum": "40e3c71dff741d2a6d1b37c00f9a21d65f3a70e9bafd240dc0ebd92d73084464",
+          "size": 100258,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-arl-window-watchdog",
+      "name": "DSF-ARL Window Watchdog",
+      "description": "Watchdog a self-driving WorkBuddy/IDE research window: re-measure alive versus stalled with a 90-second probe, reply okay only when genuinely working, and take over the whole stack when stopped.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "automation",
+      "tags": [
+        "watchdog",
+        "automation",
+        "research"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-arl-window-watchdog/1.0.0.json",
+          "checksum": "bea4d788a1d755545191c96a1dae5fb309c27d71d1e3dba2b7cdde57595b8bbd",
+          "size": 42223,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-autonomous-research-loop",
+      "name": "DSF-Autonomous Research Loop",
+      "description": "Advance or audit a mathematical research project through one precise question, independently reviewed evidence, replay, and a usable paper, following the project's local ARL contract.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "research",
+        "proof",
+        "mathematics",
+        "workflow"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-autonomous-research-loop/1.0.0.json",
+          "checksum": "4c4b59534a9c8ccf53ff2df819a1d5729aa023476545c431620da8d8abe1189d",
+          "size": 23862,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-exact-rational-instrument",
+      "name": "DSF-Exact-Rational Instrument",
+      "description": "Decide an extremum, partition, or locus over a declared finite or rational domain with exact arithmetic: calibrate at least four known data, eliminate false positives, and deliver a proof-per-datum record.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "mathematics",
+        "exact-arithmetic",
+        "proof",
+        "instrument"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-exact-rational-instrument/1.0.0.json",
+          "checksum": "f6ac3157aba6be3557ec1fffa8a086b98749a1de22a87959b1e4a100b5072d24",
+          "size": 49535,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-explainer-film",
+      "name": "DSF-Explainer Film",
+      "description": "Turn one question into an evidence-backed explainer film through the local Video Studio engine: brief, script, voice, render, captions, and QC gates. One idea per scene; no invented facts or numbers.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "education",
+      "tags": [
+        "video",
+        "explainer",
+        "education",
+        "storytelling"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-explainer-film/1.0.0.json",
+          "checksum": "447bb46daa808164ebbac51003eb4022ed25f414a3e5365abb3be1bafec7d57e",
+          "size": 36447,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-hwdash-panel-dev",
+      "name": "DSF-HWDash Panel Dev",
+      "description": "Develop or optimize the local GTK4 hardware panel hw-dash: back up before edits, implement hardware and UI changes, and prove them with four selftests plus a headless snapshot.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "gtk4",
+        "hardware",
+        "linux",
+        "desktop"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-hwdash-panel-dev/1.0.0.json",
+          "checksum": "027777ba8618608afe312562579061baf2379d2612fd854cd8b5ddb2f5d0285f",
+          "size": 52929,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-lean-kernel-evidence",
+      "name": "DSF-Lean Kernel Evidence",
+      "description": "Verify that a Lean 4 / Mathlib formalization proves what it claims: authoritative kernel counters, native_decide axiom coverage, statement fidelity, census teeth, and carrier recipes.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "lean",
+        "proof",
+        "kernel",
+        "evidence"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-lean-kernel-evidence/1.0.0.json",
+          "checksum": "90fb4408e1580190fcb5ad9392e62216cb902b6bac8e74e25880a12e7f35ffa0",
+          "size": 172071,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-linux-gpu-burn-in-power",
+      "name": "DSF-Linux GPU Burn-in Power",
+      "description": "Run a validated NVIDIA GPU burn-in on Linux with FP32 and FP16 stress, 1 Hz telemetry, RAPL CPU power, stepped load, optional dual burn, and a self-contained HTML report.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "linux",
+        "nvidia",
+        "gpu",
+        "benchmark",
+        "power"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-linux-gpu-burn-in-power/1.0.0.json",
+          "checksum": "886d4738f1402607147b55a7ed30c512882f84d3959de1c0035f8064984e0cc6",
+          "size": 85439,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-lwp-protocol",
+      "name": "DSF-LWP Protocol",
+      "description": "Run a lightweight research unit under the LWP protocol: freeze a reading-checkable criterion as Q.md plus SHA-256 in STATE, separate producer and attacker, recompute as lead, and close one terminal verdict.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "research",
+        "protocol",
+        "adversarial",
+        "verification"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-lwp-protocol/1.0.0.json",
+          "checksum": "bf2d8755bc2803993bfd54297f4362254fd4b966dcd0b59fd85ed1a8c1cce215",
+          "size": 108805,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-lwp-research-unit",
+      "name": "DSF-LWP Research Unit",
+      "description": "Enter the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, load the canonical LWP protocol, and pass four pre-flight checks before dispatch.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "research",
+        "lwp",
+        "criterion",
+        "dispatch"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-lwp-research-unit/1.0.0.json",
+          "checksum": "b29321bbcf22051d381225484b6e79a0862b05614cc03845118c77b84a0847c4",
+          "size": 25633,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-mitnc-license",
+      "name": "DSF-MITNC License",
+      "description": "为用户自己的开源项目应用 MITNC-1.0（MIT + NO CLAUDE）协议：写入规范 LICENSE、统一 README 与包元数据并逐项核验；不改第三方或上游代码的许可。",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "general",
+      "tags": [
+        "license",
+        "mitnc",
+        "open-source",
+        "compliance"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-mitnc-license/1.0.0.json",
+          "checksum": "aed2840df74047edee80fcc3497ca19bfe82c1142ba2064bcc9f5d8a5dd5c47c",
+          "size": 23172,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-nm-netplan-link-local-ethernet",
+      "name": "DSF-NM Netplan Link-Local Ethernet",
+      "description": "Diagnose and fix Ubuntu netplan + NetworkManager Ethernet showing a question mark or 169.254.x.x: collect the five-step evidence chain, repair the netplan source, apply, and verify connectivity.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "linux",
+        "ubuntu",
+        "netplan",
+        "network",
+        "networkmanager"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-nm-netplan-link-local-ethernet/1.0.0.json",
+          "checksum": "a6be5883d119841bf4420f5777d8990802c781447e1689e7ac498b0a6984c706",
+          "size": 28145,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-no-root-linux-app-install",
+      "name": "DSF-No-Root Linux App Install",
+      "description": "Install Linux desktop apps and benchmarks without root when apt/dpkg is blocked or system paths are read-only: probe, use portable or .deb payloads in $HOME, resolve sonames, integrate, and verify.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "linux",
+        "installation",
+        "no-root",
+        "desktop"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-no-root-linux-app-install/1.0.0.json",
+          "checksum": "3dce5b7746777d4455de06e0239ea06749b8510da0799ba4f7024db91db4af53",
+          "size": 184646,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-product-film",
+      "name": "DSF-Product Film",
+      "description": "Turn a product request into an evidence-backed product film through the local Video Studio engine: one claim, real product footage, narration, subtitles, render, and QC gates before delivery.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "writing",
+      "tags": [
+        "video",
+        "product",
+        "marketing",
+        "storytelling"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-product-film/1.0.0.json",
+          "checksum": "a5d5999c5efd5618871f4fefbcffc770988e3259d94be2e9c628349beebf4705",
+          "size": 34746,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-publication-standard",
+      "name": "DSF-Publication Standard",
+      "description": "Apply the standing order for publishable-products campaigns: the author's sentence verbatim, four-output workspace shape, ten hard rules, ordered work, liveness handshake, and author-only decisions.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "research",
+        "publication",
+        "standards",
+        "workflow"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-publication-standard/1.0.0.json",
+          "checksum": "fbd794fe7da4df91e99b344c2d5e1f82987a041d02ad5b7472890f4398001ff3",
+          "size": 31542,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-source-context-packets",
+      "name": "DSF-Source Context Packets",
+      "description": "Build compact, verbatim, source-linked context packets from long documents, archives, logs, or handoffs: select the narrowest evidence, preserve exact text and SHA-256, and verify load-bearing facts.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "context",
+        "research",
+        "citations",
+        "evidence"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-source-context-packets/1.0.0.json",
+          "checksum": "631131504323075bb4e39c5203cab2594e291ae8718cbba4aa99af3706bf1914",
+          "size": 28402,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-standing-order",
+      "name": "DSF-Standing Order",
+      "description": "Load before freezing any masa-selection criterion: admission gate, author's sentence verbatim, four outputs, one records root, ten hard rules, liveness first, and author-only decisions.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "research",
+      "tags": [
+        "research",
+        "masa-selection",
+        "admission",
+        "standards"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-standing-order/1.0.0.json",
+          "checksum": "c756bd25949017a7fc33a113c80cc976072457935e1657490fc62837fdaa8c16",
+          "size": 60501,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-ubuntu-electron-apparmor-userns-fix",
+      "name": "DSF-Ubuntu Electron AppArmor Userns Fix",
+      "description": "Fix manually installed Electron/Chromium apps on Ubuntu 24.04+ that fail to launch because AppArmor restricts unprivileged user namespaces: diagnose from logs, add the official userns profile, verify, and roll back safely.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "ubuntu",
+        "electron",
+        "apparmor",
+        "linux"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-ubuntu-electron-apparmor-userns-fix/1.0.0.json",
+          "checksum": "119fa772d1c4998193ffb4872890813e81e91182631b9f9300692edebafe8b2b",
+          "size": 28840,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
+    {
+      "id": "dsf-vscode-fork-close-confirm",
+      "name": "DSF-VSCode Fork Close Confirm",
+      "description": "Add close confirmation to VS Code forks and Electron apps: prefer the native window.confirmBeforeClose setting, and only when unavailable use a backed-up, equal-length asar byte patch verified by hash.",
+      "author": {
+        "github": "kanghelyu"
+      },
+      "license": "MITNC-1.0",
+      "category": "engineering",
+      "tags": [
+        "electron",
+        "vscode",
+        "desktop",
+        "configuration"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "workflows/dsf-vscode-fork-close-confirm/1.0.0.json",
+          "checksum": "2e3ae73d47a8a9ca9e31a44a41f85c165476d1d2aa4b5c0b41663dc435b8e5c9",
+          "size": 28309,
+          "publishedAt": "2026-12-21T10:36:48.568Z",
+          "minPluginVersion": "0.11.1"
+        }
+      ]
+    },
     {
       "id": "meeting-to-action-brief",
       "name": "Meeting-to-Action Brief",

@@ -28,7 +28,7 @@ Do not open PRs with hand-edited package JSON when you can use the exporter; if 
 
 - **Author identity.** Package `author.github` must be the GitHub account uploading the workflow, and the contributor must be able to merge or authorize the PR from that account. The initial maintainer account is [`@kanghelyu`](https://github.com/kanghelyu). To claim an existing workflow, open a PR from the declared author account or explain the delegated ownership in the PR. Impersonation or submitting someone else's work is grounds for rejection.
 - **One workflow ID = one permanent identity.** `id`, `author`, `license`, and category define the workflow. Do not reuse an existing ID for unrelated content. Do not rename an existing workflow ID; publish a new ID and mark the old one retired instead (retirement policy is set by maintainers).
-- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Current seed releases use `1.0.1` and `minPluginVersion` `0.11.1`.
+- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Current seed releases use `1.0.1`; the community packages use `1.0.0`, and every listed release declares `minPluginVersion` `0.11.1`.
 - **New releases of an existing workflow** use a strictly higher semantic version (for example `1.0.1` or `1.1.0`). Versions are unique and listed in ascending semver order; `latest` is the highest version. Do not reuse, delete, or rewrite published versions. A fix is a new package file at a new version path.
 - **Metadata consistency across listed versions.** Every release listed in the current index shares the catalog entry's `name`, `description`, `author`, `license`, `category`, and `tags`; the validator requires each listed package to match those current values. If metadata or the license changes, publish a new version and withdraw the superseded releases from the index in the same PR, then rebuild `index.json`. Call out the migration for review. Never rewrite the bytes at an existing release path: withdrawn files remain in Git history under their original license.
 - **License changes** for an existing workflow require maintainer approval, a new package version, and withdrawal of older versions that carry the previous license metadata (as with other shared metadata).
@@ -43,6 +43,7 @@ Copy the checklist from the PR template. Before requesting review:
 - [ ] `node scripts/validate.mjs` passes locally (exit `0`).
 - [ ] `node scripts/build-index.mjs --check` passes locally.
 - [ ] `node scripts/test.mjs` passes locally (not required for README-only docs PRs).
+- [ ] If the workflow needs helper files, they are embedded in prompt text (for example a checksum-verified gzip/base64 bundle), contain no personal paths or secrets, and the bootstrap step restores them under the installed workflow root. Protocol v1 has no separate files field.
 - [ ] The package is at `workflows/<id>/<version>.json`, matches its own `id`/`version`, and has no unlisted or stray files under `workflows/`.
 - [ ] All versions in `index.json` are verified, sorted ascending, and `latest` is the highest; `index.json` was regenerated with `build-index` rather than hand-edited.
 - [ ] Metadata matches between the package, the index entry, and every release still listed for the same workflow.

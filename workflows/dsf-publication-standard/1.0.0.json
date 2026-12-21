@@ -1,0 +1,221 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-publication-standard",
+  "name": "DSF-Publication Standard",
+  "version": "1.0.0",
+  "description": "Apply the standing order for publishable-products campaigns: the author's sentence verbatim, four-output workspace shape, ten hard rules, ordered work, liveness handshake, and author-only decisions.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "research",
+  "tags": [
+    "research",
+    "publication",
+    "standards",
+    "workflow"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-Publication Standard\n\nApply the standing order for publishable-products campaigns: the author's sentence verbatim, four-output workspace shape, ten hard rules, ordered work, liveness handshake, and author-only decisions.\n\n## Overview\n\nStanding order for a publishable-products campaign: the author's sentence verbatim, the four-output workspace shape, ten hard rules, ordered work table, liveness handshake, author-only decisions. Load before any campaign work. Triggers: masa-selection, publication standard, output shape, park don't delete, rebuild and reprint.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Read the current authority and record contract** — `agent`\n3. **The standing order** — `agent`\n4. **Apply the standing order to the task** — `agent`\n5. **Judge the brief against the order** — `agent`\n6. **Brief verified?** — `condition`\n7. **Close the failed checks** — `agent`\n8. **Deliver the application brief** — `agent`\n9. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<ARL_ROOT>` — the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "交付必须：先读当前权威指针（PLAN-ULTIMATE.md 的 current-decision/queue）与当前 ARL skill 的统一记录契约，再按 standing order 给出本任务的适用说明：指明四类输出之一（或声明 off-list 不是工作）、对应工作表的哪一项、受哪些硬规则约束、哪些决定只能由作者陈述而不得替其决定；所有引用与数字来自本次运行的文件/命令，检查返回 JSON Boolean passed=true。",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "authority": "02-read-the-current-authority-and-record-contract/STEP.md",
+      "order": "03-the-standing-order/STEP.md",
+      "apply": "04-apply-the-standing-order-to-the-task/STEP.md",
+      "check": "05-judge-the-brief-against-the-order/STEP.md",
+      "gate": "06-brief-verified/STEP.md",
+      "fix": "07-close-the-failed-checks/STEP.md",
+      "deliver": "08-deliver-the-application-brief/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-Publication Standard\n\nThe standing order for a campaign that must end in publishable products. Carries the author's own sentence verbatim as the standard, the four-output workspace shape with a parked tbd outside it, the ten hard rules, the ordered work table the loop takes, the liveness handshake, and the three decisions that belong to the author alone. Load it before any work on the campaign, and re-read it whenever a task starts to look like a new research line.\n\nTriggers: masa-selection, publication standard, output shape, notes, Lean, park don't delete, rebuild and reprint, beacon ALIVE.\n\n## Use this when\n\n任何 masa-selection 出版战役的工作开始之前；任务看起来像一条新研究线时重新加载。本 DSF 版保留 standing order 全文（作者原句逐字、四类输出、可出版缩减、工作表和十条硬规则、无意义清单、作者专属决定），并在每轮先读当前权威指针：`<ARL_ROOT>/masa-selection-2026-09-20/records/PLAN-ULTIMATE.md` 的 current-decision/queue，以及当前 ARL skill 的 `workflow/ledgers.md` 统一记录契约。引擎只有一份共享文件 `$WS/WORKFLOW.md`（`WS=\"${ARL_WORKSPACE:-$HOME/ARL}\"`），本 skill 不重述它；两者对 **outputs** 有分歧时以本 standing order 为准。\n\n## Route\n\nInput → authority（读当前权威与统一记录契约）→ order（standing order 全文）→ apply（把 standing order 落到本任务，产出 application brief）→ check（JSON Boolean `passed`）→ gate（ifElse：`{\"check\": passed}`；true → deliver，false → fix）→ deliver → output。fix → check 为有界反馈（最多 3 次），exitCondition 为 `check returns passed = true`。每个到达的步骤执行一次；重试只重跑 `check` 与 `fix`。\n\n## Hard laws\n\n- 2026-10-17 当前计划权威与 2026-10-16 统一记录指令取代旧条款；旧停止决定、旧 no-Lean hook-coverage 工作项须对照 live frontier 再用。\n- 只有四类输出：`note/`、`lean/`、`papers/`、`records/`；其它一律不是输出（off-goal → `../masa-tbd/`，冗余/可再生 → `gio trash`，**never `rm`**）。\n- 工作表只有 §3 四项（★1 Merge B into A；2 Letter → REVTeX 4-2；3 提高 hook 五条 claim 的 Lean 覆盖；4 Letter 的一句物理陈述）；off-list 不是工作；d=2 scope lock、RH、缺失的实验预测不能靠 compute 关闭。\n- 十条硬规则原文见 `order` 步骤；关键：唯一共享 `<ARL_ROOT>/RESEARCH-RECORD.md` 经 `scripts/research_record.py` 追加并验证；数字由命令打印且分类声明打印 member set；Lean 计数来自 Lean 诊断 + `#print axioms`，绝不做 token scan；grep 渲染产物；每次重构重建每个产品并两遍 pdflatex 重印 pages/errors/undefined；不改 `note/*.tex`、`tooling/freeze/**`、`tooling/queue/**`、已关闭 run 文件、`claims.jsonl`、`ARL/scripts/arlib/**`；不问作者，作者决定只在回复中陈述；liveness first：`python3 tooling/night15h.py status`，ALIVE 不写任何文件，YIELD/STALE-DEAD 则接管并至少每 20 分钟 beat。\n- 作者专属决定：Letter 的那句物理陈述；`companion-c` 是否第三产品；验证 apparatus 是否写成方法论文——只陈述，不替作者决定。\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-886ab181-e97e-47e1-ade7-a2761d80eba9`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: 交付必须：先读当前权威指针（PLAN-ULTIMATE.md 的 current-decision/queue）与当前 ARL skill 的统一记录契约，再按 standing order 给出本任务的适用说明：指明四类输出之一（或声明 off-list 不是工作）、对应工作表的哪一项、受哪些硬规则约束、哪些决定只能由作者陈述而不得替其决定；所有引用与数字来自本次运行的文件/命令，检查返回 JSON Boolean passed=true。\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Read the current authority and record contract](02-read-the-current-authority-and-record-contract/STEP.md) `authority` (agent) · from Input\n3. [The standing order](03-the-standing-order/STEP.md) `order` (agent) · from Read the current authority and record contract\n4. [Apply the standing order to the task](04-apply-the-standing-order-to-the-task/STEP.md) `apply` (agent) · from The standing order\n5. [Judge the brief against the order](05-judge-the-brief-against-the-order/STEP.md) `check` (agent) · from Apply the standing order to the task\n6. [Brief verified?](06-brief-verified/STEP.md) `gate` (condition:ifElse) · from Judge the brief against the order\n7. [Close the failed checks](07-close-the-failed-checks/STEP.md) `fix` (agent) · from Brief verified?\n8. [Deliver the application brief](08-deliver-the-application-brief/STEP.md) `deliver` (agent) · from Brief verified?\n9. [Output](09-output/STEP.md) `output` (output) · from Deliver the application brief\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks -> Judge the brief against the order** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Brief verified?** · `ifElse` · `A` · inputs: Judge the brief against the order [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\n通过条件：brief 指明四类输出之一（或声明 off-list 不是工作）、对应工作表项、受约束的硬规则、作者专属决定（仅陈述）、现行取代条款与 liveness 后果；每条都有本次运行读到的路径/引文证据，作者原句逐字引用；check 返回 JSON Boolean passed=true。失败路径如实报告未通过项。\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.\n\n## Path placeholders\n\nThis package never assumes a particular username, drive, or checkout path. Resolve these placeholders for your own machine before running the workflow:\n\n- `<ARL_ROOT>` — the user's existing ARL workspace root (the directory that contains their ARL projects).\n",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# Input\n\nRouting gate: collect the campaign workspace (`WS=\"${ARL_WORKSPACE:-$HOME/ARL}\"`, default campaign dir `<ARL_ROOT>/masa-selection-2026-09-20`) and the current task or round intent that needs the standing order applied. Hand them to `authority`.\n\nBenchmark gate: the workspace path and the task/round intent are stated; if the task is not a campaign task at all, say so and stop."
+        }
+      },
+      {
+        "id": "authority",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Read the current authority and record contract",
+          "prompt": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# Read the current authority and record contract\n\nRouting gate: consume the workspace and task from Input. Read the live authority files first; do not rely on dated triage alone.\n\n## Current programme authority — 2026-10-17\n\nThe latest author instruction and the opening current-decision/queue pointers in\n`<ARL_ROOT>/masa-selection-2026-09-20/records/PLAN-ULTIMATE.md` control admission and scope.\nRead its current historical-impact/recovery frontier before using an old stop decision.\nThe dated publication inventory and four-item work table below are historical triage,\nnot a veto on the restored original programme. A specified qutrit corner counterexample\ndoes not close all higher-dimensional mechanisms; failed provenance methods do not prove\nthat the original derivation problem is impossible. Open mathematics may be attacked.\nKeep valid scoped negatives, exact original targets and current manuscript obligations.\nThe current no-Lean phase supersedes the old hook-coverage work item. Physical claims\nmay be derived and reviewed under authorized research; old venue judgments are not proof.\nActual ownership and safe-checkpoint adoption control shared writes, not an ALIVE token.\n\n## Mandatory unified scientific record — 2026-10-16\n\nThe user's current instruction requires **one English Markdown for every agent and round**:\n`<ARL_ROOT>/RESEARCH-RECORD.md`. Read the unified-record contract in the current ARL skill's\n`workflow/ledgers.md`. Append substantive mathematics, derivations, physical assumptions,\nfailed attempts, evidence, corrections and open work through `scripts/research_record.py`.\nVerify the committed entry before returning or marking a round complete; unfinished work\nuses a checkpoint. Do not create private/per-round REPORT, REVIEW, Q/R/A or other narrative\nMarkdown. Existing historical records stay preserved and read-only as source evidence.\nPlans remain execution routers; they must not become another scientific round diary.\nThis instruction supersedes older no-records or per-run-file rules and does not authorize\nLean, new research, publishing or interruption of other owners. Reload at a safe checkpoint.\n\nThe historical attributed user quotations below are English translations. Original\nwording is retained in prior versions. No-records/per-run-record clauses below are\nsuperseded for scientific round recording; the one shared Markdown is mandatory.\n\nAlso read `$WS/WORKFLOW.md` — the engine's one shared file. This standing order never restates it, and never becomes a second copy of it. Where the two disagree about **outputs**, this order wins.\n\nBenchmark gate: the step result quotes (or links with line numbers) the current current-decision/queue pointers actually read this run, the unified-record contract path, and `$WS/WORKFLOW.md`. Never claim a file was read without reading it."
+        }
+      },
+      {
+        "id": "order",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "The standing order",
+          "prompt": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# The standing order\n\nRouting gate: consume the authority notes from `authority`. This step holds the order itself; read it fully before applying it.\n\n## 0. The standard is the author's sentence, verbatim\n\n> The outputs are full-record notes, Lean, and several journal-submittable papers; plans and other Markdown records belong in one folder.\n> The hook serves the letter entirely; RH becomes a conjecture.\n> I want several genuinely publishable papers of a good standard and one PRL. Identify which fall short, which can be merged, and which gaps remain large; filling those gaps is the next meaningful work.\n> The current instruction is the standard to use.\n\nDo not re-derive it, do not widen it, do not argue with it. When the goal is a **conjunction** and one conjunct turns out to be a declared reading, name that clause in the same sentence as the claim, keep the rest of the goal unweakened, and move on.\n\n## 1. The workspace, and the only four things that are outputs\n\n    note/       the full-record notes — the mathematics, with its machine-check table\n    lean/       the Lean formalisation and the machine-check evidence bundle it cites\n    papers/     the journal-submittable documents, one directory each with its own builder\n    records/    ONE folder. `.md` only. plans, decisions, positioning, corrections, indices\n\nSupport files that the papers cite by path and that must not move: `evidence/ literature/ tooling/ README.md`.\n\n**Nothing else is an output.** Not a companion, not a volume, not a process record, not a per-run or per-round summary, not a second index. Off-goal but meaningful → park in `../masa-tbd/`, never touched and never cited from a deliverable. Pure redundancy and regenerable build artifacts → the platform trash (`gio trash`). **Never `rm`.**\n\n## 2. What is publishable — the honest reduction, measured\n\n    papers/letter                              6 pp   errors 0   undefined 0   ← the PRL target\n    papers/companion-a-selection-machinery    34 pp   errors 0   undefined 0   ← the main paper\n    papers/companion-b-negatives-boundaries   16 pp   errors 0   undefined 0   ← MUST MERGE INTO A\n    papers/companion-c-verification-record   290 pp   errors 0   undefined 0   ← a supplement, not an article\n    papers/hook                                                                    the Letter's part 2, not a product\n\nSo the publishable set is **one paper + one Letter + one supplement**. The seven `math-*` volumes, the einselection decision and the process record are not papers; they are parked.\n\n## 3. The only work that moves a paper\n\nWork this table in this order. Nothing on the list is negotiable, and **nothing off the list is work.**\n\n| # | item | new mathematics |\n|---|---|---|\n| ★ 1 | **Merge B into A.** The largest remaining block and the only one needing no new mathematics. A → ~45–55 pp. Attribution table: `records/PUBLICATION-PLAN-2026-09-26.md` §4. | **no** |\n| 2 | **Letter → REVTeX 4-2** (`article` two-column 6 pp → PRL ~4 pp), or submit to a letter journal that takes the current class. | no |\n| 3 | **Raise Lean coverage of the hook's five claims** (now `1/5`); \"machine-verified\" should cover the claim, not one of five. Coverage printed as a fraction **with its member set**. | computation |\n| 4 | **The Letter's one physical sentence** — the real PRL threshold. `records/PUBLICATION-PLAN-2026-09-26.md` §3 item 7. | physics |\n\n**Cannot be closed by compute — never spend a run on them:** the `d = 2` scope lock (`d ≥ 3` is a proved failure, with its exact rational witness); `(RH)` (open mathematics, already demoted to a named conjecture); the absent experimental prediction (a physics judgement).\n\n## 4. The ten hard rules\n\n1. **Record every round in the one shared Markdown.** Append the substantive mathematical and physical work to `<ARL_ROOT>/RESEARCH-RECORD.md` through the current ARL recording helper and verify its committed entry before returning. No private, per-round or parallel narrative Markdown. The reply links the committed entry; it does not substitute for the scientific record.\n2. **No new products, companions, volumes or research lines.** Anything that looks like a new result goes into A, into the Letter, or into `../masa-tbd/`. Before creating a thing, name which of the four outputs it is; if the answer is \"none\", do not create it.\n3. **Never `rm`.** Deletions go to the trash (`gio trash`). `../masa-tbd/` is never touched and never cited.\n4. **Every number is printed by a command at the moment it is written down.** A classification claim prints its **member set**, not only its size — measured: two independent routes both returned `12` and the sets differed by one element each way. A count that agrees is not agreement.\n5. **Lean counters come from Lean's own diagnostics** (`declaration uses 'sorry'`) **plus a per-declaration `#print axioms` probe.** Never a token scan — measured: a raw grep reported `6` where the truth was `2`, and `native_decide` introduces an axiom carrying no token to count, i.e. it fails in the dangerous direction (a **false PASS**).\n6. **Grep the rendered artefact, not only the source.** Measured: a sentence deleted from the `.tex` survived a line break and stayed visible to the reader while the source grep returned zero.\n7. **Every restructure ends by rebuilding every product and re-printing pages / LaTeX errors / undefined references**, two `pdflatex` passes per paper. The same numbers coming back is the acceptance test — a restructure that \"looks right\" and was not rebuilt has verified nothing.\n8. **Never edit** `note/*.tex`, `tooling/freeze/**`, `tooling/queue/**`, a closed run's files, `claims.jsonl`, or `ARL/scripts/arlib/**`.\n9. **Ask the author nothing.** A decision that is his is stated in the reply; then take the next unblocked item.\n10. **Liveness first.** `python3 tooling/night15h.py status` → `ALIVE` / `YIELD` / `STALE-DEAD`. On `ALIVE` **write no file at all**, not even a memory line, and stop. On `YIELD`/`STALE-DEAD`, take over, beat, and re-beat at least every 20 minutes.\n\n## 5. What has no further meaning\n\nIndex tidying, the two tombstone PDFs, re-pinning a sha, `companion-c`'s page count, and **more census rows on the existing family**. Not one of these moves a paper. The only thing that moves a paper is §3.\n\n## 6. What only the author decides — state it, do not decide it\n\n1. **The Letter's one physical sentence.** The material supports: *decoherence is not a nuisance that destroys a preferred basis — it is what defines it, and the criterion people actually use for \"preferred\" coincides with the noise-free condition on a computable family, and fails on a definite subset (`878` YES / `444` NO / `136` UNDEFINED of `1458`).* If that sentence cannot be stood up, the honest target is PRX Quantum or a good speciality letter, **not PRL**.\n2. **Whether `companion-c` (290 pp) is a third product or is parked.**\n3. **Whether the verification apparatus** (391 run records, a 342-row machine-check table, twelve instrument defects found inside it and filed with the false verdict each would produce) **is written up as its own methodology paper.**\n\nBenchmark gate: the step result confirms the order was read in full (quote the author's sentence verbatim and the ten hard rules by number). Do not paraphrase the author's sentence."
+        }
+      },
+      {
+        "id": "apply",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Apply the standing order to the task",
+          "prompt": "# Apply the standing order to the task\n\nRouting gate: consume `input` (task/round intent), `authority` (live pointers, current authority supersessions) and `order` (the standing order). Produce the application brief in the requester's language.\n\nThe brief must state, each grounded in the order text and the live authority files:\n- **Output class**: which of the four outputs (note/, lean/, papers/, records/) the task produces; if none, say it is off-list and park it (`../masa-tbd/`) rather than create it.\n- **Work-table item**: which of §3 items 1–4 it is, or that nothing off the list is work; note whether it is closed by compute (d=2 lock, RH, experimental prediction — never spend a run).\n- **Binding hard rules**: the ten rules and which bite here (e.g. one shared RESEARCH-RECORD.md via scripts/research_record.py; never rm → gio trash; numbers printed by command with member sets; Lean counters from Lean diagnostics + #print axioms; grep rendered artefact; rebuild + two pdflatex passes and reprint pages/errors/undefined; never edit note/*.tex, tooling/freeze/**, tooling/queue/**, closed run files, claims.jsonl, ARL/scripts/arlib/**; liveness first).\n- **Author-only decisions**: state, do not decide (Letter's physical sentence; companion-c third product or parked; verification apparatus as methodology paper).\n- **Supersessions in force**: 2026-10-17 current programme authority (PLAN-ULTIMATE.md current pointers) and 2026-10-16 mandatory unified record supersede older clauses; do not use an old stop decision or old no-Lean hook-coverage item without checking the live frontier.\n- **Liveness handshake**: whether `python3 tooling/night15h.py status` is ALIVE/YIELD/STALE-DEAD and what the rule says to do.\n\nReturn the brief in the step result.\n\nBenchmark gate: every claim in the brief maps to the order text or to a live file read this run (name the path and the quoted line/pointer); no author-only decision is made on the author's behalf; the author's sentence is quoted verbatim, not paraphrased."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the brief against the order",
+          "prompt": "# Judge the brief against the order\n\nRouting gate: consume `apply`'s brief. Check it against the standing order and the live authority.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if: the brief names the output class (or states off-list is not work); names the work-table item or that nothing off-list is work; lists the binding hard rules; lists the author-only decisions without deciding them; reflects the current authority supersessions; and every claim has a path/quote from this run.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete evidence per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Brief verified?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks",
+          "prompt": "# Close the failed checks\n\nRouting gate: use `check`'s `failed_checks`; address each concretely (re-read the live pointer, quote the correct clause, restore a missing hard rule, withdraw any author-only decision the brief made). Hand the updated brief back to `check`.\n\nDo not soften or widen the author's standard to make a check pass; if a file cannot be read, mark the item unresolved.\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed sections and the paths read."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the application brief",
+          "prompt": "# Deliver the application brief\n\nRouting gate: use the verified brief from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- the output class and work-table item (or the off-list / parked statement);\n- the binding hard rules and the supersessions in force;\n- the author-only decisions stated as such (not decided);\n- the liveness status and its consequence;\n- links to the live authority files actually read (with paths/line numbers).\n\nBenchmark gate: every statement maps to the order text or a file read this run; the author's sentence is verbatim. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted brief in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest partial brief naming the unresolved checks and the paths that could not be read — never present an unverified application as binding.\n\nBenchmark gate: every statement maps to the order text or a file read this run; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "authority"
+      },
+      {
+        "id": "e02",
+        "source": "authority",
+        "target": "order"
+      },
+      {
+        "id": "e03",
+        "source": "order",
+        "target": "apply"
+      },
+      {
+        "id": "e04",
+        "source": "apply",
+        "target": "check"
+      },
+      {
+        "id": "e05",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e06",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e08",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e09",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-publication-standard",
+    "name": "DSF-Publication Standard",
+    "description": "Apply the standing order for publishable-products campaigns: the author's sentence verbatim, four-output workspace shape, ten hard rules, ordered work, liveness handshake, and author-only decisions.",
+    "skillName": "dsf-publication-standard",
+    "skillDisplayName": "DSF-Publication Standard",
+    "skillDescription": "Apply the standing order for publishable-products campaigns: the author's sentence verbatim, four-output workspace shape, ten hard rules, ordered work, liveness handshake, and author-only decisions."
+  }
+}

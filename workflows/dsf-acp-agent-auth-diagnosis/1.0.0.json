@@ -1,0 +1,239 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-acp-agent-auth-diagnosis",
+  "name": "DSF-ACP Agent Auth Diagnosis",
+  "version": "1.0.0",
+  "description": "Diagnose ACP subagent connection failures in editors and IDEs: use host logs and an ACP JSON-RPC probe to separate startup, protocol, and authentication layers, then apply and verify a login or environment-token fix.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "engineering",
+  "tags": [
+    "acp",
+    "diagnosis",
+    "authentication",
+    "ide"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-ACP Agent Auth Diagnosis\n\nDiagnose ACP subagent connection failures in editors and IDEs: use host logs and an ACP JSON-RPC probe to separate startup, protocol, and authentication layers, then apply and verify a login or environment-token fix.\n\n## Overview\n\n诊断编辑器/IDE 的 ACP 子代理（CodeBuddy、Qoder、Codex、GLM 等）连不上/一直转圈/报 cannot connect 的真实原因：用 ACP JSON-RPC 握手分层定位协议层、启动层还是认证层，并给出登录/环境变量修复。Triggers: ACP agent 连不上, session/new Authentication required, ACP 一直 connecting. Hard rules: 不要凭现象猜；先读宿主日志；以 ACP 探针为决定性证据。\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Read host logs and locate the failing layer** — `agent`\n3. **Run the ACP probe for decisive evidence** — `agent`\n4. **Check credentials and region/environment mismatch** — `agent`\n5. **Apply the login or environment fix** — `agent`\n6. **Judge the diagnosis and fix** — `agent`\n7. **Diagnosis accepted?** — `condition`\n8. **Close the failed checks** — `agent`\n9. **Deliver the diagnosis report** — `agent`\n10. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<workflow-root>` — the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n## Bundled helpers\n\nThe package has no separate file payload; its helper files are embedded in the designated bootstrap step(s) and materialized under `<workflow-root>` with SHA-256 verification. All helpers are restored by the `logs` step.\n\n- `assets/acp_probe.mjs` — 3030 bytes, SHA-256 `617bc8bdaf2a9b76…`\n- `assets/pty_capture.py` — 2019 bytes, SHA-256 `c0c7bf97db94bb34…`\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "诊断被接受必须满足：先读宿主日志定位到 L1 启动层 / L2 协议层 / L3 认证层并给出原始行；用 acp_probe.mjs 的 initialize → session/new → authenticate 输出作为决定性证据；核对 authMethods 与 agent 自己的数据目录凭据；排除区域/环境错配；给出可执行修复（登录或 env token），登录后让宿主重启该 agent 子进程并验证登录成果。",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "logs": "02-read-host-logs-and-locate-the-failing-layer/STEP.md",
+      "probe": "03-run-the-acp-probe-for-decisive-evidence/STEP.md",
+      "credentials": "04-check-credentials-and-region-environment-mismatc/STEP.md",
+      "repair": "05-apply-the-login-or-environment-fix/STEP.md",
+      "check": "06-judge-the-diagnosis-and-fix/STEP.md",
+      "gate": "07-diagnosis-accepted/STEP.md",
+      "fix": "08-close-the-failed-checks/STEP.md",
+      "deliver": "09-deliver-the-diagnosis-report/STEP.md",
+      "output": "10-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-ACP Agent Auth Diagnosis\n\n诊断「编辑器/IDE 的 ACP 子代理（CodeBuddy、Qoder、Codex、GLM 等）连接不上 / 一直转圈 / 报 cannot connect」的真实原因。用 ACP JSON-RPC 握手逐层定位是协议层、启动层还是认证层问题，并给出可执行的登录/环境变量修复。触发词：ACP agent 连不上、Devin 无法连接 CodeBuddy、Devin 无法连接 Qoder、agent client protocol 认证失败、session/new Authentication required、ACP 一直 connecting。\n\n## Use this when\n\n编辑器的 ACP 子代理连不上、一直转圈、报 cannot connect，需要判断是 L1 启动层、L2 协议层还是 L3 认证层，并修复登录或区域环境错配。核心原则：**不要凭现象猜**；「连不上」有三种完全不同的病因，症状却很像，必须用 ACP 握手分层剥离。\n\n## Route\n\nInput → logs（读宿主日志定位层）→ probe（acp_probe.mjs 拿决定性证据）→ credentials（数据目录凭据、区域错配、登录手段）→ repair（登录或 env token + 宿主重启子进程）→ check（JSON Boolean）→ gate。True → deliver → output；false → fix → 回到 check（有界重试，最多 3 次）。每个到达的步骤执行一次；重试只重跑 `check` 与 `fix`。\n\n## Hard laws\n\n1. 分层：L1 启动层（npx 能否下载、进程能否 spawn；失败：进程没起 / ENOENT / npx 403）；L2 协议层（`initialize` 是否返回；失败：握手错误、日志无 `Initialization complete`）；L3 认证层（`session/new` 是否成功；**`initialize` 成功但 `session/new` 失败/挂住** ← 最常见）。\n2. 宿主日志里出现 `Initialization complete` 就等于 L1+L2 都通过；此时「连不上」100% 是 L3（认证），再去查网络/防火墙/版本是浪费时间。但 `Initialization complete` ≠ 能用，它只代表握手成功。\n3. 用 `assets/acp_probe.mjs` 依次发 `initialize` → `session/new` → `authenticate`，原样打印 `authMethods`；`session/new` 立即返回 `-32000 Authentication required`（agent 主动拒绝）与永不返回（探针挂住、进程空转）是两种失败，都要识别。\n4. `authMethods` 只是「能怎么登录」，还要去 agent 自己的数据目录确认现在登录了没：Qoder 国际版 `~/.qoder/.auth/`、中国版 `~/.qoder-cn/.auth/`（只有 machine_id = 未登录）、`~/.qoder-cn/.qoder-app-status.json`；CodeBuddy CLI `~/.codebuddy/`。**「IDE 已登录」≠「CLI 已登录」**：Qoder IDE(CN) → `~/.qoder-cn` 而 CLI → `~/.qoder`；CodeBuddy IDE(CN) → `~/.config/CodeBuddy CN`（加密 secret）而 CLI → `~/.codebuddy`。\n5. 区域/环境错配：宿主 spawn 时不带宿主自己的区域环境变量。特征：`qoder.ai`/`qoder.com` 与 `qoder.cn`/`qoder.com.cn` 并存；CodeBuddy `CODEBUDDY_INTERNET_ENVIRONMENT=internal`（中国区）/ 默认国际区；数据目录并存 `~/.qoder` + `~/.qoder-cn`、`~/.codebuddy` + `~/.codebuddycn`。验证：`grep -o 'CODEBUDDY_INTERNET_ENVIRONMENT' <bundle>`。\n6. 登录手段：Qoder `npx -y @qoder-ai/qodercli@X login`（凭据 `~/.qoder/.auth`）或 env `QODER_PERSONAL_ACCESS_TOKEN`；CodeBuddy 无 `login` 子命令，跑 `codebuddy` 后 TUI 输入 `/login`（凭据 `~/.codebuddy`）或 env `CODEBUDDY_API_KEY` / `CODEBUDDY_AUTH_TOKEN`。验证：`npx -y @qoder-ai/qodercli@0.2.14 status` 期望 `Account: <name>` 而不是 `Not logged in`。\n7. 登录后**必须让宿主重启该 agent 的子进程**（Devin：设置里关掉再打开 agent，或重启应用）。注入 token 时检查宿主是否支持给 ACP agent 配 `env`；`initialize` 返回的 `env_var` 类型 authMethod 就是给这条路径准备的。\n8. 坑：`-p` 模式挂起 ≠ 崩溃（未认证时 `codebuddy -p \"hi\"` 静默挂住零输出，`timeout` 得 124，别当网络问题）；别只用 `| head` 判断结果（`$?` 是 head 的退出码，用 `(cmd > log 2>&1; echo $? >> log)`）；登录 URL 常只在 TTY 打印（用 `PTY_SECONDS=22 python3 assets/pty_capture.py npx -y @qoder-ai/qodercli@0.2.14 login`，实测通过 `xdg-open` 在用户真实桌面打开浏览器，前提是进程持有 `DISPLAY`/`WAYLAND_DISPLAY`）；登录流程必须保活（OAuth 回调要 CLI 进程活着才能写回凭据，用 `setsid nohup` 或不退出终端）；大 bundle（30MB+ 压缩 JS）先 `find -printf '%s %p' | sort -rn | head` 定位主文件再单文件 grep。\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-868d4e1f-a6fe-4d83-a5e5-f5541077a9ff`\n- Format version: `1`\n- Nodes: 10\n\n## RSI\n\n- Benchmark gate: 诊断被接受必须满足：先读宿主日志定位到 L1 启动层 / L2 协议层 / L3 认证层并给出原始行；用 acp_probe.mjs 的 initialize → session/new → authenticate 输出作为决定性证据；核对 authMethods 与 agent 自己的数据目录凭据；排除区域/环境错配；给出可执行修复（登录或 env token），登录后让宿主重启该 agent 子进程并验证登录成果。\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Read host logs and locate the failing layer](02-read-host-logs-and-locate-the-failing-layer/STEP.md) `logs` (agent) · from Input\n3. [Run the ACP probe for decisive evidence](03-run-the-acp-probe-for-decisive-evidence/STEP.md) `probe` (agent) · from Read host logs and locate the failing layer\n4. [Check credentials and region/environment mismatch](04-check-credentials-and-region-environment-mismatc/STEP.md) `credentials` (agent) · from Run the ACP probe for decisive evidence\n5. [Apply the login or environment fix](05-apply-the-login-or-environment-fix/STEP.md) `repair` (agent) · from Check credentials and region/environment mismatch\n6. [Judge the diagnosis and fix](06-judge-the-diagnosis-and-fix/STEP.md) `check` (agent) · from Apply the login or environment fix\n7. [Diagnosis accepted?](07-diagnosis-accepted/STEP.md) `gate` (condition:ifElse) · from Judge the diagnosis and fix\n8. [Close the failed checks](08-close-the-failed-checks/STEP.md) `fix` (agent) · from Diagnosis accepted?\n9. [Deliver the diagnosis report](09-deliver-the-diagnosis-report/STEP.md) `deliver` (agent) · from Diagnosis accepted?\n10. [Output](10-output/STEP.md) `output` (output) · from Deliver the diagnosis report\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks -> Judge the diagnosis and fix** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Diagnosis accepted?** · `ifElse` · `A` · inputs: Judge the diagnosis and fix [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\n通过条件：先读宿主日志并引用 `Spawning process` / `Initialization complete` / `Process exited` 等原始行定位层；`acp_probe.mjs` 的 `initialize` → `session/new` → `authenticate` 输出（含原始 `authMethods` 与 `session/new` 结果）是决定性证据；检查了 agent 数据目录凭据与区域/环境错配；修复匹配诊断出的层（登录或 env token + 宿主重启子进程）；并用 `status` 或新探针验证登录成果。失败路径如实报告未通过的检查与证据。\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect the editor/IDE (Devin / WorkBuddy / ZCode / Trae / Cursor / VS Code fork), the ACP sub-agent and its launch command/package version (`npx -y <pkg> --acp`), the observed symptom (连不上 / 一直转圈 / cannot connect / connecting), and the host log path if known. Hand them to `logs`.\n\nBenchmark gate: agent name, launch command or package/version, and the symptom are stated; the log path is known or the standard pattern `~/.config/<AppName>/logs/<timestamp>/window1/exthost/*/Devin ACP.log` is recorded. If a required input is missing, ask and stop."
+        }
+      },
+      {
+        "id": "logs",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Read host logs and locate the failing layer",
+          "prompt": "# Read host logs and locate the failing layer\n\nRouting gate: consume the app/agent/launch command from Input. Read the host log, classify the failure layer with evidence, then hand the classification and log lines to `probe`.\n\n## 核心原则\n\n**不要凭现象猜。** 「连不上」有三种完全不同的病因，症状却很像，必须用 ACP 握手分层剥离：\n\n| 层 | 检查点 | 失败表现 |\n|---|---|---|\n| L1 启动层 | npx 包能否下载、进程能否 spawn | 进程根本没起 / ENOENT / npx 403 |\n| L2 协议层 | `initialize` 是否返回 | 报握手错误；日志无 `Initialization complete` |\n| L3 认证层 | `session/new` 是否成功 | **`initialize` 成功但 `session/new` 失败/挂住** ← 最常见 |\n\n**关键判据**：宿主日志里出现 `Initialization complete` 就等于 L1+L2 都通过。此时「连不上」100% 是 L3（认证），再去查网络/防火墙/版本是浪费时间。\n\n## 步骤 1. 先读宿主日志，定位到哪一层\n\nVS Code fork 类编辑器（Devin / WorkBuddy / ZCode / Trae / Cursor）的 ACP 日志位置：\n\n```\n~/.config/<AppName>/logs/<timestamp>/window1/exthost/*/Devin ACP.log\n```\n\n找这几行：\n- `Spawning process: npx -y <pkg> --acp` → 启动命令与版本\n- `Initialization complete` → L1/L2 通过\n- `Process exited with code=...` → 崩溃\n\n**注意**：日志里 `Initialization complete` ≠ 能用。它只代表握手成功。\n\nBenchmark gate: the step result quotes the actual log path and the `Spawning process` / `Initialization complete` / `Process exited` lines found, and names the layer (L1/L2/L3) the evidence supports. If the log is unreadable, say so instead of guessing.\n\n### Bundled helper files\n\nThis workflow ships helper source files inside the package as an embedded, gzip-compressed bundle. Restore them under `<workflow-root>` before running a step that uses them:\n\n1. Create `<workflow-root>` if needed, then save the JavaScript block below as `<workflow-root>/.dsf-helper-bootstrap.mjs` (use the `write` tool).\n2. Run `node \"<workflow-root>/.dsf-helper-bootstrap.mjs\" \"<workflow-root>\"` with Node.js 18 or newer.\n3. The script verifies every file's SHA-256 before writing it, refuses paths outside the root, and prints each restored path. Keep the files for later steps; the bootstrap script itself may be deleted.\n\n```js\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nimport zlib from \"node:zlib\";\nimport crypto from \"node:crypto\";\nconst BUNDLE = {\"format\":\"dsf-helper-bundle/1\",\"payload\":\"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\"};\nconst root = path.resolve(process.argv[2] || process.env.DSF_WORKFLOW_ROOT || \"\");\nif (!root) throw new Error(\"Pass the workflow root as the first argument or set DSF_WORKFLOW_ROOT.\");\nconst files = JSON.parse(zlib.gunzipSync(Buffer.from(BUNDLE.payload, \"base64\")).toString(\"utf8\"));\nfor (const file of files) {\n  const parts = file.path.split(\"/\");\n  if (!parts.length || parts.some((part) => !/^[A-Za-z0-9._-]+$/.test(part) || part === \".\" || part === \"..\")) throw new Error(\"Unsafe helper path: \" + file.path);\n  const target = path.resolve(root, ...parts);\n  if (!target.startsWith(root + path.sep)) throw new Error(\"Unsafe helper path: \" + file.path);\n  const bytes = Buffer.from(file.data, \"base64\");\n  if (crypto.createHash(\"sha256\").update(bytes).digest(\"hex\") !== file.sha256) throw new Error(\"Checksum mismatch: \" + file.path);\n  fs.mkdirSync(path.dirname(target), { recursive: true });\n  fs.writeFileSync(target, bytes);\n  console.log(\"restored \" + file.path + \" (\" + bytes.length + \" bytes)\");\n}\nconsole.log(\"Restored \" + files.length + \" helper files under \" + root);\n```"
+        }
+      },
+      {
+        "id": "probe",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Run the ACP probe for decisive evidence",
+          "prompt": "> **Path placeholders used in this step:** `<workflow-root>` = the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n# Run the ACP probe for decisive evidence\n\nRouting gate: consume the layer classification and launch command from `logs`. Run the probe and interpret its output; hand the raw output and interpretation to `credentials`.\n\n## 步骤 2. 用 ACP 探针直接问 agent（决定性证据）\n\n`<workflow-root>/assets/acp_probe.mjs` 会依次发 `initialize` → `session/new` → `authenticate`，把 `authMethods` 原样打出来：\n\n```bash\nNODE=$(command -v node)\nnode <workflow-root>/assets/acp_probe.mjs npx -y @tencent-ai/codebuddy-code@2.161.4 --acp\nnode <workflow-root>/assets/acp_probe.mjs npx -y @qoder-ai/qodercli@0.2.14 --acp\nnode <workflow-root>/assets/acp_probe.mjs npx -y <any-acp-agent> --acp\n```\n\n典型输出解读：\n\n```jsonc\n// initialize 里这一段就是「这个 agent 支持哪些登录方式」\n\"authMethods\": [\n  { \"id\": \"qodercli-login\", \"name\": \"Use qodercli login\" },\n  { \"type\": \"env_var\", \"id\": \"qoder-personal-access-token\",\n    \"name\": \"Use QODER_PERSONAL_ACCESS_TOKEN\", \"vars\": [{\"name\":\"QODER_PERSONAL_ACCESS_TOKEN\"}] }\n]\n\n// session/new 的结果才是真实判定\n{ \"error\": { \"code\": -32000, \"message\": \"Authentication required: ...\" } }   // 未登录\n```\n\n**两种失败要区分开**：\n- `session/new` **立即返回** `-32000 Authentication required` → agent 主动拒绝，宿主会显示「无法连接」。\n- `session/new` **永不返回**（探针挂住、进程只是空转）→ 宿主 UI 永远「正在连接」，用户感受同样是「连不上」。\n  CodeBuddy 属于后者，Qoder 属于前者。\n\nBenchmark gate: the step result includes the probe command, the raw `authMethods` list, and the `session/new` outcome (error code/message, hang, or success). Classify immediate `-32000 Authentication required` versus never-returning as distinct evidence.\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "credentials",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Check credentials and region/environment mismatch",
+          "prompt": "> **Path placeholders used in this step:** `<workflow-root>` = the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n# Check credentials and region/environment mismatch\n\nRouting gate: consume the probe output from `probe`. Check the agent's own data directory and region/env settings, then hand the findings to `repair`.\n\n## 步骤 3. 去 agent 自己的数据目录看有没有凭据\n\n`authMethods` 只是「能怎么登录」，还得确认「现在登录了没」：\n\n```bash\nls -la ~/.qoder/.auth/            # Qoder 国际版；只有 machine_id = 未登录\nls -la ~/.qoder-cn/.auth/         # Qoder 中国版\ncat  ~/.qoder-cn/.qoder-app-status.json   # {\"logged_in\": true, ...} 说明 IDE 侧已登录\nls -la ~/.codebuddy/              # CodeBuddy CLI 数据目录\n```\n\n**「IDE 已登录」≠「CLI 已登录」。** 两者数据目录不同，凭据不共享：\n- Qoder IDE(CN) → `~/.qoder-cn`；CLI → `~/.qoder`\n- CodeBuddy IDE(CN) → `~/.config/CodeBuddy CN`（加密 secret）；CLI → `~/.codebuddy`\n\n## 步骤 4. 区域/环境错配（最隐蔽的一类）\n\n同一个 CLI 包常常同时服务国际版与中国版。宿主 spawn 时不会带上宿主自己的区域环境变量，于是「你登录的是中国版、CLI 连的是国际版」。\n\n识别特征：\n- 出现 `qoder.ai` / `qoder.com` 与 `qoder.cn` / `qoder.com.cn` 并存\n- CodeBuddy：`CODEBUDDY_INTERNET_ENVIRONMENT=internal`（中国区）/ 默认国际区\n- 数据目录并存：`~/.qoder` + `~/.qoder-cn`、`~/.codebuddy` + `~/.codebuddycn`\n\n验证：`grep -o 'CODEBUDDY_INTERNET_ENVIRONMENT' <bundle>` 之类确认该 CLI 认这个变量。\n\n## 步骤 5. 常见 ACP agent 的登录手段\n\n| agent | 命令 | 凭据落点 |\n|---|---|---|\n| Qoder | `npx -y @qoder-ai/qodercli@X login` | `~/.qoder/.auth` |\n| Qoder（免交互） | 环境变量 `QODER_PERSONAL_ACCESS_TOKEN` | — |\n| CodeBuddy | 无 `login` 子命令；跑 `codebuddy` 后在 TUI 输入 `/login` | `~/.codebuddy` |\n| CodeBuddy（免交互） | 环境变量 `CODEBUDDY_API_KEY` 或 `CODEBUDDY_AUTH_TOKEN` | — |\n\n验证登录成果：\n\n```bash\nnpx -y @qoder-ai/qodercli@0.2.14 status      # 期望 \"Account: <name>\" 而不是 \"Not logged in\"\n```\n\n## 坑（诊断阶段）\n\n- **`-p` 模式挂起 ≠ 崩溃。** 未认证时 `codebuddy -p \"hi\"` 会静默挂住且零输出，`timeout` 会得到 124。别当成网络问题。\n- **别只用 `| head` 判断结果。** `cmd | head` 的 `$?` 是 `head` 的退出码；要判真退出码就用 `(cmd > log 2>&1; echo $? >> log)`。\n- **登录 URL 常只在 TTY 里打印。** 管道里只看到 spinner。用 `<workflow-root>/assets/pty_capture.py` 起伪终端抓取：\n  ```bash\n  PTY_SECONDS=22 python3 <workflow-root>/assets/pty_capture.py npx -y @qoder-ai/qodercli@0.2.14 login\n  ```\n  实测该流程会通过 `xdg-open` 在用户真实桌面打开浏览器（前提：进程持有用户的 `DISPLAY`/`WAYLAND_DISPLAY`）。\n- **登录流程必须保活。** OAuth 回调要 CLI 进程还活着才能写回凭据；用 `setsid nohup` 或不退出终端。\n- 大 bundle（30MB+ 压缩 JS）里 `grep -r` 很慢，先 `find -printf '%s %p' | sort -rn | head` 定位主文件再单文件 grep。\n\nBenchmark gate: the step result records what each relevant data directory contains (or that it is empty), whether IDE and CLI credentials are separate, whether a region/env mismatch exists (with the bundle grep evidence), and which login method fits the agent's `authMethods`. Name any unverified item.\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "repair",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Apply the login or environment fix",
+          "prompt": "> **Path placeholders used in this step:** `<workflow-root>` = the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n# Apply the login or environment fix\n\nRouting gate: consume the diagnosis from `credentials`. Apply the chosen login method or env-token injection, then make the host pick it up; hand the commands/outputs to `check`.\n\n## 步骤 6. 宿主侧修复\n\n登录后**必须让宿主重启该 agent 的子进程**（Devin：设置里把 agent 关掉再打开，或重启应用），否则仍是旧的无凭据进程。\n\n若不想登录而是注入 token，检查宿主是否支持给 ACP agent 配 `env`；`initialize` 返回的 `env_var` 类型 authMethod 就是给这条路径准备的。\n\n## 登录操作提醒\n\n- 交互登录：Qoder 用 `npx -y @qoder-ai/qodercli@X login`；CodeBuddy 无 `login` 子命令，跑 `codebuddy` 后在 TUI 输入 `/login`。\n- 免交互：Qoder 用 `QODER_PERSONAL_ACCESS_TOKEN`；CodeBuddy 用 `CODEBUDDY_API_KEY` 或 `CODEBUDDY_AUTH_TOKEN`。\n- 登录 URL 常只在 TTY 里打印：用 `PTY_SECONDS=22 python3 <workflow-root>/assets/pty_capture.py npx -y @qoder-ai/qodercli@0.2.14 login` 起伪终端抓取（实测会通过 `xdg-open` 在用户真实桌面打开浏览器，前提：进程持有用户的 `DISPLAY`/`WAYLAND_DISPLAY`）。\n- 登录流程必须保活：OAuth 回调要 CLI 进程还活着才能写回凭据；用 `setsid nohup` 或不退出终端。\n- 区域错配时，在宿主给该 ACP agent 的 env 里带上正确区域变量（如 `CODEBUDDY_INTERNET_ENVIRONMENT=internal`）并重启子进程。\n\nBenchmark gate: the step result states which login/env path was applied, the exact command(s)/env values, and that the host agent subprocess was restarted (or what remains to restart). Never claim login succeeded without the verification command output.\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the diagnosis and fix",
+          "prompt": "# Judge the diagnosis and fix\n\nRouting gate: consume the evidence from `logs`, `probe`, `credentials` and `repair`. Decide whether the diagnosis and fix are accepted.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the layer was located from the host log with quoted lines, the probe gave raw `authMethods` and `session/new` evidence, credentials/region were checked, the fix matches the diagnosed layer (login/env token + host subprocess restart), and the login result was verified (`status` shows an account, or probe `session/new` succeeds).\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete evidence per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Diagnosis accepted?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks",
+          "prompt": "# Close the failed checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (read the correct host log path; run the probe with the right package/version; capture TTY output with `pty_capture.py`; inspect the right data directory for the region; restart the host agent subprocess; verify login with `status` or a fresh probe). Hand the updated evidence back to `check`.\n\n不要凭现象猜，也不要为了让检查通过而编造证据；如果某项确实无法完成，明确说明并让 `check` 返回 false。\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed commands/outputs in the step result.\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the diagnosis report",
+          "prompt": "# Deliver the diagnosis report\n\nRouting gate: use the verified evidence from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- 结论先行：失败层（L1/L2/L3）与根因（未登录 / 区域错配 / 启动失败 / 协议错误），附宿主日志原始行；\n- ACP 探针的 `authMethods` 与 `session/new` 结果（立即 `-32000 Authentication required` 还是永不返回）；\n- agent 数据目录凭据检查结果与 IDE/CLI 凭据不共享的提醒；\n- 已执行的修复命令或 env 设置、宿主子进程重启方式、登录成果验证输出；\n- 未解决项与下一步。\n\nBenchmark gate: every claim maps to a command output or log line from this run; the layer and root cause are stated; the host subprocess restart is addressed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2460,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted result in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the evidence collected, and what would be required to close them — never present an unverified login as fixed.\n\nBenchmark gate: every statement maps to a log line, probe output or command output from this run; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "logs"
+      },
+      {
+        "id": "e02",
+        "source": "logs",
+        "target": "probe"
+      },
+      {
+        "id": "e03",
+        "source": "probe",
+        "target": "credentials"
+      },
+      {
+        "id": "e04",
+        "source": "credentials",
+        "target": "repair"
+      },
+      {
+        "id": "e05",
+        "source": "repair",
+        "target": "check"
+      },
+      {
+        "id": "e06",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e08",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e09",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e10",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-acp-agent-auth-diagnosis",
+    "name": "DSF-ACP Agent Auth Diagnosis",
+    "description": "Diagnose ACP subagent connection failures in editors and IDEs: use host logs and an ACP JSON-RPC probe to separate startup, protocol, and authentication layers, then apply and verify a login or environment-token fix.",
+    "skillName": "dsf-acp-agent-auth-diagnosis",
+    "skillDisplayName": "DSF-ACP Agent Auth Diagnosis",
+    "skillDescription": "Diagnose ACP subagent connection failures in editors and IDEs: use host logs and an ACP JSON-RPC probe to separate startup, protocol, and authentication layers, then apply and verify a login or environment-token fix."
+  }
+}

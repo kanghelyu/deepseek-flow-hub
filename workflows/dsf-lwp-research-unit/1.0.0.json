@@ -1,0 +1,203 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-lwp-research-unit",
+  "name": "DSF-LWP Research Unit",
+  "version": "1.0.0",
+  "description": "Enter the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, load the canonical LWP protocol, and pass four pre-flight checks before dispatch.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "research",
+  "tags": [
+    "research",
+    "lwp",
+    "criterion",
+    "dispatch"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-LWP Research Unit\n\nEnter the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, load the canonical LWP protocol, and pass four pre-flight checks before dispatch.\n\n## Overview\n\nPointer to the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, then load the canonical dsf-lwp-protocol. Triggers: 轻量科研单元, LWP, 冻结判据, producer/attacker, 独立攻击者, 假判决. Hard rules: criterion -> sha256 -> STATE -> dispatch; no number without a command; verify the artefact, not the report.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Load the canonical LWP protocol** — `agent`\n3. **Run the four pre-flight checks on the criterion** — `agent`\n4. **Judge pre-flight readiness** — `agent`\n5. **Pre-flight passed?** — `condition`\n6. **Close the failed pre-flight checks** — `agent`\n7. **Deliver the pointer and frozen criterion** — `agent`\n8. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<dsf-lwp-protocol-root>` — the document root of the installed DSF-LWP Protocol workflow (from the Hub it is installed as `hub--dsf-lwp-protocol`).\n- `<optional-workbuddy-lwp-expert>` — optional WorkBuddy LWP expert agents directory; only needed when using that external WorkBuddy integration.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "A lightweight research unit is accepted only when its criterion is frozen (sha256 + STATE before dispatch), the canonical protocol is loaded rather than re-derived, the four pre-flight checks are answered with evidence, and every number or claim in the result is backed by an artefact the lead actually read.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "load-canonical": "02-load-the-canonical-lwp-protocol/STEP.md",
+      "preflight": "03-run-the-four-pre-flight-checks-on-the-criterion/STEP.md",
+      "check": "04-judge-pre-flight-readiness/STEP.md",
+      "gate": "05-pre-flight-passed/STEP.md",
+      "fix": "06-close-the-failed-pre-flight-checks/STEP.md",
+      "deliver": "07-deliver-the-pointer-and-frozen-criterion/STEP.md",
+      "output": "08-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-LWP Research Unit\n\nPointer skill for the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, then load the canonical `dsf-lwp-protocol`. Triggers: 轻量科研单元, LWP, 冻结判据, 判据先于 claim, producer/attacker, 独立攻击者, 非咬合的兄弟, 假判决.\n\n## Use this when\n\nA research question has a criterion short enough to check by reading, and the requester needs the freeze-before-claim discipline without selecting the expert, or needs the protocol text quickly. This skill is deliberately short and is **not** the protocol: the canonical protocol lives in the `dsf-lwp-protocol` workflow root (`<dsf-lwp-protocol-root>\\`). Load that instead of re-deriving the protocol here. For the multi-role team, select 轻量科研单元 in the expert centre.\n\n## Route\n\nInput → load-canonical (route: run a unit / quick protocol text / team mode) → preflight (the four pre-flight checks + verify the artefact, not the report) → check (JSON Boolean verdict) → gate. True goes to deliver → output; false goes to fix → back to check (bounded retry, up to 3). Every reached step runs once; a retry only re-runs `check` and `fix`.\n\n## Hard laws\n\n1. **Order**: criterion → `sha256` → `STATE` → dispatch. A `STATE` written after the members start is not a freeze.\n2. **No number in prose that a command did not print**, and every number in the result carries the command beside it.\n3. **Validate any instrument that maximises over a continuous space against a case with a known exact answer** — a control that passes on a broken evaluation is the worst outcome available.\n4. **`PARTIAL` is not a failure to hide**: name the item that was not discharged, and say what `SOLVED` would have required.\n5. **Verify the artefact, not the report**: a member's receipt can record an edit that is not in the file; a pinned `sha256` can be superseded mid-flight. Read the file, print the hash, run the count.\n6. Before freezing, answer the four pre-flight checks (grep the project's assessment files including table rows; label each candidate constraint internal or imported and fix which counts as imposed; make any closure claim falsifiable; require a control near the frontier and require restatement to be marked).\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-be0205f5-fdef-4349-9cf6-25c10557fa23`\n- Format version: `1`\n- Nodes: 8\n\n## RSI\n\n- Benchmark gate: A lightweight research unit is accepted only when its criterion is frozen (sha256 + STATE before dispatch), the canonical protocol is loaded rather than re-derived, the four pre-flight checks are answered with evidence, and every number or claim in the result is backed by an artefact the lead actually read.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Load the canonical LWP protocol](02-load-the-canonical-lwp-protocol/STEP.md) `load-canonical` (agent) · from Input\n3. [Run the four pre-flight checks on the criterion](03-run-the-four-pre-flight-checks-on-the-criterion/STEP.md) `preflight` (agent) · from Load the canonical LWP protocol\n4. [Judge pre-flight readiness](04-judge-pre-flight-readiness/STEP.md) `check` (agent) · from Run the four pre-flight checks on the criterion\n5. [Pre-flight passed?](05-pre-flight-passed/STEP.md) `gate` (condition:ifElse) · from Judge pre-flight readiness\n6. [Close the failed pre-flight checks](06-close-the-failed-pre-flight-checks/STEP.md) `fix` (agent) · from Pre-flight passed?\n7. [Deliver the pointer and frozen criterion](07-deliver-the-pointer-and-frozen-criterion/STEP.md) `deliver` (agent) · from Pre-flight passed?\n8. [Output](08-output/STEP.md) `output` (output) · from Deliver the pointer and frozen criterion\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed pre-flight checks -> Judge pre-flight readiness** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Pre-flight passed?** · `ifElse` · `A` · inputs: Judge pre-flight readiness [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nPassed only when the canonical protocol was actually loaded, the criterion satisfies all four pre-flight checks with evidence, the artefact-not-report verification is recorded (file read, hash printed, count run), and any `PARTIAL`/unresolved item is disclosed. A run that cannot load the canonical protocol reports the missing path instead of fabricating protocol text.\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.\n\n## Path placeholders\n\nThis package never assumes a particular username, drive, or checkout path. Resolve these placeholders for your own machine before running the workflow:\n\n- `<dsf-lwp-protocol-root>` — the document root of the installed DSF-LWP Protocol workflow (from the Hub it is installed as `hub--dsf-lwp-protocol`).\n",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect the requester's research question (or the exact protocol text they want), the project folder and any supplied assessment/status files; hand them to `load-canonical`.\n\nBenchmark gate: the request names a concrete question or an explicit request for protocol text, and the project folder (or \"none\") is stated. If the request is not about a reading-checkable research criterion, say so and stop rather than forcing this workflow."
+        }
+      },
+      {
+        "id": "load-canonical",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Load the canonical LWP protocol",
+          "prompt": "> **Path placeholders used in this step:** `<dsf-lwp-protocol-root>` = the document root of the installed DSF-LWP Protocol workflow (from the Hub it is installed as `hub--dsf-lwp-protocol`); `<optional-workbuddy-lwp-expert>` = optional WorkBuddy LWP expert agents directory; only needed when using that external WorkBuddy integration.\n\n# Load the canonical LWP protocol\n\nRouting gate: consume the request from Input. This skill is deliberately a pointer, not the protocol: the protocol lives in one expert package so agents, templates and references stay in one place. Load the canonical text instead of re-deriving it here.\n\n## Where the canonical material lives\n\nIn DeepSeek Flow the protocol is the DSF skill `dsf-lwp-protocol` (workflow root `<dsf-lwp-protocol-root>\\`). Call `flow_use` with skill `dsf-lwp-protocol` (or read that root's `WORKFLOW.md` / `SKILL.md`) before giving any protocol guidance. If the skill is not available, the expert package path is:\n\n    ${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}/plugins/marketplaces/my-experts/plugins/lwp-research-unit/\n\n| what you need | file (under that package, or the dsf-lwp-protocol root) |\n|---|---|\n| the protocol itself (admission, record contract, disciplines, closing) | `skills/lwp-protocol/SKILL.md` / dsf-lwp-protocol WORKFLOW.md |\n| the shape and what it drops versus a heavy apparatus | `skills/lwp-protocol/references/process-spec.md` / `references/process-spec.md` |\n| four-way attribution + the catalogue of observed instrument errors | `skills/lwp-protocol/references/defect-taxonomy.md` / `references/defect-taxonomy.md` |\n| terminal states, how to write `PARTIAL`, defective-criterion handling | `skills/lwp-protocol/references/adjudication.md` / `references/adjudication.md` |\n| one complete worked run with all its numbers | `skills/lwp-protocol/references/worked-example.md` / `references/worked-example.md` |\n| templates: `Q.md` `R.md` `A.md` `STATE` `DISPATCH-BRIEF.md` | `skills/lwp-protocol/templates/` / `templates/` |\n| roles: 判据主裁 / 结论产出人 / 独立攻击者 | `agents/lwp-research-unit-team-lead.md`, `agents/lwp-producer.md`, `agents/lwp-attacker.md` (expert package `<optional-workbuddy-lwp-expert>/agents\\`) |\n\n**To use it as a team**, select 轻量科研单元 in the expert centre rather than hand-rolling the two roles here: the expert package carries the collaboration rules and the member prompts.\n\n## The four things worth remembering without opening anything\n\n1. **Order**: criterion → `sha256` → `STATE` → dispatch. A `STATE` written after the members start is not a freeze.\n2. **No number in prose that a command did not print**, and every number in the result carries the command beside it.\n3. **Validate any instrument that maximises over a continuous space against a case with a known exact answer** — a control that passes on a broken evaluation is the worst outcome available.\n4. **`PARTIAL` is not a failure to hide**: name the item that was not discharged, and say what `SOLVED` would have required.\n\n## Handoff\n\nState which route the request takes and hand to `preflight`:\n- **run a unit**: a research question has a criterion short enough to check by reading, and the requester wants the LWP discipline applied (freeze-before-claim). The canonical protocol (dsf-lwp-protocol) is the operative procedure for the rest of the run.\n- **quick protocol text**: the requester only needs the protocol/definitions; answer from the canonical text after the preflight checks, without starting a unit.\n- **team mode**: the requester wants the multi-role team; point to the expert centre selection above.\n\nBenchmark gate: the canonical protocol text was actually loaded (state the path/skill), and the handoff names one of the three routes. Never fabricate protocol content from memory when the canonical text could not be read; report the missing path instead."
+        }
+      },
+      {
+        "id": "preflight",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Run the four pre-flight checks on the criterion",
+          "prompt": "# Run the four pre-flight checks on the criterion\n\nRouting gate: use the route, request and criterion draft (if any) from `load-canonical`. Answer each check below with evidence; when the request is only for protocol text, apply the checks as a short checklist of what the frozen criterion must satisfy and mark non-applicable items explicitly. Hand the answers and the criterion draft to `check`.\n\nBefore you freeze a criterion — four pre-flight checks. Each of these was paid for by one 15-hour window, on two units that looked well-formed when they were frozen. They are cheap here and expensive later.\n\n1. **Grep for the question before writing it.** Search the project's own assessment files for the question's own vocabulary — **including text inside table rows**. A phrase sitting in a `| … |` cell is invisible to a pattern that expects a fixed run of characters on either side, and a question already closed in such a cell costs a whole unit and reads as new work. *(Cost: a unit re-asked a question an earlier audit had already answered `NOT-A-DEFECT`, and the lead's reconnaissance missed it inside a markdown table.)*\n2. **Say whether each candidate constraint is internal or imported.** When the question is *\"does `X` force `Y`?\"*, the criterion must label every candidate *derivable from the project's own definitions* or *carried by a citation*, **and must fix which of the two counts as imposed — before any verdict.** Otherwise the producer and the attacker can both be right on the same text. *(Cost: the producer called one constraint an external import; the attacker read the same sentence as internal and argued the answer flipped to the larger result. The criterion, not the mathematics, was the gap.)*\n3. **Make the closure claim falsifiable.** If the criterion asks for an enumeration to be exhaustive, it must say what would falsify that. Without it, a candidate is excluded by *redescription* rather than by failing the test, and the closure cannot fail.\n4. **Require a control near the frontier, and require restatement to be marked.** A control trivially far from the bound proves nothing; and a criterion that never asks whether a step is **new** or a **restatement of a landed carrier** will report the latter as an increment. *(Cost: a whole-manifold result that was substantially a restatement of an existing kernel theorem, unpackaged, and only the attacker said so.)*\n\n**And one that is not about the criterion at all: verify the artefact, not the report.** A member's receipt can record an edit as applied when the file does not contain it; a pinned `sha256` can be superseded by another writer mid-flight. Read the file, print the hash, run the count — the same discipline the criterion demands of the members applies to the lead.\n\nAlso check the ordering rule before handing off: criterion → `sha256` → `STATE` → dispatch, with the STATE written before any member starts.\n\nBenchmark gate: each of the four checks is answered with a concrete finding (question/grep result, internal-vs-imported labelling, falsifier for any closure claim, near-frontier control + restatement marking), the artefact-not-report verification is recorded (file read, hash printed, count run), and any gap is named as a gap rather than silently patched. State the evidence paths in the step result."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge pre-flight readiness",
+          "prompt": "# Judge pre-flight readiness\n\nRouting gate: consume `preflight`'s answers and evidence. Decide whether the criterion is ready to freeze (or, for a protocol-text request, whether the answer can be delivered under the canonical protocol's own rules).\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if all four pre-flight checks have evidence-backed answers, the artefact-not-report verification is recorded, and the ordering rule (criterion → sha256 → STATE → dispatch) can be honoured. Any missing check, unanswered internal/imported label, unfalsifiable closure claim, missing control or unverified artefact makes it false. A `PARTIAL` or open item must be named, not hidden.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and at least one concrete evidence reference per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Pre-flight passed?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed pre-flight checks",
+          "prompt": "# Close the failed pre-flight checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item with a concrete action (search the assessment files including table rows, label constraints internal/imported and fix which counts as imposed, write the falsifier, add a near-frontier control and restatement marking, re-read the artefact and print the hash/count). Hand the updated criterion and evidence back to `check`.\n\nDo not weaken the criterion to make it pass; if an item cannot be discharged, say so explicitly and let `check` return false. Do not start any member before the criterion is frozen.\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason and what would be required to close it. State the changed files/commands in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the pointer and frozen criterion",
+          "prompt": "# Deliver the pointer and frozen criterion\n\nRouting gate: use the verified criterion/preflight evidence from `check` (passed branch). Compose the final answer.\n\nDeliver, in the requester's language:\n- the route taken (run a unit / quick protocol text / team mode) and the canonical protocol location actually loaded (`dsf-lwp-protocol` root and the files read);\n- the criterion, frozen in the required order: criterion → `sha256` → `STATE` → dispatch — with the hash printed by a command and the STATE path; do not claim a freeze that did not happen;\n- the four pre-flight findings with evidence, and the artefact-not-report verification (file read, hash, count);\n- any `PARTIAL`/unresolved item and what `SOLVED` would have required;\n- for a unit run, the next step under the canonical protocol (producer/attacker dispatch) and the role files for team mode.\n\nBenchmark gate: every claim maps to a loaded canonical file or a command output from this run; no number appears in prose without the command beside it; nothing is presented as frozen unless sha256 and STATE exist before dispatch. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted result in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved pre-flight checks, evidence, and what `SOLVED`/freezing would require — do not present an unfrozen criterion as frozen.\n\nBenchmark gate: every statement maps to a loaded canonical document or an artefact/gate output from this run; the canonical protocol source is named; any unresolved item is disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "load-canonical"
+      },
+      {
+        "id": "e02",
+        "source": "load-canonical",
+        "target": "preflight"
+      },
+      {
+        "id": "e03",
+        "source": "preflight",
+        "target": "check"
+      },
+      {
+        "id": "e04",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e05",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e06",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e07",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e08",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-lwp-research-unit",
+    "name": "DSF-LWP Research Unit",
+    "description": "Enter the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, load the canonical LWP protocol, and pass four pre-flight checks before dispatch.",
+    "skillName": "dsf-lwp-research-unit",
+    "skillDisplayName": "DSF-LWP Research Unit",
+    "skillDescription": "Enter the lightweight research unit (LWP): freeze a reading-checkable criterion before any claim, load the canonical LWP protocol, and pass four pre-flight checks before dispatch."
+  }
+}

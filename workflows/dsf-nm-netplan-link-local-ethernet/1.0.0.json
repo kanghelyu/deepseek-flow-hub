@@ -1,0 +1,240 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-nm-netplan-link-local-ethernet",
+  "name": "DSF-NM Netplan Link-Local Ethernet",
+  "version": "1.0.0",
+  "description": "Diagnose and fix Ubuntu netplan + NetworkManager Ethernet showing a question mark or 169.254.x.x: collect the five-step evidence chain, repair the netplan source, apply, and verify connectivity.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "engineering",
+  "tags": [
+    "linux",
+    "ubuntu",
+    "netplan",
+    "network",
+    "networkmanager"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-NM Netplan Link-Local Ethernet\n\nDiagnose and fix Ubuntu netplan + NetworkManager Ethernet showing a question mark or 169.254.x.x: collect the five-step evidence chain, repair the netplan source, apply, and verify connectivity.\n\n## Overview\n\n诊断并修复 Linux（Ubuntu 24.04+/26.04，netplan + NetworkManager）上有线网卡显示问号图标/已连接但无法上网/自动拿到 169.254.x.x：五步证据链、netplan 源文件层修法与 netplan apply 带掉 Wi-Fi 的踩坑。Triggers: 有线网问号, link-local, 169.254, nmcli 已连接没有 IP. Hard rules: 照证据链先取证；改 netplan 源文件不只 nmcli；apply 后补 up Wi-Fi。\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Collect the five-step evidence chain** — `agent`\n3. **Locate the netplan source root cause** — `agent`\n4. **Edit netplan source, generate and apply** — `agent`\n5. **Verify connectivity after apply** — `agent`\n6. **Judge the fix** — `agent`\n7. **Fix verified?** — `condition`\n8. **Close the failed checks** — `agent`\n9. **Deliver the fix report** — `agent`\n10. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "修复被接受必须满足：五步证据链每步都打印出数字/原始输出（169.254 地址、多个 profile 抢同一网卡、坏 profile 的 ipv4.method=link-local、运行期 keyfile、链路 Link detected: yes），定位到 /etc/netplan 源文件根因，改源文件并 netplan generate 校验、netplan apply，apply 后补 up Wi-Fi，最后 ip/route/ping/getent 验收通过。",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "evidence": "02-collect-the-five-step-evidence-chain/STEP.md",
+      "locate": "03-locate-the-netplan-source-root-cause/STEP.md",
+      "repair": "04-edit-netplan-source-generate-and-apply/STEP.md",
+      "verify": "05-verify-connectivity-after-apply/STEP.md",
+      "check": "06-judge-the-fix/STEP.md",
+      "gate": "07-fix-verified/STEP.md",
+      "fix": "08-close-the-failed-checks/STEP.md",
+      "deliver": "09-deliver-the-fix-report/STEP.md",
+      "output": "10-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-NM Netplan Link-Local Ethernet\n\n诊断并修复 Linux（Ubuntu 24.04+/26.04，netplan + NetworkManager 集成）上「有线网卡显示问号图标 / 已连接但无法上网 / 自动拿到 169.254.x.x」的问题。适用于「有线网总是出现问号然后连不上」「插网线没网但 Wi-Fi 正常」「nmcli 显示已连接却没有 IP」。含五步证据链（link-local 地址 → 两个 profile 抢同一张网卡 → keyfile 里 ipv4.method=link-local → netplan 里缺 dhcp4 → autoconnect 平局取最近激活），以及 netplan 源文件层的正确修法与 `netplan apply` 会带掉 Wi-Fi 的踩坑。\n\n## Use this when\n\n有线网卡显示 `?` 问号图标、已连接却无法上网、自动拿到 169.254.x.x，或插网线没网但 Wi-Fi 正常；`nmcli` 显示已连接却没有 IP。核心判断：有线网「问号图标」= `ipv4.method=link-local`，几乎从不真是硬件问题。GNOME 网络图标 `?` 的确切含义：**接口有链路、但拿不到可用 IP/网关/DNS**。有线网卡上绝大多数情况是 NetworkManager 在跑一条 `ipv4.method=link-local` 的连接 —— 它只做 IPv4 链路本地（169.254.0.0/16），**根本不发 DHCP 请求**，所以 18ms 就\"激活成功\"，然后永远没网。链路本身（网线、交换机口、PHY）通常完全正常。\n\n## Route\n\nInput → evidence（五步证据链）→ locate（netplan 源文件根因）→ repair（备份、改源文件、netplan generate、apply、补 up Wi-Fi）→ verify（ip/route/ping/DNS 三层验收）→ check（JSON Boolean）→ gate。True → deliver → output；false → fix → 回到 check（有界重试，最多 3 次）。每个到达的步骤执行一次；重试只重跑 `check` 与 `fix`。\n\n## Hard laws\n\n1. 五步证据链照顺序跑，每步都要能打印出数字：① `ip -br addr; ip route`（169.254.x.x = link-local）；② `nmcli device status` 与 `nmcli -f NAME,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY,ACTIVE connection show`（多个 profile 抢一张网卡）；③ `nmcli connection show <坏profile> | grep -E '^ipv4\\.method:|^ipv6\\.method:|^connection\\.autoconnect:'`；④ `sudo cat /run/NetworkManager/system-connections/*.nmconnection | grep -E '^id=|^\\[ipv4\\]|^method=|interface-name'` 与 `journalctl -u NetworkManager -b | grep <iface>`；⑤ `sudo ethtool <iface> | grep -E 'Speed|Duplex|Link detected'`（期望 `Link detected: yes`）与 `sudo dmesg | grep -i <driver>`。\n2. 为什么\"总是\"出现：NM 在同一张网卡的多条 autoconnect profile 之间先比 `autoconnect-priority`，**平局时取\"最近一次成功激活\"的那条**；手动选中过坏 profile 后它的 timestamp 反超好 profile → 每次插线/重启都自动选它 → 自我强化循环。\n3. netplan 是源：`/etc/netplan/*.yaml`（`/etc/NetworkManager/system-connections/` 可能是空的，运行期 keyfile 在 `/run/NetworkManager/system-connections/`）。netplan 对接口没写 `dhcp4` 也没写静态地址时生成 `ipv4.method=link-local`；典型触发是同一个网卡被两个 yaml 都声明过而两处都漏了 `dhcp4`（`sudo grep -r . /etc/netplan/`，注意 `00-installer-config.yaml`）。连接名 `netplan-<接口名>` 是默认命名，两个文件声明同一接口会合并成同一条。\n4. 修法：先 `sudo cp -a /etc/netplan/. ~/netplan-backup-$(date +%F-%H%M)/`；给根因文件该接口补 `dhcp4: true`；在 `90-NM-<uuid>.yaml` 的 `networkmanager.passthrough` 下加 `connection.autoconnect: \"false\"`；`sudo netplan generate && sudo cat /run/NetworkManager/system-connections/<id>.nmconnection` 期望 `[ipv4] method=auto` + `autoconnect=false`；`sudo netplan apply`；`nmcli connection up <好profile>`；`ip -br addr; ip route; ping -c2 <网关>; timeout 5 getent hosts www.baidu.com`。只改目标 profile、两个都设成可用（一个 DHCP 主力 + 一个 autoconnect=false 的备用）比删文件更稳，也不会被 netplan 重新生成时打回原形。\n5. **`netplan apply` 会把 Wi-Fi 也带掉一次**（实测 `wlp131s0` 变成「已断开」）；纯远程（RDP）会话下这等于短暂断连。apply 之后必须补一条 `nmcli connection up <SSID>`，并立刻验证网关/公网/DNS 三层。\n6. **不要只用 `nmcli connection modify` 修**：netplan 是源，`netplan apply`/重启会覆盖它；nmcli 改动可能落到 `/etc/NetworkManager/system-connections/`，与 netplan 生成的 `/run/...` 同 UUID 同 ID 形成重复 keyfile。改完确认 `ls /etc/NetworkManager/system-connections/` 为空。\n7. **先看 `NoNewPrivs` 再判断能不能 sudo**：被沙箱包住的会话里 `sudo` 一律 \"no new privileges\"。`grep NoNewPrivs /proc/self/status` 是 0 才继续。\n8. 排除法要留证：同一张网卡、同一个交换机口，好 profile 能拿到 DHCP 租约，就**不可能是**网线/网口/802.1X/交换机问题——别去折腾硬件。\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-c7724ebf-0b86-4645-ad9d-03d3e7a686db`\n- Format version: `1`\n- Nodes: 10\n\n## RSI\n\n- Benchmark gate: 修复被接受必须满足：五步证据链每步都打印出数字/原始输出（169.254 地址、多个 profile 抢同一网卡、坏 profile 的 ipv4.method=link-local、运行期 keyfile、链路 Link detected: yes），定位到 /etc/netplan 源文件根因，改源文件并 netplan generate 校验、netplan apply，apply 后补 up Wi-Fi，最后 ip/route/ping/getent 验收通过。\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Collect the five-step evidence chain](02-collect-the-five-step-evidence-chain/STEP.md) `evidence` (agent) · from Input\n3. [Locate the netplan source root cause](03-locate-the-netplan-source-root-cause/STEP.md) `locate` (agent) · from Collect the five-step evidence chain\n4. [Edit netplan source, generate and apply](04-edit-netplan-source-generate-and-apply/STEP.md) `repair` (agent) · from Locate the netplan source root cause\n5. [Verify connectivity after apply](05-verify-connectivity-after-apply/STEP.md) `verify` (agent) · from Edit netplan source, generate and apply\n6. [Judge the fix](06-judge-the-fix/STEP.md) `check` (agent) · from Verify connectivity after apply\n7. [Fix verified?](07-fix-verified/STEP.md) `gate` (condition:ifElse) · from Judge the fix\n8. [Close the failed checks](08-close-the-failed-checks/STEP.md) `fix` (agent) · from Fix verified?\n9. [Deliver the fix report](09-deliver-the-fix-report/STEP.md) `deliver` (agent) · from Fix verified?\n10. [Output](10-output/STEP.md) `output` (output) · from Deliver the fix report\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks -> Judge the fix** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Fix verified?** · `ifElse` · `A` · inputs: Judge the fix [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\n通过条件：五步证据链每步都打印出数字/原始输出；定位到 `/etc/netplan` 源文件根因；改源文件并 `netplan generate` 校验（`method=auto` + `autoconnect=false`）；`netplan apply`；apply 后补 up Wi-Fi；`ip -br addr`、`ip route`、ping 网关、`getent hosts` DNS 验收通过。失败路径如实报告未通过的检查与证据。\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect the interface name (e.g. `enp…`/`eth…`), the symptom (有线网卡显示问号图标 / 已连接但无法上网 / 自动拿到 169.254.x.x / 插网线没网但 Wi-Fi 正常 / nmcli 显示已连接却没有 IP), the distro (Ubuntu 24.04+/26.04, netplan + NetworkManager integration), and whether this is an RDP/SSH remote session (because `netplan apply` may drop Wi-Fi). Hand them to `evidence`.\n\nBenchmark gate: interface name, symptom and distro are stated. Before any sudo command, check `grep NoNewPrivs /proc/self/status` — it must be 0; if not, report that sudo is impossible from this sandboxed session instead of proceeding."
+        }
+      },
+      {
+        "id": "evidence",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Collect the five-step evidence chain",
+          "prompt": "# Collect the five-step evidence chain\n\nRouting gate: consume interface/symptom from Input. Run all five evidence steps in order and print the raw outputs; hand them to `locate`.\n\n## 五步证据链（照顺序跑，每步都要能打印出数字）\n\n```bash\n# 1. 看地址：出现 169.254.x.x = link-local，DHCP 没成功（或压根没发）\nip -br addr; ip route\n\n# 2. 看同一张网卡上挂了几个 profile —— 关键！多个 profile 抢一张网卡是混乱之源\nnmcli device status\nnmcli -f NAME,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY,ACTIVE connection show\n\n# 3. 看\"坏\" profile 的 ipv4.method（link-local 就是凶手）\nnmcli connection show <坏profile> | grep -E '^ipv4\\.method:|^ipv6\\.method:|^connection\\.autoconnect:'\n\n# 4. 看运行期 keyfile —— 最硬的证据，同时看谁是好的\nsudo cat /run/NetworkManager/system-connections/*.nmconnection | grep -E '^id=|^\\[ipv4\\]|^method=|interface-name'\n# 也可 journalctl -u NetworkManager -b | grep <iface>：\n#   好 profile: \"dhcp4 (if): state changed new lease, address=...\"\n#   坏 profile: 从 config 到 activated 只花十几毫秒、前面**没有** dhcp4 transaction 行\n\n# 5. 确认链路/驱动没问题（用来排除硬件，别跳过）\nsudo ethtool <iface> | grep -E 'Speed|Duplex|Link detected'   # 期望 Link detected: yes\nsudo dmesg | grep -i <driver>                                  # 找 Link is Up / Down 抖动\n```\n\n## 为什么\"总是\"出现\n\nNM 在同一张网卡的多条 autoconnect profile 之间，先比 `autoconnect-priority`，**平局时取\"最近一次成功激活\"的那条**。一旦你有一次手动选中了坏 profile，它的 timestamp 就反超好 profile，之后每次插线/重启 NM 都自动选它 → 问号 → 自我强化的循环。\n\nBenchmark gate: all five steps were run and their raw output recorded (addresses, profile list, bad profile's ipv4.method, runtime keyfile lines, Link detected). If `grep NoNewPrivs /proc/self/status` is not 0, sudo will fail with \"no new privileges\" — report that and stop instead of guessing."
+        }
+      },
+      {
+        "id": "locate",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Locate the netplan source root cause",
+          "prompt": "# Locate the netplan source root cause\n\nRouting gate: consume the evidence chain from `evidence`. Find the netplan source files that generate the link-local profile; hand the file paths, interface stanzas and generated keyfile evidence to `repair`.\n\n## 根因定位：netplan 侧\n\nUbuntu 24.04+ 的 netplan + NM 集成下，**连接的源头是 `/etc/netplan/*.yaml`**（`/etc/NetworkManager/system-connections/` 可能是空的，运行期 keyfile 在 `/run/NetworkManager/system-connections/`，由 netplan 在启动时生成）。\n\nnetplan 对某个接口**没写 `dhcp4` 也没写静态地址**时，生成的 NM profile 就是 `ipv4.method=link-local`。典型触发：同一个网卡被两个 yaml 都声明过而两处都漏了 `dhcp4`：\n\n```bash\nsudo grep -r . /etc/netplan/          # 注意 00-installer-config.yaml 也常声明这张网卡\n```\n\n连接名 `netplan-<接口名>` 是 netplan 的默认命名，所以两个文件声明同一接口会合并成同一条。\n\nBenchmark gate: the step result names every `/etc/netplan/*.yaml` file declaring the interface, quotes the interface stanza(s), and identifies which stanza lacks `dhcp4`/static address (the link-local source) and which file holds the `90-NM-<uuid>.yaml` passthrough connection. State the generated keyfile evidence (method=link-local / auto)."
+        }
+      },
+      {
+        "id": "repair",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Edit netplan source, generate and apply",
+          "prompt": "# Edit netplan source, generate and apply\n\nRouting gate: consume the netplan file paths and stanzas from `locate`. Back up, edit the source files, validate with `netplan generate`, then apply; hand commands/outputs to `verify`.\n\n## 修法（改 netplan 源文件，别只 nmcli）\n\n```bash\n# 备份\nsudo cp -a /etc/netplan/. ~/netplan-backup-$(date +%F-%H%M)/\n\n# 1) 给根因文件补 dhcp4（治本：不再生成 link-local）\n#    /etc/netplan/00-installer-config.yaml 的该接口下加 dhcp4: true\n# 2) 让这条兜底连接不再自动抢占\n#    /etc/netplan/90-NM-<uuid>.yaml 的 networkmanager.passthrough 下加：\n#        connection.autoconnect: \"false\"\n# 3) 校验（这一步只写 /run keyfile，不会动网络，安全）\nsudo netplan generate && sudo cat /run/NetworkManager/system-connections/<id>.nmconnection\n#    期望看到：[ipv4] method=auto  +  autoconnect=false\n# 4) 应用\nsudo netplan apply\n# 5) 拉起好 profile 并验收\nnmcli connection up <好profile>\nip -br addr; ip route; ping -c2 <网关>; timeout 5 getent hosts www.baidu.com\n```\n\n只改目标 profile、两个都设成可用（一个 DHCP 主力 + 一个 autoconnect=false 的备用）比删文件更稳，也不会被 netplan 重新生成时打回原形。\n\n## 踩坑（实测）\n\n1. **`netplan apply` 会把 Wi-Fi 也带掉一次**：实测执行后 `wlp131s0` 变成「已断开」。纯远程（RDP）会话下这等于短暂断连。apply 之后必须补一条 `nmcli connection up <SSID>`，并立刻验证网关/公网/DNS 三层。\n2. **不要只用 `nmcli connection modify` 修**：netplan 是源，`netplan apply` / 重启会覆盖它；而且 nmcli 改动可能落到 `/etc/NetworkManager/system-connections/`，与 netplan 生成的 `/run/...` 同 UUID 同 ID 形成重复 keyfile。改完确认 `ls /etc/NetworkManager/system-connections/` 为空。\n3. **先看 `NoNewPrivs` 再判断能不能 sudo**：被沙箱包住的会话里 `sudo` 一律 \"no new privileges\"。`grep NoNewPrivs /proc/self/status` 是 0 才继续。\n4. 排除法要留证：同一张网卡、同一个交换机口，好 profile 能拿到 DHCP 租约，就**不可能是**网线/网口/802.1X/交换机问题——别去折腾硬件。\n\nBenchmark gate: backup path recorded; both source edits applied (dhcp4: true on the root-cause interface; `connection.autoconnect: \"false\"` in the passthrough fallback); `netplan generate` output shows `[ipv4] method=auto` and `autoconnect=false`; `netplan apply` ran; after apply the Wi-Fi connection was brought back up (`nmcli connection up <SSID>`) and `ls /etc/NetworkManager/system-connections/` was checked."
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Verify connectivity after apply",
+          "prompt": "# Verify connectivity after apply\n\nRouting gate: consume `repair`'s applied state. Verify the three layers and the good profile; hand the raw outputs to `check`.\n\nRun and record:\n```bash\nnmcli connection up <好profile>\nip -br addr; ip route\nping -c2 <网关>\ntimeout 5 getent hosts www.baidu.com\n```\n- Confirm the interface has a real DHCP address (not 169.254.x.x), a default route, a responding gateway and working DNS.\n- Confirm Wi-Fi is up again if it was affected by `netplan apply` (`nmcli connection up <SSID>`).\n- Confirm the good profile is the active one and the fallback is autoconnect=false.\n\nBenchmark gate: the step result includes the raw outputs of `ip -br addr`, `ip route`, the gateway ping, the DNS lookup, and the Wi-Fi state after apply; each layer (gateway / public / DNS) is explicitly pass/fail."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the fix",
+          "prompt": "# Judge the fix\n\nRouting gate: consume the evidence chain, netplan edits and verification outputs. Decide whether the fix is accepted.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the five-step evidence chain was collected, the netplan source root cause was identified and edited (not just nmcli), `netplan generate` showed `method=auto` + `autoconnect=false`, `netplan apply` ran, Wi-Fi was restored after apply, and `ip`/route/ping/DNS verification passed.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete command output per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Fix verified?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks",
+          "prompt": "# Close the failed checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (re-run a missing evidence step; add the missing `dhcp4: true` to the right yaml; set `connection.autoconnect: \"false\"` on the fallback; run `netplan generate` again; bring up the good profile; `nmcli connection up <SSID>` to restore Wi-Fi; remove any duplicate `/etc/NetworkManager/system-connections/` keyfile left by nmcli). Hand the updated evidence back to `check`.\n\n不要为了让检查通过而删文件或只改 nmcli；如果某项确实无法完成，明确说明并让 `check` 返回 false。\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed files/commands in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 2160,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the fix report",
+          "prompt": "# Deliver the fix report\n\nRouting gate: use the verified evidence from `check` (passed branch). Compose the final answer in the requester's language.\n\n交付话术 — 结论先行一句：**不是硬件问题，是 netplan 给这张网卡生成了一条 `link-local` 的兜底连接，系统选中了它 → 只有 169.254 地址 → 问号。** 再附上 `ip -br addr` 和 keyfile 两段原始输出当证据。\n\nDeliver:\n- the conclusion sentence above, with the actual interface/profile names;\n- the five-step evidence outputs (condensed but raw) and the netplan file edits made;\n- the verification outputs (address, route, ping, DNS, Wi-Fi state);\n- backup path and rollback notes.\n\nBenchmark gate: every claim maps to a command output from this run; the evidence quotes `ip -br addr` and keyfile lines; the fix touched the netplan source. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2460,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted result in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the evidence collected, and what would be required to close them — never present an unverified fix as working.\n\nBenchmark gate: every statement maps to a command output or artefact from this run; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "evidence"
+      },
+      {
+        "id": "e02",
+        "source": "evidence",
+        "target": "locate"
+      },
+      {
+        "id": "e03",
+        "source": "locate",
+        "target": "repair"
+      },
+      {
+        "id": "e04",
+        "source": "repair",
+        "target": "verify"
+      },
+      {
+        "id": "e05",
+        "source": "verify",
+        "target": "check"
+      },
+      {
+        "id": "e06",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e08",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e09",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e10",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-nm-netplan-link-local-ethernet",
+    "name": "DSF-NM Netplan Link-Local Ethernet",
+    "description": "Diagnose and fix Ubuntu netplan + NetworkManager Ethernet showing a question mark or 169.254.x.x: collect the five-step evidence chain, repair the netplan source, apply, and verify connectivity.",
+    "skillName": "dsf-nm-netplan-link-local-ethernet",
+    "skillDisplayName": "DSF-NM Netplan Link-Local Ethernet",
+    "skillDescription": "Diagnose and fix Ubuntu netplan + NetworkManager Ethernet showing a question mark or 169.254.x.x: collect the five-step evidence chain, repair the netplan source, apply, and verify connectivity."
+  }
+}

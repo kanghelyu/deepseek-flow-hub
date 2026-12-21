@@ -970,7 +970,9 @@ test("build-index --generated-at accepts a valid future timestamp and rejects ba
   assert.equal(nonCanonical.status, 1);
   assert.match(nonCanonical.stderr, /BUILD_TIMESTAMP_INVALID/);
 
-  const future = new Date(Date.parse(PACKAGE_AT) + 60 * 60 * 1000).toISOString();
+  // The catalog may contain releases newer than the original seed fixture,
+  // so choose a timestamp comfortably after the current catalog clock.
+  const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const valid = runCli(BUILD, ["--root", root, "--generated-at", future]);
   assert.equal(valid.status, 0, valid.stderr);
   const index = await readIndex(root);

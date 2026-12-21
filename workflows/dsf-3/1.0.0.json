@@ -1,0 +1,165 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-3",
+  "name": "DSF-同频门禁 · 上下文极简主义 等 3 条",
+  "version": "1.0.0",
+  "description": "把同频门禁、上下文极简主义等 3 条团队标准编译为可复核的 DSF 闭环：执行自检、独立复核、失败修正并重验，最多 3 轮反馈。",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "productivity",
+  "tags": [
+    "team-standards",
+    "verification",
+    "context"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-同频门禁 · 上下文极简主义 等 3 条\n\n把同频门禁、上下文极简主义等 3 条团队标准编译为可复核的 DSF 闭环：执行自检、独立复核、失败修正并重验，最多 3 轮反馈。\n\n## Overview\n\n由同频 Onboard Sync 从 kanghelyu/dsh-onboard-sync-standards@bb852c2 编译 · 门禁闭环 · 3 条标准 · 最多 3 轮反馈\n\n## Workflow at a glance\n\n1. **输入任务** — `input`\n2. **执行并自检** — `agent`\n3. **独立复核** — `agent`\n4. **复核通过？** — `condition`\n5. **修正未通过项** — `agent`\n6. **交付结果** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **输入任务**.\n- **Outputs:** **交付结果**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "zh",
+    "rsi": {
+      "benchmark": "Every hard gate in the workflow documents passes with verifiable evidence.",
+      "metric": "benchmark pass rate",
+      "loss": "1 - pass rate (lower is better)",
+      "target": 0
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-输入任务/STEP.md",
+      "execute": "02-执行并自检/STEP.md",
+      "verify": "03-独立复核/STEP.md",
+      "gate": "04-复核通过/STEP.md",
+      "fix": "05-修正未通过项/STEP.md",
+      "output": "06-交付结果/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# 同频门禁 · 上下文极简主义 等 3 条\n\n> 由同频 Onboard Sync 从 `kanghelyu/dsh-onboard-sync-standards@bb852c2` 编译 · 模式：门禁闭环 · 反馈上限：3 轮 · 生成 base rev `bb852c2`\n\n## 何时使用\n当任务需要按团队标准执行，并且要由独立复核者逐条核验、未通过时必须修正后重新复核时使用。DeepSeek Flow 负责编排、步骤文档与条件门求值；每一步由当前 Agent 按对应 STEP.md 执行。\n\n## 节点\n| # | 节点 | 作用 | 关键 KPI |\n|---|------|------|----------|\n| 1 | input | 接收用户任务、目标、范围与验收条件 | 输入完整、无臆造约束 |\n| 2 | execute | 按标准完成实现并自检，交回复核 | 每条标准有对应证据 |\n| 3 | verify | 独立逐条复核，写 verify-report.md 并输出 JSON 布尔值 | 失败项明确、证据可核查 |\n| 4 | gate | ifElse 条件门，按 verify 的布尔值分流 | 通过才进入 output |\n| 5 | fix | 只修正 verify-report.md 中的失败项，沿反馈边回到 verify | 不掩盖失败、不扩散改动 |\n| 6 | output | 汇总交付物、验证证据与残余风险 | 如实报告、可复核 |\n\n## 选入的团队标准\n| # | id | 标题 | 优先级 |\n|---|----|------|--------|\n| 1 | context-minimalism | 上下文极简主义 | 核心 |\n| 2 | secrets-and-repo-hygiene | 凭据与仓库卫生 | 核心 |\n| 3 | verify-before-delivery | 交付前先验证 | 核心 |\n\n## 规则摘要（完整正文用 onboard_get 读取）\n- [核心 · context-minimalism] 上下文极简主义：只把当前任务必需的规范放进上下文：常驻一句可执行规则，细节按需读取，不复制整篇文档、不堆叠重复提示。；检查点：先问“这一步真的需要吗”，再决定是否注入；长规范只放一句规则与检索入口，正文用工具按需展开；规范更新时替换当前渲染，不追加历史段落\n- [核心 · secrets-and-repo-hygiene] 凭据与仓库卫生：不把令牌、密钥、Cookie 或私有数据写进代码、提交、日志和截图；外部凭据只从环境变量或系统凭据读取。；检查点：提交前检查 git status 与完整 diff，确认没有敏感信息；日志与错误信息只保留可诊断的上下文，不打印凭据；推送后确认私有仓库可见性，不误设为公开\n- [核心 · verify-before-delivery] 交付前先验证：交付前运行与改动相关的验证，并把命令与结果作为完成依据；无法验证时明确说明原因与风险。；检查点：运行受影响测试、构建或端到端验证，并记录命令与结果；按验收清单逐项核对关键路径，而不只看主流程；未覆盖项写清原因、影响范围与下一步建议\n\n## 条件门与反馈环\n- 复核者最终只输出 JSON 布尔值 `true` / `false`；详细结论写入 `verify-report.md`。\n- 条件门 `gate` 是 `ifElse`：`true` 走 output，`false` 走 fix。复核者本身不直接写布尔值到门，必须由编排 Agent 调用 `flow_evaluate`：`id` 传本流程 id，`values` 传 `{\"verify\": true}` 或 `{\"verify\": false}`，沿返回的 `activeTargets` 继续（`output` 或 `fix`）。\n- `flow_evaluate` 只计算门禁，不执行 Agent 步骤；被激活的 fix / verify 需要按 STEP.md 继续执行。\n- 反馈边 `fix → verify` 最多 3 轮，退出条件：复核通过（verify 输出 true）。达到上限仍未通过时停止，并在 output / 给用户的说明中如实列出未通过项与已有证据。\n\n## 执行方式\n1. 用 `flow_use` 激活本工作流（或调用对应的 DSF Skill），阅读 WORKFLOW.md 与各节点 STEP.md。\n2. input → execute：确认任务，按标准实现并自检；需要完整规范时调用 `onboard_get`。\n3. verify：独立复核，写 verify-report.md，最终只输出 `true` 或 `false`。\n4. 调 `flow_evaluate`（`values: {\"verify\": <复核结果>}`）：得到 `output` 则交付；得到 `fix` 则进入修正节点。\n5. fix 按 verify-report.md 修复并交回 verify；重新复核 → 再次求值，直到通过或达到轮次上限。\n\n## 来源\n- 仓库：`kanghelyu/dsh-onboard-sync-standards@bb852c2`\n- 标准数：3 · 流程 id：`onboard-5ca5eea2`\n- 修改团队标准后，在「流程桥」重新生成并导入即可更新同一流程。",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "label": "输入任务",
+          "instructions": "接收用户任务、背景与验收条件，作为本流程的输入。\n若目标、范围或验收标准缺失，先向用户澄清；不要把未确认的假设写成事实。\n本次选入的团队标准：context-minimalism、secrets-and-repo-hygiene、verify-before-delivery。"
+        }
+      },
+      {
+        "id": "execute",
+        "kind": "agent",
+        "position": {
+          "x": 240,
+          "y": 0
+        },
+        "data": {
+          "label": "执行并自检",
+          "prompt": "# 执行任务\n\n按用户输入完成任务，并遵守下列团队标准（共 3 条，由同频 Onboard Sync 从团队规范仓库编译）。\n\n## 必须遵守的标准\n- [核心 · context-minimalism] 上下文极简主义：只把当前任务必需的规范放进上下文：常驻一句可执行规则，细节按需读取，不复制整篇文档、不堆叠重复提示。；检查点：先问“这一步真的需要吗”，再决定是否注入；长规范只放一句规则与检索入口，正文用工具按需展开；规范更新时替换当前渲染，不追加历史段落\n- [核心 · secrets-and-repo-hygiene] 凭据与仓库卫生：不把令牌、密钥、Cookie 或私有数据写进代码、提交、日志和截图；外部凭据只从环境变量或系统凭据读取。；检查点：提交前检查 git status 与完整 diff，确认没有敏感信息；日志与错误信息只保留可诊断的上下文，不打印凭据；推送后确认私有仓库可见性，不误设为公开\n- [核心 · verify-before-delivery] 交付前先验证：交付前运行与改动相关的验证，并把命令与结果作为完成依据；无法验证时明确说明原因与风险。；检查点：运行受影响测试、构建或端到端验证，并记录命令与结果；按验收清单逐项核对关键路径，而不只看主流程；未覆盖项写清原因、影响范围与下一步建议\n\n## 执行要求\n1. 先确认目标、范围与验收条件；信息不足时先澄清，不要臆造约束。\n2. 按上述标准执行；需要某条规范的完整正文、示例或更多检查点时，调用 onboard_get（传入方括号中的 id）。\n3. 交付前逐条自查；在结果中列出每条标准对应的证据（文件、命令或核验结果）。\n4. 未执行的检查不要声称完成；无法验证的风险要明确写出。\n5. 完成后把产物、改动摘要与自查证据交给复核节点；不要自行宣布门禁通过。"
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 480,
+          "y": 0
+        },
+        "data": {
+          "label": "独立复核",
+          "prompt": "# 独立复核\n\n你是独立复核者。只依据下列团队标准，检查上游交付物（execute）与证据；不重写整个任务，不替执行者补做未完成的工作。\n\n## 复核标准\n- [核心 · context-minimalism] 上下文极简主义：只把当前任务必需的规范放进上下文：常驻一句可执行规则，细节按需读取，不复制整篇文档、不堆叠重复提示。；检查点：先问“这一步真的需要吗”，再决定是否注入；长规范只放一句规则与检索入口，正文用工具按需展开；规范更新时替换当前渲染，不追加历史段落\n- [核心 · secrets-and-repo-hygiene] 凭据与仓库卫生：不把令牌、密钥、Cookie 或私有数据写进代码、提交、日志和截图；外部凭据只从环境变量或系统凭据读取。；检查点：提交前检查 git status 与完整 diff，确认没有敏感信息；日志与错误信息只保留可诊断的上下文，不打印凭据；推送后确认私有仓库可见性，不误设为公开\n- [核心 · verify-before-delivery] 交付前先验证：交付前运行与改动相关的验证，并把命令与结果作为完成依据；无法验证时明确说明原因与风险。；检查点：运行受影响测试、构建或端到端验证，并记录命令与结果；按验收清单逐项核对关键路径，而不只看主流程；未覆盖项写清原因、影响范围与下一步建议\n\n## 复核规则\n1. 逐条对照规则与检查点；需要完整正文时调用 onboard_get（传入方括号中的 id）。\n2. 任一条不满足、缺少证据或无法验证，判为不通过；整体看起来不错不能替代逐条证据。\n3. 把逐条结论、失败项与需要的修正写入工作区的 verify-report.md（通过也写明已核验的证据）。\n4. 最终答复只输出一行 JSON 布尔值：true（全部通过）或 false（存在不通过项）。不要代码块、不要解释。\n5. 复核结果由 flow_evaluate 以 values={\"verify\": <true|false>} 传入条件门；不要自行宣布通过。"
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 720,
+          "y": 0
+        },
+        "data": {
+          "label": "复核通过？",
+          "gateType": "ifElse",
+          "predicate": "truthy",
+          "instructions": "读取 verify 的复核结果，按 ifElse 分流：true → output；false → fix。用 flow_evaluate 传入 values={\"verify\": <true|false>} 求值，不要用自然语言填充 predicate。"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 480,
+          "y": 180
+        },
+        "data": {
+          "label": "修正未通过项",
+          "prompt": "# 修正未通过项\n\n上游复核未通过。读取工作区的 verify-report.md 与 execute 的交付物，只修正其中列出的不通过项与缺失证据。\n\n## 仍须遵守的标准\n- [核心 · context-minimalism] 上下文极简主义：只把当前任务必需的规范放进上下文：常驻一句可执行规则，细节按需读取，不复制整篇文档、不堆叠重复提示。；检查点：先问“这一步真的需要吗”，再决定是否注入；长规范只放一句规则与检索入口，正文用工具按需展开；规范更新时替换当前渲染，不追加历史段落\n- [核心 · secrets-and-repo-hygiene] 凭据与仓库卫生：不把令牌、密钥、Cookie 或私有数据写进代码、提交、日志和截图；外部凭据只从环境变量或系统凭据读取。；检查点：提交前检查 git status 与完整 diff，确认没有敏感信息；日志与错误信息只保留可诊断的上下文，不打印凭据；推送后确认私有仓库可见性，不误设为公开\n- [核心 · verify-before-delivery] 交付前先验证：交付前运行与改动相关的验证，并把命令与结果作为完成依据；无法验证时明确说明原因与风险。；检查点：运行受影响测试、构建或端到端验证，并记录命令与结果；按验收清单逐项核对关键路径，而不只看主流程；未覆盖项写清原因、影响范围与下一步建议\n\n## 修正要求\n1. 逐条处理 verify-report.md 中的失败项；不要改动已通过且与失败项无关的内容。\n2. 需要原文时调用 onboard_get；不要猜测标准要求。\n3. 修复后更新产物与验证证据，把结果交回复核节点（沿反馈边）。\n4. 不修改 verify-report.md 来掩盖失败；复核者会重新生成它。\n5. 若轮次已达上限，停止并如实报告仍未通过的项目。"
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 960,
+          "y": 0
+        },
+        "data": {
+          "label": "交付结果",
+          "instructions": "汇总交付：结果摘要、改动或产物位置、复核结论（通过 / 未通过及轮次）、每条团队标准对应的验证证据、仍未解决的风险与未验证项。未通过时如实列出失败项，不要包装为成功。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-input-execute",
+        "source": "input",
+        "target": "execute"
+      },
+      {
+        "id": "e-execute-verify",
+        "source": "execute",
+        "target": "verify"
+      },
+      {
+        "id": "e-verify-gate",
+        "source": "verify",
+        "target": "gate"
+      },
+      {
+        "id": "e-gate-output-true",
+        "source": "gate",
+        "target": "output",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-gate-fix-false",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-fix-verify-feedback",
+        "source": "fix",
+        "target": "verify",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "复核通过：verify 输出 true 且门禁分流到 output"
+        }
+      }
+    ],
+    "id": "dsf-3",
+    "name": "DSF-同频门禁 · 上下文极简主义 等 3 条",
+    "description": "把同频门禁、上下文极简主义等 3 条团队标准编译为可复核的 DSF 闭环：执行自检、独立复核、失败修正并重验，最多 3 轮反馈。",
+    "skillName": "dsf-3",
+    "skillDisplayName": "DSF-同频门禁 · 上下文极简主义 等 3 条",
+    "skillDescription": "把同频门禁、上下文极简主义等 3 条团队标准编译为可复核的 DSF 闭环：执行自检、独立复核、失败修正并重验，最多 3 轮反馈。"
+  }
+}

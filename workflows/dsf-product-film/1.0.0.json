@@ -1,0 +1,305 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-product-film",
+  "name": "DSF-Product Film",
+  "version": "1.0.0",
+  "description": "Turn a product request into an evidence-backed product film through the local Video Studio engine: one claim, real product footage, narration, subtitles, render, and QC gates before delivery.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "writing",
+  "tags": [
+    "video",
+    "product",
+    "marketing",
+    "storytelling"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-Product Film\n\nTurn a product request into an evidence-backed product film through the local Video Studio engine: one claim, real product footage, narration, subtitles, render, and QC gates before delivery.\n\n## Overview\n\nTrigger: product video / 产品视频 / 宣传片 / 广告 / 产品发布 / promo / launch film. Deliverable: a finished product film built through the local Video Studio product line — one claim, real product footage, narration and subtitles, rendered MP4, delivery report and QC evidence. Hard rules: product on screen within 2 seconds; no invented claims; show the product working; never deliver before qc, subgate, flash and videogate pass.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Intake and one-sentence claim** — `agent`\n3. **Check brief readiness** — `agent`\n4. **Brief ready to shoot?** — `condition`\n5. **Close brief gaps** — `agent`\n6. **Set up project and footage** — `agent`\n7. **Script and scenes** — `agent`\n8. **Voice and render** — `agent`\n9. **Product-film QC** — `agent`\n10. **Film passes QC?** — `condition`\n11. **Fix QC defects** — `agent`\n12. **Deliver and record learning** — `agent`\n13. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis workflow requires no user-specific path placeholders. Follow any paths described in its steps relative to your own workspace or home directory.\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "A product film is delivered only when every hard gate passes with evidence: product on screen within the first 2 s, one outcome claim of at most 12 words, real product footage, one visible outcome per demonstration, clean captions and audio, and qc/subgate/flash/videogate all pass.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "brief": "02-intake-and-one-sentence-claim/STEP.md",
+      "brief-check": "03-check-brief-readiness/STEP.md",
+      "brief-gate": "04-brief-ready-to-shoot/STEP.md",
+      "clarify": "05-close-brief-gaps/STEP.md",
+      "setup": "06-set-up-project-and-footage/STEP.md",
+      "produce": "07-script-and-scenes/STEP.md",
+      "render": "08-voice-and-render/STEP.md",
+      "qc": "09-product-film-qc/STEP.md",
+      "qc-gate": "10-film-passes-qc/STEP.md",
+      "fix": "11-fix-qc-defects/STEP.md",
+      "deliver": "12-deliver-and-record-learning/STEP.md",
+      "output": "13-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-Product Film\n\nTurn a product request into a finished, evidence-backed product film through the local Video Studio product line. This workflow orchestrates the production; Video Studio renders it and enforces its gates.\n\n## Use this when\n\nProduct launch, product video, spot, promo, 产品视频, 宣传片, 广告, 产品发布. Not for software tutorials, concept explainers, academic or story films — those belong to other DSF workflows (for an explainer use DSF-Explainer Film); brief-check returns `other:<line>` instead of forcing this one.\n\n## Route\n\n`brief` -> `brief-check` -> `brief-gate`: false -> `clarify` -> back to `brief-check` (at most 3 loops); true -> `setup` -> `produce` -> `render` -> `qc` -> `qc-gate`: false -> `fix` -> back to `render` (at most 3 loops); true -> `deliver` -> `output`.\n\n## Hard laws\n\n1. Do not deliver until qc, subgate, flash, videogate and the full render pipeline pass with evidence. A pipeline exit 0 is not evidence for the product checks.\n2. The product is on screen doing the thing within the first 2 seconds; never open on a logo or title card.\n3. brief.md has exactly one outcome claim (at most 12 words) and exactly 3 demonstrations, each with a visible outcome and a real footage source or executable capture plan.\n4. Every product fact and number comes from the user's material or is marked [unverified]. Never invent capabilities, metrics or footage.\n5. One claim, one voice. No feature grids, spec tables or bullet lists; the product line is not a slide deck.\n6. Read only the current STEP.md returned by flow_progress(status=running); report each step done, failed or skipped. Use flow_evaluate for both gates. Never skip a gate or silently ignore a feedback limit.\n7. Keep rejected frames and debug images out of samples/; scratch goes in $VS/work/. Shared Video Studio laws apply (7 GiB free GPU for voice; native 4K when requested; delete failed samples; prune before finishing).\n8. Disclose every failed or unmeasured check in the final reply, in the user's language: final MP4 path, claim, timed shot list, gate evidence, fixes, rerender command and unresolved risks.\n\n## Video Studio quick reference\n\nResolve `$VS` as the first directory containing `bin/vs` among `$VS_ROOT`, `~/.workbuddy/video-studio`, `~/Documents/video-studio`. Engine commands are written in this workflow as `vs <command> ...`: in Git Bash/POSIX that means `$VS/bin/vs <command> ...`; on Windows PowerShell or CMD it means `python $VS/bin/vs.py <command> ...` (or `& \"$VS\\bin\\vs.cmd\" <command> ...`). Never assume a bare `vs` is on PATH. The workflow procedure is fully specified by this WORKFLOW.md and the STEP.md files; the engine only supplies rendering, timing and gates. Use `vs --help` and the scaffolded project's `vslib.py` docstrings for the scene API. The generated `run_pipeline.sh` (Git Bash/POSIX) and `run_pipeline.ps1` (Windows PowerShell) run the same gate chain and end with deliver; the `deliver` step verifies the delivered file, intro splice and prune result.\n\n## Routing gate\n\nFollow the graph in this Session. Use flow_progress to fetch each step. Use flow_evaluate for the gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-3c3fe0c5-4e2e-4d9a-96cc-f28e835c12a2`\n- Format version: `1`\n- Nodes: 13\n\n## RSI\n\n- Benchmark gate: A product film is delivered only when every hard gate passes with evidence: product on screen within the first 2 s, one outcome claim of at most 12 words, real product footage, one visible outcome per demonstration, clean captions and audio, and qc/subgate/flash/videogate all pass.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Cadence: run the active workflow once per invocation and deliver its result. After `flow_rsi`, prepare exactly one candidate for the NEXT run with `flow_put(candidate=true)`; never loop RSI inside one run.\n- Rollout: a candidate becomes the accepted baseline only when its next run beats the accepted result; otherwise the accepted baseline is restored automatically.\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Intake and one-sentence claim](02-intake-and-one-sentence-claim/STEP.md) `brief` (agent) · from Input\n3. [Check brief readiness](03-check-brief-readiness/STEP.md) `brief-check` (agent) · from Intake and one-sentence claim\n4. [Brief ready to shoot?](04-brief-ready-to-shoot/STEP.md) `brief-gate` (condition:ifElse) · from Check brief readiness\n5. [Close brief gaps](05-close-brief-gaps/STEP.md) `clarify` (agent) · from Brief ready to shoot?\n6. [Set up project and footage](06-set-up-project-and-footage/STEP.md) `setup` (agent) · from Brief ready to shoot?\n7. [Script and scenes](07-script-and-scenes/STEP.md) `produce` (agent) · from Set up project and footage\n8. [Voice and render](08-voice-and-render/STEP.md) `render` (agent) · from Script and scenes\n9. [Product-film QC](09-product-film-qc/STEP.md) `qc` (agent) · from Voice and render\n10. [Film passes QC?](10-film-passes-qc/STEP.md) `qc-gate` (condition:ifElse) · from Product-film QC\n11. [Fix QC defects](11-fix-qc-defects/STEP.md) `fix` (agent) · from Film passes QC?\n12. [Deliver and record learning](12-deliver-and-record-learning/STEP.md) `deliver` (agent) · from Film passes QC?\n13. [Output](13-output/STEP.md) `output` (output) · from Deliver and record learning\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close brief gaps -> Check brief readiness** · up to 3 retries · exit when brief-check returns ready = true, or line starts with other:\n- **Fix QC defects -> Voice and render** · up to 3 retries · exit when qc returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Brief ready to shoot?** · `ifElse` · `A` · inputs: Check brief readiness [truthy] · output: true -> setup, false -> clarify\n- **Film passes QC?** · `ifElse` · `A` · inputs: Product-film QC [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRequire evidence for every hard check. After the workflow run ends, the Session reports the run outcome without a step ID and calls flow_rsi with loss = 1 - pass rate (1 when any hard gate fails or its evidence is absent; 0 only when qc passed and evidence covers every gate) and passed = true only in the 0 case, citing final paths, gate outputs and timestamps/frames. On iterate rewrite the full workflow and affected steps, never append lessons. On confirm reassess without edits. On stabilize stop editing until inputs or conditions change.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 40,
+          "y": 80
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: receive the user's raw request and every supplied asset. Collect the product name; the outcome the user wants to show; requested cut, duration, language, audience and brand/intro rules; every available real asset (exact path or URL); and every product fact the user supplied. Carry the request verbatim and list supplied items with exact paths/URLs for brief. Do not question the user here; record what is missing and continue. If the request clearly belongs to another genre (tutorial, explainer, academic, story), preserve that evidence so brief-check can return other:<line>.\n\nBenchmark gate: the handoff contains the raw request, product name if given, exact asset paths/URLs and a missing-information list, with zero invented assets or facts. If the user supplied nothing usable, state that plainly."
+        }
+      },
+      {
+        "id": "brief",
+        "kind": "agent",
+        "position": {
+          "x": 285,
+          "y": 80
+        },
+        "data": {
+          "label": "Intake and one-sentence claim",
+          "prompt": "Routing gate (handoff): Talk to the requester only from this step; turn the request and supplied assets into brief.md at the workflow root (the directory containing WORKFLOW.md, sibling of the numbered step folders). It must state: product name; the one outcome the viewer gets (\"Claim: ...\" in at most 12 words); \"Shot list:\" with exactly 3 concrete demonstrations, each naming its visible outcome; the target cut (spot 15-30 s, launch 45-90 s, long-form 90-120 s) and exact duration; audience; film language and market; supplied facts/claims with their source and banned claims; real footage/screenshots/URLs already available, or an executable capture plan for each shot; brand rules (logo, colours, CTA, intro). Ask all blocking questions in one concise message and wait; fill only harmless gaps with explicitly marked defaults. If the request is really a software tutorial, concept explainer, academic or story film, say so and stop: those belong to a different DSF workflow; do not force the product line.\n\nBenchmark gate: the shared brief.md contains one Claim line of at most 12 words expressing an outcome (not an adjective list), a Shot list of 3 demonstrations each with a visible outcome, plus duration, language, source for every fact, and a real source or capture plan for every shot. No product capability may be invented; claims not proven by the requester's material are marked [unverified]. Do not continue with an unnamed product, missing claim or missing footage plan. State the final brief.md path in the step result."
+        }
+      },
+      {
+        "id": "brief-check",
+        "kind": "agent",
+        "position": {
+          "x": 530,
+          "y": 80
+        },
+        "data": {
+          "label": "Check brief readiness",
+          "prompt": "Routing gate: Act as the producer who decides whether this brief can be shot today. Read brief.md at the workflow root (the directory containing WORKFLOW.md) and the requester's original material; do not rewrite them. Write the verdict to brief-verdict.json at the workflow root AND return one JSON object as your machine-readable step result: {\"ready\": boolean, \"line\": \"product\" or \"other:<line>\", \"missing\": [...], \"evidence\": [...]}. Set ready=true only when all hold: (1) one outcome Claim of at most 12 words, not a list of adjectives; (2) exactly 3 concrete demonstrations, each with a visible outcome; (3) every shot has a real footage/screenshot source or an executable capture plan; (4) target duration is 15-120 s and fits spot/launch/long-form; (5) film language and audience are set; (6) every product fact traces to supplied material or is explicitly [unverified]; (7) the request is a product film, not a tutorial/explainer.\n\nBenchmark gate: the JSON (saved plus returned) has one line of proof per item citing brief.md headings. Any failed condition makes ready=false. Never infer footage, claims or specs. If the request belongs to another line, set ready=false and line=\"other:<line>\". Do not advance to production until the gate evaluates true."
+        }
+      },
+      {
+        "id": "brief-gate",
+        "kind": "condition",
+        "position": {
+          "x": 775,
+          "y": 80
+        },
+        "data": {
+          "gateType": "ifElse",
+          "predicate": "truthy",
+          "label": "Brief ready to shoot?",
+          "instructions": "Routing gate: use flow_evaluate with upstream values. Benchmark gate: follow only the computed branches. Never guess missing operands."
+        }
+      },
+      {
+        "id": "clarify",
+        "kind": "agent",
+        "position": {
+          "x": 1020,
+          "y": 80
+        },
+        "data": {
+          "label": "Close brief gaps",
+          "prompt": "Routing gate: Read brief-verdict.json and brief.md at the workflow root (the directory containing WORKFLOW.md), then close only what brief-check marked missing. If line starts \"other:\", stop and tell the requester which DSF workflow fits (for an explainer, DSF-Explainer Film); do not loop on a non-product request. Otherwise ask the requester the blocking questions in one concise message, or set explicitly marked defaults for harmless gaps, update the shared brief.md, and list every change. Hand the updated brief back to brief-check.\n\nBenchmark gate: Each missing item is now answered by the requester, filled with a marked default, or confirmed out of scope; brief.md has no unresolved blocking gap. Never invent product facts, footage, numbers or names. If the same blocker repeats, report it after the feedback limit instead of guessing."
+        }
+      },
+      {
+        "id": "setup",
+        "kind": "agent",
+        "position": {
+          "x": 1020,
+          "y": 240
+        },
+        "data": {
+          "label": "Set up project and footage",
+          "prompt": "Routing gate: Read the shared brief.md at the workflow root (the directory containing WORKFLOW.md). Locate the Video Studio root $VS: the first existing directory containing bin/vs among $VS_ROOT, ~/.workbuddy/video-studio, ~/Documents/video-studio. If none exists, stop and tell the user \"the workspace is missing\"; never rebuild the engine or substitute another tool. Run `python $VS/bin/vs.py doctor --workflow product` on Windows (in Git Bash/POSIX: `$VS/bin/vs doctor --workflow product`). Fix environment blockers and rerun. Create the project with `python $VS/bin/vs.py new <slug> --workflow product --title \"<title>\" --lang <lang> --duration <exact target seconds>` on Windows (in Git Bash/POSIX: `$VS/bin/vs new ...`); default project root is $VS/samples/<slug>. Verify the scaffold contains narration.srt, spec.json, scene.py, run_pipeline.sh, run_pipeline.ps1 and vslib.py; if vslib.py is a stale copy instead of the engine link wrapper, delete stale vslib.py/latex.py/motion.py and relink with the engine's scaffold instead of editing engine copies. Gather every real product asset into <project>/work/ as listed in brief.md; for software capture real screen use `vs screen` (product line keeps its own grammar); a drawn mock-up is allowed only if brief.md records that no real capture exists and labels the fallback. Use the project's vslib.py docstrings and `vs --help` as the engine reference; do not look for or copy external workflow docs.\n\nBenchmark gate: doctor exits 0 for the product line (or blockers were fixed and it was rerun); the printed project directory exists with all scaffold files; vslib.py is live-linked; every shot has a real footage path or executable capture plan; fallback is explicitly labelled. Write state.json at the workflow root with at least {\"vs_root\": \"$VS\", \"slug\": \"<slug>\", \"project\": \"<project path>\", \"language\": \"<lang>\", \"duration\": <seconds>, \"footage\": [{\"shot\": 1, \"source\": \"<exact path or capture plan>\", \"kind\": \"real\"|\"labelled-fallback\"}]}; append the doctor output and footage inventory to setup-log.md at the workflow root. State the state.json path and project path in the step result."
+        }
+      },
+      {
+        "id": "produce",
+        "kind": "agent",
+        "position": {
+          "x": 1265,
+          "y": 80
+        },
+        "data": {
+          "label": "Script and scenes",
+          "prompt": "Routing gate: Read state.json and brief.md at the workflow root (the directory containing WORKFLOW.md); state.json gives $VS and the project path, brief.md gives the one claim and 3-shot list. Write the film in that project: narration.srt (each cue is caption and voice script), spec.json (timing/events; events and observation_end live here, not in drawing code), scene.py (drawing in design pixels 1920x1080 through vslib, plus real product footage). The rules in this STEP.md are the authoritative workflow procedure; read the project's vslib.py docstrings for the scene API and `vs --help` for engine commands when needed.\n\nShape: 0-2 s the product already doing the thing (never a logo or title card); 2-8 s the problem it removes through one concrete instance; 8-75% the demonstrations, one per scene, each with one visible outcome; last 8 s product name once plus claim, no feature list or spec table, logo sting at most 1.5 s. Spot 15-30 s, launch 45-90 s, long-form 90-120 s; every second past 30 adds a new demonstration, not a new adjective.\n\nText budget: the product name and one claim for the whole film; at most one label per demonstration and only when it is what the voice says at that instant; no bullet lists, feature grids or spec tables; never write what the picture already shows. Captions are the voice text: if the voice can be shorter, cut the voice, not the demonstration.\n\nVoice: say what the viewer gets, not what the picture looks like; speak a number only when the claim turns on it and show the same number at that beat; one voice for the whole film (zh copy -> xiaohe_max, en copy -> xiaohe_en unless the user names another); leave air after cues and a beat of silence for the last demonstration.\n\nMotion: real footage or real screen use; cut on action; camera moves that follow hand/cursor; one slowed beat 0.3-0.5x on the detail that sells the claim; Ken-Burns only on still product photos at 1.06 scale or less over 4 s; no strobe or blink; transitions live in the scene head and do not change scene length; no linear moves or whole-block fades; never leave a static stretch over 6 s.\n\nTruth and craft: every on-screen number is computed from the same dict/array an assert checks and cited identically in narration; nothing invented; never buy silence by simplifying the demonstration; type goes through vslib.ROLE_FACES; translucency via vslib.over()/blit, never fill alpha on RGB.\n\nBenchmark gate: the script matches brief.md's claim and 3-shot list; product action in first 2 s; target duration; each narration cue one idea and not reading a formula; real footage for every shot or labelled fallback; scene uses linked vslib and design pixels; spec.json carries timings. Write a short self-audit mapping each shot/cue to the brief at production-audit.md in the workflow root, and state the project path and prepared files in the step result."
+        }
+      },
+      {
+        "id": "render",
+        "kind": "agent",
+        "position": {
+          "x": 1510,
+          "y": 80
+        },
+        "data": {
+          "label": "Voice and render",
+          "prompt": "Routing gate: Read state.json at the workflow root (the directory containing WORKFLOW.md) to get $VS and the project path, and read production-audit.md if present. Render that project. Check voices first: `python $VS/bin/vs.py voices --status` on Windows (in Git Bash/POSIX: `$VS/bin/vs voices --status`); TTS needs 7 GiB free GPU and refuses below that. If the GPU is busy, do all silent steps now and voice in a later pass; cached takes make re-voicing cheap. Never fake audio or bypass a gate. Use the one voice chosen in produce. From the project directory run the full chain: `bash ./run_pipeline.sh` in Git Bash/POSIX, or `powershell -ExecutionPolicy Bypass -File .\\run_pipeline.ps1` in Windows PowerShell 5.1 (`pwsh -File ./run_pipeline.ps1` on PowerShell 7+). The chain is a sequence of gates: doctor -> preflight -> layoutcheck -> tts -> say -> voicesim -> bounds -> retime -> timeline -> render -> framesheet/typesheet/motionsheet -> mix -> qc -> videogate -> flash -> deliver; the first failure stops the run, so fix its root cause and rerun. If neither generated script is present, run the same sequence with `python $VS/bin/vs.py <command> ...` on Windows (`$VS/bin/vs <command> ...` in Git Bash/POSIX); never substitute `vs studio`, which skips gates, and never skip gates. Open the generated framesheet, typesheet and motionsheet yourself.\n\nBenchmark gate: voice bounds measured; voicesim single mouth passes; timeline exists; rendered film exists at the declared resolution (native 4K when VS_RENDER_SCALE=2, at least 30 fps) with design pixels only; all three sheets were actually inspected; the run reached deliver or recorded the exact first failure; no unresolved error. Append command lines, exit codes, final video path and gate output to render-log.md at the workflow root, and state the final video path, project path and exit status in the step result. Delete rejected frames/sample stills/debug images as they are produced; scratch goes in $VS/work/."
+        }
+      },
+      {
+        "id": "qc",
+        "kind": "agent",
+        "position": {
+          "x": 1755,
+          "y": 80
+        },
+        "data": {
+          "label": "Product-film QC",
+          "prompt": "Routing gate: Read state.json, brief.md and render-log.md at the workflow root (the directory containing WORKFLOW.md), then independently audit the rendered film against the brief and the product line. Measure, do not eyeball. In the project run: `vs subgate --project <project> --video <final.mp4>` (caption budget: at most 16 Han or 37 Latin characters per line, at most 2 lines, width at most 68% of frame, dwell 0.6-7 s, at most 9 Han chars/s, ink 5.5-6.6% of frame height or 8.0% with a formula, safe area, plate seam, WCAG contrast at least 4.5:1 on p95 luminance; `! subtitle swapped` means the scene never declared PALETTE_NAME), `vs flash <final.mp4>` (WCAG 2.3.1 / ITU-R BT.1702; no strobe/blink), `vs qc --project <project>`, and `vs videogate --video <final.mp4> --srt <srt>` plus any report the project produces. Watch the film with sound off: does the picture alone carry the claim? Watch with sound on and screen off: is the claim clear from the voice? Inspect real extracted frames for composition and rhythm; measure centring, type size and contrast on real frames; listen to at least the first and last cue. Check product rules: product visible inside first 2 s and no logo opening; one claim; one demonstration per scene with a visible outcome; no slide-deck, feature list or spec table; text budget respected; real footage (or labelled fallback); one voice; duration target; brand intro as chosen.\n\nBenchmark gate: Write the verdict JSON to qc-verdict.json at the workflow root AND return it as the machine-readable step result: {\"passed\": boolean, \"defects\": [{\"gate\": \"...\", \"evidence\": \"time/frame/pixel/command and output\", \"severity\": \"...\"}], \"evidence\": [...]}. passed=true only when every hard gate exits clean and every product check above has proof. Record exit codes and key output lines for subgate, flash, qc and videogate. State explicitly if something could not be measured; never mark passed without evidence. A pipeline exit 0 does not exempt the product checks."
+        }
+      },
+      {
+        "id": "qc-gate",
+        "kind": "condition",
+        "position": {
+          "x": 2000,
+          "y": 80
+        },
+        "data": {
+          "gateType": "ifElse",
+          "predicate": "truthy",
+          "label": "Film passes QC?",
+          "instructions": "Routing gate: use flow_evaluate with upstream values. Benchmark gate: follow only the computed branches. Never guess missing operands."
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 2245,
+          "y": 80
+        },
+        "data": {
+          "label": "Fix QC defects",
+          "prompt": "Routing gate: Read qc-verdict.json and state.json at the workflow root (the directory containing WORKFLOW.md), then repair exactly the defects qc reported in that project. Fix the root cause in script/scene/spec, footage/capture, voice take, or — if the studio itself is wrong — in the engine code or its docstrings (a real fix lands in the engine, never only a comment; engine versions go through rsi/ledger.json). Do not suppress a gate, loosen a threshold, hide captions, keep failed frames, or declare success without rerunning. Preserve everything that already passed. Delete rejected frames and debug images; scratch goes in $VS/work/. Hand the corrected project back to render.\n\nBenchmark gate: Each qc defect maps to a concrete change or is reported as unfixable with its reason and evidence; changed files and the commands rerun are appended to fix-log.md at the workflow root; no rejected output remains under samples/; qc's checks are unchanged for the next pass. If the feedback limit is reached, stop and report the unresolved defect with evidence instead of looping silently."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 2245,
+          "y": 240
+        },
+        "data": {
+          "label": "Deliver and record learning",
+          "prompt": "Routing gate: Read state.json, brief.md, qc-verdict.json, render-log.md and fix-log.md at the workflow root (the directory containing WORKFLOW.md) and finalize the deliverable. Verify the final film produced by deliver exists, plays, and has its delivery report. `vs deliver` prepends the default six-second brand intro; omit it with `--no-intro` only if the user explicitly waived brand rules, and use `--intro <file>` only for a user-supplied intro (check `vs deliver --help`). Run `vs prune --root <project or samples root>` to list scratch and use --apply only after reviewing; sample directories must contain accepted work only. Record engine RSI when a defect was found: `vs rsi record --project <slug> --workflow product --axes '{\"clarity\":...,\"typography\":...,\"motion\":...,\"audio\":...}' --defects '<reproducible evidence>'`; if a durable lesson exists use `vs rsi lesson \"<lesson>\" --source <slug>`; if the engine code changed use `vs rsi snapshot --tag <tag> --note \"<what changed>\"` and `vs rsi report`. Check `vs rsi --help`; do not invent flags. Write the user-facing handoff to delivery.md at the workflow root and return it as the step result. At the end of the DSF run the Session records flow_rsi with loss, passed and evidence; this step reports only the final film's real state.\n\nBenchmark gate: Final MP4 path resolves and is non-empty; delivery report exists; all hard-gate evidence (subgate, flash, qc, videogate, pipeline) is listed; brief claim/shot list matches the final film; deliver report lists the intro splice; prune shows no stray debug artifacts in sample directories; RSI record/lesson/snapshot saved where applicable. Deliver to the user in their language: final path/link, one-sentence claim, timed shot list, gate evidence, fixes made, how to rerender, unresolved risks. Keep it short and never claim completion while qc.passed is false."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2490,
+          "y": 80
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted film in the user's language. Include: the final MP4 path; the one-sentence claim; timed shot list; gate evidence for subgate, flash, qc, videogate and the pipeline; defects found and fixes; the rerender command (`bash ./run_pipeline.sh` on Git Bash/POSIX, or `powershell -ExecutionPolicy Bypass -File .\\run_pipeline.ps1` on Windows PowerShell 5.1; `pwsh -File ./run_pipeline.ps1` on PowerShell 7+); and unresolved risks. If qc.passed is false, do not present the film as delivered: report the blocking defect and evidence, and the feedback-limit status instead.\n\nBenchmark gate: every statement maps to a real artifact or gate output; the final path exists and is non-empty; evidence belongs to this run; no \"looks good\" without measurement; no failed gate omitted. The Session calls flow_rsi after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-input-brief-1",
+        "source": "input",
+        "target": "brief"
+      },
+      {
+        "id": "e-brief-brief-check-2",
+        "source": "brief",
+        "target": "brief-check"
+      },
+      {
+        "id": "e-brief-check-brief-gate-3",
+        "source": "brief-check",
+        "target": "brief-gate"
+      },
+      {
+        "id": "e-brief-gate-setup-4",
+        "source": "brief-gate",
+        "target": "setup",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-brief-gate-clarify-5",
+        "source": "brief-gate",
+        "target": "clarify",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-clarify-brief-check-6",
+        "source": "clarify",
+        "target": "brief-check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "brief-check returns ready = true, or line starts with other:"
+        }
+      },
+      {
+        "id": "e-setup-produce-7",
+        "source": "setup",
+        "target": "produce"
+      },
+      {
+        "id": "e-produce-render-8",
+        "source": "produce",
+        "target": "render"
+      },
+      {
+        "id": "e-render-qc-9",
+        "source": "render",
+        "target": "qc"
+      },
+      {
+        "id": "e-qc-qc-gate-10",
+        "source": "qc",
+        "target": "qc-gate"
+      },
+      {
+        "id": "e-qc-gate-deliver-11",
+        "source": "qc-gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-qc-gate-fix-12",
+        "source": "qc-gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-fix-render-13",
+        "source": "fix",
+        "target": "render",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "qc returns passed = true"
+        }
+      },
+      {
+        "id": "e-deliver-output-14",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-product-film",
+    "name": "DSF-Product Film",
+    "description": "Turn a product request into an evidence-backed product film through the local Video Studio engine: one claim, real product footage, narration, subtitles, render, and QC gates before delivery.",
+    "skillName": "dsf-product-film",
+    "skillDisplayName": "DSF-Product Film",
+    "skillDescription": "Turn a product request into an evidence-backed product film through the local Video Studio engine: one claim, real product footage, narration, subtitles, render, and QC gates before delivery."
+  }
+}

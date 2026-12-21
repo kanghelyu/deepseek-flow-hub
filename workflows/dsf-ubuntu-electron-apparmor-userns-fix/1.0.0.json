@@ -1,0 +1,221 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-ubuntu-electron-apparmor-userns-fix",
+  "name": "DSF-Ubuntu Electron AppArmor Userns Fix",
+  "version": "1.0.0",
+  "description": "Fix manually installed Electron/Chromium apps on Ubuntu 24.04+ that fail to launch because AppArmor restricts unprivileged user namespaces: diagnose from logs, add the official userns profile, verify, and roll back safely.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "engineering",
+  "tags": [
+    "ubuntu",
+    "electron",
+    "apparmor",
+    "linux"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-Ubuntu Electron AppArmor Userns Fix\n\nFix manually installed Electron/Chromium apps on Ubuntu 24.04+ that fail to launch because AppArmor restricts unprivileged user namespaces: diagnose from logs, add the official userns profile, verify, and roll back safely.\n\n## Overview\n\n诊断并修复 Ubuntu 24.04+/26.04 上手动安装的 Electron/Chromium 应用点图标无反应/启动即崩：AppArmor 限制非特权 user namespace。含取证、/etc/apparmor.d profile、验证与回滚。Triggers: Electron 打不开, AppArmor userns, SIGTRAP int3, Devin/ZCode/Trae/WorkBuddy 点图标没反应. Hard rules: 先取证别猜；保持沙箱开启；不要 --no-sandbox 或全局关 userns 限制。\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Diagnose with evidence first** — `agent`\n3. **Write and load the AppArmor profile** — `agent`\n4. **Verify the profile is applied** — `agent`\n5. **Judge the fix** — `agent`\n6. **Fix verified?** — `condition`\n7. **Close the failed checks** — `agent`\n8. **Deliver the fix report** — `agent`\n9. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<ARL_ROOT>` — the user's existing ARL workspace root (the directory that contains their ARL projects).\n- `<workflow-root>` — the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n## Bundled helpers\n\nThe package has no separate file payload; its helper files are embedded in the designated bootstrap step(s) and materialized under `<workflow-root>` with SHA-256 verification. All helpers are restored by the `diagnose` step.\n\n- `assets/fix-electron-userns.sh` — 2979 bytes, SHA-256 `7adc898086865af6…`\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "修复被接受必须满足：先用 journalctl/coredumpctl 取证命中 AppArmor userns 特征，再按官方方式为真实 ELF 写出并加载 /etc/apparmor.d/<basename> profile（flags=(unconfined) { userns, ... }），aa-status 与 /proc/<pid>/attr/current 均显示 <basename> (unconfined) 验证通过，且没有用 --no-sandbox 或全局关闭 userns 限制兜底。",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "diagnose": "02-diagnose-with-evidence-first/STEP.md",
+      "repair": "03-write-and-load-the-apparmor-profile/STEP.md",
+      "verify": "04-verify-the-profile-is-applied/STEP.md",
+      "check": "05-judge-the-fix/STEP.md",
+      "gate": "06-fix-verified/STEP.md",
+      "fix": "07-close-the-failed-checks/STEP.md",
+      "deliver": "08-deliver-the-fix-report/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-Ubuntu Electron AppArmor Userns Fix\n\n诊断并修复 Ubuntu 24.04+/26.04 上「手动安装的 Electron/Chromium 应用点击图标无反应/启动即崩」——根因是 AppArmor 限制非特权 user namespace（`kernel.apparmor_restrict_unprivileged_userns=1`）。含 journalctl/coredumpctl 取证（apparmor userns_create AUDIT/DENIED、SIGTRAP int3）、添加官方 `/etc/apparmor.d/<binary>` profile（`flags=(unconfined) { userns, ... }`）、验证 label、以及回滚。适用于 Devin、ZCode、Trae、VS Code fork、WorkBuddy、ChatGPT-Codex 等手动装的 Electron 应用打不开。\n\n## Use this when\n\nUbuntu 24.04+/26.04 上手动安装的 Electron/Chromium 应用点击图标没反应、瞬间闪退，或终端能跑但真实桌面/RDP 会话里崩；journal 里出现 userns_create AUDIT、capable sys_admin DENIED、trap int3 / signal 5/TRAP。官方打包的 chrome/code/msedge 自带 profile，不在本流程范围。先取证再修，不命中这个根因就停。\n\n## Route\n\nInput → diagnose（先取证）→ repair（写并加载官方 profile）→ verify（aa-status、/proc label、真实桌面会话启动）→ check（JSON Boolean）→ gate。True → deliver → output；false → fix → 回到 check（有界重试，最多 3 次）。每个到达的步骤执行一次；重试只重跑 `check` 与 `fix`。\n\n## Hard laws\n\n1. 先取证，别猜：`cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns`、`journalctl --since \"-15 min\" _UID=$(id -u) | grep -iE 'userns|apparmor.*(DENIED|userns_create)|trap int3|dumped core'`、`coredumpctl list | tail`；命中 `apparmor=\"AUDIT\" operation=\"userns_create\"`、`capable ... capname=\"sys_admin\"`、`trap int3` / `signal 5/TRAP` 才进入修复。\n2. 修复用 `assets/fix-electron-userns.sh`（幂等）写出 `/etc/apparmor.d/<basename>`：`abi <abi/N.0>,`、`include <tunables/global>`、`profile <basename> /abs/path/to/binary flags=(unconfined) { userns, @{exec_path} mr, include if exists <local/<basename>> }`，`apparmor_parser -r` 立即生效，重启后由 `apparmor.service` 自动加载（持久）。可 `--remove <basename>` 回滚。\n3. **不要**首选 `--no-sandbox`（削弱沙箱）——仅当 profile 无法使用时兜底。\n4. **不要**全局关掉 userns 限制（`sysctl kernel.apparmor_restrict_unprivileged_userns=0`）——削弱整机安全。\n5. **不要**为这个症状去折腾 ozone-platform/wayland flag 或清缓存 —— 先看 journal。那些是弯路。\n6. 验证：`sudo aa-status | grep <basename>` → `<basename> (unconfined)`；`cat /proc/$(pgrep -x <basename> | head -1)/attr/current` → `<basename> (unconfined)`；并在真实桌面/RDP 会话启动确认。终端里能跑、真实桌面里崩是最迷惑人的点。\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-9aae5900-32db-4937-a93a-3388181afbcc`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: 修复被接受必须满足：先用 journalctl/coredumpctl 取证命中 AppArmor userns 特征，再按官方方式为真实 ELF 写出并加载 /etc/apparmor.d/<basename> profile（flags=(unconfined) { userns, ... }），aa-status 与 /proc/<pid>/attr/current 均显示 <basename> (unconfined) 验证通过，且没有用 --no-sandbox 或全局关闭 userns 限制兜底。\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Diagnose with evidence first](02-diagnose-with-evidence-first/STEP.md) `diagnose` (agent) · from Input\n3. [Write and load the AppArmor profile](03-write-and-load-the-apparmor-profile/STEP.md) `repair` (agent) · from Diagnose with evidence first\n4. [Verify the profile is applied](04-verify-the-profile-is-applied/STEP.md) `verify` (agent) · from Write and load the AppArmor profile\n5. [Judge the fix](05-judge-the-fix/STEP.md) `check` (agent) · from Verify the profile is applied\n6. [Fix verified?](06-fix-verified/STEP.md) `gate` (condition:ifElse) · from Judge the fix\n7. [Close the failed checks](07-close-the-failed-checks/STEP.md) `fix` (agent) · from Fix verified?\n8. [Deliver the fix report](08-deliver-the-fix-report/STEP.md) `deliver` (agent) · from Fix verified?\n9. [Output](09-output/STEP.md) `output` (output) · from Deliver the fix report\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed checks -> Judge the fix** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Fix verified?** · `ifElse` · `A` · inputs: Judge the fix [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\n通过条件：journal/coredump 证据命中 AppArmor userns 根因；官方脚本写出并加载了 `<basename>` 的 unconfined profile（含 `userns,` 与 `include if exists <local/<basename>>`）；`aa-status` 与 `/proc/<pid>/attr/current` 都显示 `<basename> (unconfined)`；真实桌面会话启动成功；没有用 `--no-sandbox` 或全局关闭 userns 限制兜底。失败路径如实报告未通过的检查与证据。\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "> **Path placeholders used in this step:** `<ARL_ROOT>` = the user's existing ARL workspace root (the directory that contains their ARL projects).\n\n# Input\n\nRouting gate: 收集用户描述的症状（点击应用图标完全没反应 / 瞬间闪退 / 终端里能跑但真实桌面或 RDP 会话里崩）、应用名、真实 ELF 二进制路径（如 `<ARL_ROOT>/Applications/AppName/AppName` 这类宿主路径要按实际 Linux 路径给出）、是否手动安装（`~/Applications`、tarball、AppImage），以及系统是否为 Ubuntu 24.04+/26.04。把这些交给 `diagnose`。\n\nBenchmark gate: 症状、应用名、真实 ELF 路径、安装方式与 Ubuntu 版本都已明确；缺少关键信息（尤其 ELF 路径）就先问清并停止，不要猜路径。注意：终端里能跑、真实桌面/RDP 会话里崩是最迷惑人的点（尤其 agent/容器/bwrap 环境里能跑通，把问题隐藏掉）。"
+        }
+      },
+      {
+        "id": "diagnose",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Diagnose with evidence first",
+          "prompt": "# Diagnose with evidence first\n\nRouting gate: 用 Input 给出的应用名、ELF 路径与症状取证，判断是否命中 AppArmor userns 根因；命中则交给 `repair`，不命中则如实报告并停止（不要硬套修复）。\n\n## 症状\n- 点击应用图标 → **完全没反应**（无窗口、无进程残留）。也可能表现为瞬间闪退。\n- **终端里能跑、真实桌面/RDP 会话里崩** —— 这是最迷惑人的点（尤其 agent/容器/bwrap 环境里能跑通，把问题隐藏掉）。\n\n## 根因\nUbuntu 24.04+ 默认 `kernel.apparmor_restrict_unprivileged_userns=1`。\nElectron/Chromium 的 namespace 沙箱会创建 **user namespace**，AppArmor 在其中拒绝 `CAP_SYS_ADMIN` → Chromium 以 `int3` 主动崩溃（SIGTRAP）。\n**手动安装**（`~/Applications`、tarball、AppImage）的应用**没有 AppArmor profile** → 被拦；\n官方打包的 `chrome`/`code`/`msedge` 自带 `/etc/apparmor.d/<name>` profile → 正常。\n\n## 诊断（先取证，别猜）\n```bash\ncat /proc/sys/kernel/apparmor_restrict_unprivileged_userns   # 期望 1\njournalctl --since \"-15 min\" _UID=$(id -u) | grep -iE 'userns|apparmor.*(DENIED|userns_create)|trap int3|dumped core'\ncoredumpctl list | tail\n```\n命中特征：\n```\napparmor=\"AUDIT\" operation=\"userns_create\" comm=\"<app>\" target=\"unprivileged_userns\"\napparmor=\"DENIED\" operation=\"capable\" profile=\"unprivileged_userns\" comm=\"<app>\" capname=\"sys_admin\"\ntraps: <app> trap int3 ... ; systemd-coredump: signal 5/TRAP\n```\n\nHand the journal/coredump evidence and the confirmed root cause to `repair`.\n\nBenchmark gate: 记录实际执行的诊断命令与其输出；命中特征须逐条对上（userns_create AUDIT / capable sys_admin DENIED / trap int3 或 signal 5/TRAP）；若没有命中，明确说明不是这个坑并停止，不进入修复。\n\n### Bundled helper files\n\nThis workflow ships helper source files inside the package as an embedded, gzip-compressed bundle. Restore them under `<workflow-root>` before running a step that uses them:\n\n1. Create `<workflow-root>` if needed, then save the JavaScript block below as `<workflow-root>/.dsf-helper-bootstrap.mjs` (use the `write` tool).\n2. Run `node \"<workflow-root>/.dsf-helper-bootstrap.mjs\" \"<workflow-root>\"` with Node.js 18 or newer.\n3. The script verifies every file's SHA-256 before writing it, refuses paths outside the root, and prints each restored path. Keep the files for later steps; the bootstrap script itself may be deleted.\n\n```js\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nimport zlib from \"node:zlib\";\nimport crypto from \"node:crypto\";\nconst BUNDLE = {\"format\":\"dsf-helper-bundle/1\",\"payload\":\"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\"};\nconst root = path.resolve(process.argv[2] || process.env.DSF_WORKFLOW_ROOT || \"\");\nif (!root) throw new Error(\"Pass the workflow root as the first argument or set DSF_WORKFLOW_ROOT.\");\nconst files = JSON.parse(zlib.gunzipSync(Buffer.from(BUNDLE.payload, \"base64\")).toString(\"utf8\"));\nfor (const file of files) {\n  const parts = file.path.split(\"/\");\n  if (!parts.length || parts.some((part) => !/^[A-Za-z0-9._-]+$/.test(part) || part === \".\" || part === \"..\")) throw new Error(\"Unsafe helper path: \" + file.path);\n  const target = path.resolve(root, ...parts);\n  if (!target.startsWith(root + path.sep)) throw new Error(\"Unsafe helper path: \" + file.path);\n  const bytes = Buffer.from(file.data, \"base64\");\n  if (crypto.createHash(\"sha256\").update(bytes).digest(\"hex\") !== file.sha256) throw new Error(\"Checksum mismatch: \" + file.path);\n  fs.mkdirSync(path.dirname(target), { recursive: true });\n  fs.writeFileSync(target, bytes);\n  console.log(\"restored \" + file.path + \" (\" + bytes.length + \" bytes)\");\n}\nconsole.log(\"Restored \" + files.length + \" helper files under \" + root);\n```"
+        }
+      },
+      {
+        "id": "repair",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Write and load the AppArmor profile",
+          "prompt": "> **Path placeholders used in this step:** `<workflow-root>` = the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n# Write and load the AppArmor profile\n\nRouting gate: 用 `diagnose` 确认的根因与真实 ELF 路径执行官方修复；把写出的 profile 名与加载结果交给 `verify`。\n\n## 修复（官方方式，**保持沙箱开启**）\n用 `<workflow-root>/assets/fix-electron-userns.sh`（幂等）：\n```bash\nS=<workflow-root>/assets/fix-electron-userns.sh\n\"$S\" --status <真实 ELF 路径>        # 先看状态\n\"$S\" <真实 ELF 路径>                 # 写+加载 profile\n\"$S\" --remove <basename>             # 回滚\n```\n它写出 `/etc/apparmor.d/<basename>`：\n```\nabi <abi/N.0>,\ninclude <tunables/global>\nprofile <basename> /abs/path/to/binary flags=(unconfined) {\n  userns,\n  @{exec_path} mr,\n  include if exists <local/<basename>>\n}\n```\n然后 `apparmor_parser -r` 立即生效；重启后由 `apparmor.service` 自动加载（持久）。\n\n- 脚本会解析 symlink 找到真实 ELF，profile 名默认是二进制 basename；写 `/etc/apparmor.d/` 需要 root/sudo。\n- **不要**首选 `--no-sandbox`（削弱沙箱）——仅当 profile 无法使用时兜底。\n- **不要**全局关掉 userns 限制（`sysctl kernel.apparmor_restrict_unprivileged_userns=0`）——削弱整机安全。\n- **不要**为这个症状去折腾 ozone-platform/wayland flag 或清缓存 —— 先看 journal。那些是弯路。\n\nBenchmark gate: 实际执行了 `--status` 与安装命令并记录输出；`/etc/apparmor.d/<basename>` 存在且包含 `userns,`、`flags=(unconfined)`、真实 ELF 路径与 `include if exists <local/<basename>>`；`apparmor_parser -r` 成功。不得用 `--no-sandbox` 或全局 sysctl 作为主修复。\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Verify the profile is applied",
+          "prompt": "# Verify the profile is applied\n\nRouting gate: 用 `repair` 写出的 profile 名与实际启动结果验证；把证据交给 `check`。\n\n## 验证\n```bash\nsudo aa-status | grep <basename>                                  # -> <basename> (unconfined)\ncat /proc/$(pgrep -x <basename> | head -1)/attr/current           # -> <basename> (unconfined)\n```\n并从真实桌面/RDP 会话（不是 agent/容器/bwrap）启动应用，确认窗口出现、进程存活。\n\n## 复用\n同一修法适用于任何手动安装的 Electron/Chromium 应用：Devin、ZCode、Trae CN、WorkBuddy、ChatGPT-Codex、Signal…\n若不确定，先 `journalctl _UID=$(id -u) | grep -i userns` 确认是不是同一个坑。\n\nBenchmark gate: 记录 `aa-status` 输出包含 `<basename> (unconfined)`，记录 `/proc/<pid>/attr/current` 为 `<basename> (unconfined)`，并记录真实桌面会话中的启动结果。任一验证失败就如实报告失败。"
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the fix",
+          "prompt": "# Judge the fix\n\nRouting gate: consume `diagnose`/`repair`/`verify` evidence and decide whether the fix is accepted.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the evidence matched the AppArmor userns root cause, the profile was written and loaded by the official script without `--no-sandbox` or global userns disable, and both verification commands plus a real desktop-session launch succeeded.\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete command output per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Fix verified?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed checks",
+          "prompt": "# Close the failed checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (re-run the journal/coredump evidence collection; pass the real ELF path instead of a symlink; use the correct basename for `--remove` and reinstall; reload with `apparmor_parser -r`; verify from a real desktop/RDP session rather than an agent/container/bwrap terminal). Hand the updated evidence back to `check`.\n\n不要为了让检查通过而用 `--no-sandbox` 或全局关闭 userns 限制；如果某项确实无法完成，明确说明并让 `check` 返回 false。\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed commands/outputs in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the fix report",
+          "prompt": "# Deliver the fix report\n\nRouting gate: use the verified evidence from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- 症状与根因结论，附命中的 journal/coredump 特征行；\n- 写出的 `/etc/apparmor.d/<basename>` profile 关键内容与加载命令；\n- 验证证据：`aa-status`、`/proc/<pid>/attr/current`、真实桌面会话启动结果；\n- 回滚方式：`\"$S\" --remove <basename>`；\n- 提醒：不要首选 `--no-sandbox`，不要全局关掉 userns 限制，不要为这个症状折腾 ozone-platform/wayland flag 或清缓存。\n\nBenchmark gate: every claim maps to a command output from this run; the profile path and basename are stated; no weakened sandbox was used as the fix. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted result in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the evidence, and what would be required to close them — never claim a fix that was not verified.\n\nBenchmark gate: every statement maps to a command output or artefact from this run; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "diagnose"
+      },
+      {
+        "id": "e02",
+        "source": "diagnose",
+        "target": "repair"
+      },
+      {
+        "id": "e03",
+        "source": "repair",
+        "target": "verify"
+      },
+      {
+        "id": "e04",
+        "source": "verify",
+        "target": "check"
+      },
+      {
+        "id": "e05",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e06",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e08",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e09",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-ubuntu-electron-apparmor-userns-fix",
+    "name": "DSF-Ubuntu Electron AppArmor Userns Fix",
+    "description": "Fix manually installed Electron/Chromium apps on Ubuntu 24.04+ that fail to launch because AppArmor restricts unprivileged user namespaces: diagnose from logs, add the official userns profile, verify, and roll back safely.",
+    "skillName": "dsf-ubuntu-electron-apparmor-userns-fix",
+    "skillDisplayName": "DSF-Ubuntu Electron AppArmor Userns Fix",
+    "skillDescription": "Fix manually installed Electron/Chromium apps on Ubuntu 24.04+ that fail to launch because AppArmor restricts unprivileged user namespaces: diagnose from logs, add the official userns profile, verify, and roll back safely."
+  }
+}

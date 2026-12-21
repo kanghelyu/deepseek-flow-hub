@@ -1,0 +1,221 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-source-context-packets",
+  "name": "DSF-Source Context Packets",
+  "version": "1.0.0",
+  "description": "Build compact, verbatim, source-linked context packets from long documents, archives, logs, or handoffs: select the narrowest evidence, preserve exact text and SHA-256, and verify load-bearing facts.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "research",
+  "tags": [
+    "context",
+    "research",
+    "citations",
+    "evidence"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-Source Context Packets\n\nBuild compact, verbatim, source-linked context packets from long documents, archives, logs, or handoffs: select the narrowest evidence, preserve exact text and SHA-256, and verify load-bearing facts.\n\n## Overview\n\nBuild compact, verbatim, source-linked context for long documents, research archives, logs, and handoffs. Use for extensive source reads or exact proof, code, citation and numeric checks; skip for small inputs. Hard rules: narrowest context that answers the question; select evidence, never rewrite exact material.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Select the narrowest source context** — `agent`\n3. **Build the verbatim source-linked packet** — `agent`\n4. **Verify load-bearing facts against the original** — `agent`\n5. **Judge packet readiness** — `agent`\n6. **Packet passes?** — `condition`\n7. **Close the failed packet checks** — `agent`\n8. **Deliver the source context packet** — `agent`\n9. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<workflow-root>` — the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n## Bundled helpers\n\nThe package has no separate file payload; its helper files are embedded in the designated bootstrap step(s) and materialized under `<workflow-root>` with SHA-256 verification. All helpers are restored by the `select` step.\n\n- `scripts/masa-proof-context.py` — 4136 bytes, SHA-256 `7754477af79845c0…`\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "A source context packet is accepted only when it is the narrowest context that answers the question, every quoted line is verbatim UTF-8 with a SHA-256 and source line range from the script, load-bearing formulas/signs/values/dimensions/citations/scope are verified against the original with labels attached, and a missing section or anchor is reported as a blocker rather than as evidence of absence.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "select": "02-select-the-narrowest-source-context/STEP.md",
+      "packet": "03-build-the-verbatim-source-linked-packet/STEP.md",
+      "verify": "04-verify-load-bearing-facts-against-the-original/STEP.md",
+      "check": "05-judge-packet-readiness/STEP.md",
+      "gate": "06-packet-passes/STEP.md",
+      "fix": "07-close-the-failed-packet-checks/STEP.md",
+      "deliver": "08-deliver-the-source-context-packet/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-Source Context Packets\n\nBuild compact, verbatim, source-linked context for long documents, research archives, logs, and handoffs. Use for extensive source reads or exact proof, code, citation, and numeric checks. Skip for small inputs.\n\n## Use this when\n\nA long document, research archive, log or handoff must be read for a specific claim, heading, identifier, formula, citation or numeric check, and the answer needs verbatim, source-linked evidence instead of paraphrase. Skip it for small inputs — use the narrowest source context that can answer the actual question. Save tokens by selecting evidence, not by rewriting exact material.\n\n## Route\n\nInput → select the narrowest source context → build the verbatim source-linked packet with the script → verify load-bearing facts against the original → check (JSON Boolean) → gate. True goes to deliver → output; false goes to fix → back to check (bounded retry, up to 3). Every reached step runs once; a retry only re-runs `check` and `fix`.\n\n## Hard laws\n\n1. Use the narrowest source context that can answer the actual question; save tokens by selecting evidence, not by rewriting exact material.\n2. For a known claim, heading or identifier, search the source first and read the complete relevant passage, including definitions, assumptions, exceptions, and dependencies. A packet is not a substitute for coverage in a whole-document or exhaustive audit.\n3. For a targeted handoff use `scripts/masa-proof-context.py`: verbatim UTF-8 lines with SHA-256 and source line ranges, an explicit heading pattern, section IDs, anchor regex, sensible context margin, and a fresh output path. A missing section or anchor is a blocker for this packet, not evidence the claim is absent.\n4. For load-bearing formulas, signs, values, named dimensions, citations and scope, verify the original passage and keep labels attached to the values. Prefer a deterministic source-linked check where the fact is structured. An exact quotation does not certify the model's interpretation.\n5. Only for overview or navigation, use PXPipe offline stock-density section exports if already available and useful. Keep image order and section labels explicit. Use keyed verbatim text for precision; don't duplicate the factsheet embedded in PXPipe's prompt. Do not start a proxy or change account settings for this workflow.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-aea036cd-2358-429a-acb3-37f513097125`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: A source context packet is accepted only when it is the narrowest context that answers the question, every quoted line is verbatim UTF-8 with a SHA-256 and source line range from the script, load-bearing formulas/signs/values/dimensions/citations/scope are verified against the original with labels attached, and a missing section or anchor is reported as a blocker rather than as evidence of absence.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Select the narrowest source context](02-select-the-narrowest-source-context/STEP.md) `select` (agent) · from Input\n3. [Build the verbatim source-linked packet](03-build-the-verbatim-source-linked-packet/STEP.md) `packet` (agent) · from Select the narrowest source context\n4. [Verify load-bearing facts against the original](04-verify-load-bearing-facts-against-the-original/STEP.md) `verify` (agent) · from Build the verbatim source-linked packet\n5. [Judge packet readiness](05-judge-packet-readiness/STEP.md) `check` (agent) · from Verify load-bearing facts against the original\n6. [Packet passes?](06-packet-passes/STEP.md) `gate` (condition:ifElse) · from Judge packet readiness\n7. [Close the failed packet checks](07-close-the-failed-packet-checks/STEP.md) `fix` (agent) · from Packet passes?\n8. [Deliver the source context packet](08-deliver-the-source-context-packet/STEP.md) `deliver` (agent) · from Packet passes?\n9. [Output](09-output/STEP.md) `output` (output) · from Deliver the source context packet\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed packet checks -> Judge packet readiness** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Packet passes?** · `ifElse` · `A` · inputs: Judge packet readiness [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nPassed only when the packet is the narrowest context that answers the question, every quoted line is verbatim UTF-8 with SHA-256 and source line ranges from the script, every load-bearing fact is verified against the original with labels attached, and any missing section/anchor is reported as a blocker rather than as evidence of absence. A failure path reports the unresolved checks and the blocker honestly.\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "# Input\n\nRouting gate: collect the actual question or claim to be answered, the source document(s)/archive/log path(s), the known heading, identifier or anchor, and whether this is a targeted handoff or a whole-document/exhaustive audit. Hand them to `select`.\n\nBenchmark gate: the question, the source path(s) and the requested depth (targeted or exhaustive) are all stated. If a required input is missing, ask for it and stop rather than guessing. Skip this workflow for small inputs — the narrowest source context that can answer the actual question is the goal."
+        }
+      },
+      {
+        "id": "select",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Select the narrowest source context",
+          "prompt": "# Select the narrowest source context\n\nRouting gate: consume the question, sources and depth from Input. Use the narrowest source context that can answer the actual question. Save tokens by selecting evidence, not by rewriting exact material.\n\n- For a known claim, heading, or identifier, search the source first. Read the complete relevant passage, including definitions, assumptions, exceptions, and dependencies. For a whole-document or exhaustive audit, read all necessary sections in bounded batches; a packet is not a substitute for coverage.\n- Decide the mode: **targeted handoff** (a specific passage/claim is the deliverable) -> hand to `packet`; **exhaustive audit** (coverage of the whole document is required) -> read all necessary sections in bounded batches and record the coverage map; still hand to `packet` when verbatim source-linked evidence must be produced.\n\nBenchmark gate: state the search terms/anchors used, the sections actually read, and either the targeted passage(s) or the bounded-batch coverage list. Do not claim coverage you did not read.\n\n### Bundled helper files\n\nThis workflow ships helper source files inside the package as an embedded, gzip-compressed bundle. Restore them under `<workflow-root>` before running a step that uses them:\n\n1. Create `<workflow-root>` if needed, then save the JavaScript block below as `<workflow-root>/.dsf-helper-bootstrap.mjs` (use the `write` tool).\n2. Run `node \"<workflow-root>/.dsf-helper-bootstrap.mjs\" \"<workflow-root>\"` with Node.js 18 or newer.\n3. The script verifies every file's SHA-256 before writing it, refuses paths outside the root, and prints each restored path. Keep the files for later steps; the bootstrap script itself may be deleted.\n\n```js\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nimport zlib from \"node:zlib\";\nimport crypto from \"node:crypto\";\nconst BUNDLE = {\"format\":\"dsf-helper-bundle/1\",\"payload\":\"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\"};\nconst root = path.resolve(process.argv[2] || process.env.DSF_WORKFLOW_ROOT || \"\");\nif (!root) throw new Error(\"Pass the workflow root as the first argument or set DSF_WORKFLOW_ROOT.\");\nconst files = JSON.parse(zlib.gunzipSync(Buffer.from(BUNDLE.payload, \"base64\")).toString(\"utf8\"));\nfor (const file of files) {\n  const parts = file.path.split(\"/\");\n  if (!parts.length || parts.some((part) => !/^[A-Za-z0-9._-]+$/.test(part) || part === \".\" || part === \"..\")) throw new Error(\"Unsafe helper path: \" + file.path);\n  const target = path.resolve(root, ...parts);\n  if (!target.startsWith(root + path.sep)) throw new Error(\"Unsafe helper path: \" + file.path);\n  const bytes = Buffer.from(file.data, \"base64\");\n  if (crypto.createHash(\"sha256\").update(bytes).digest(\"hex\") !== file.sha256) throw new Error(\"Checksum mismatch: \" + file.path);\n  fs.mkdirSync(path.dirname(target), { recursive: true });\n  fs.writeFileSync(target, bytes);\n  console.log(\"restored \" + file.path + \" (\" + bytes.length + \" bytes)\");\n}\nconsole.log(\"Restored \" + files.length + \" helper files under \" + root);\n```"
+        }
+      },
+      {
+        "id": "packet",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Build the verbatim source-linked packet",
+          "prompt": "> **Path placeholders used in this step:** `<workflow-root>` = the installed workflow's document root — the folder containing WORKFLOW.md and its STEP documents (shown in Flow Studio).\n\n# Build the verbatim source-linked packet\n\nRouting gate: use the selected passage(s) or coverage map from `select`.\n\n- For a targeted handoff, use `<workflow-root>/scripts/masa-proof-context.py` to copy verbatim UTF-8 lines with a SHA-256 and source line ranges. Give it an explicit heading pattern, section IDs, anchor regex, and sensible context margin. A missing section or anchor is a blocker for this packet, not evidence the claim is absent. Use a fresh output path.\n- For load-bearing formulas, signs, values, named dimensions, citations, and scope, verify the original passage and keep labels attached to the values. Prefer a deterministic source-linked check where the fact is structured. An exact quotation does not certify the model's interpretation.\n- Only for overview or navigation, use PXPipe offline stock-density section exports if already available and useful. Keep the image order and section labels explicit. Use keyed verbatim text for precision; don't duplicate the factsheet embedded in PXPipe's prompt. Do not start a proxy or change account settings for this workflow.\n\nExample (adapt the heading pattern to the document):\n```text\npython <workflow-root>/scripts/masa-proof-context.py report.md --heading \"^## (?P<id>.+)\" --section Results --anchor \"^Theorem\" --margin 2 --out exact-context.txt\n```\n\nHand the packet path, the script invocation, and the SHA-256/line ranges to `verify`.\n\nBenchmark gate: the packet file exists at a fresh output path, contains verbatim UTF-8 lines with SHA-256 and source line ranges, and the command that produced it is recorded. If the script reports a missing section or anchor, record it as a blocker instead of emitting an empty or silently shortened packet.\n\n> **Bundled helpers:** The bootstrap step(s) in this workflow restore the helper files under `<workflow-root>` and verify their SHA-256. If a referenced helper is missing, rerun the relevant bootstrap step.\n"
+        }
+      },
+      {
+        "id": "verify",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Verify load-bearing facts against the original",
+          "prompt": "# Verify load-bearing facts against the original\n\nRouting gate: consume the packet and script output from `packet`.\n\n- Re-open the original passage and check every load-bearing formula, sign, value, named dimension, citation, and scope statement. Keep labels attached to the values (do not detach a number from its named dimension or source).\n- Prefer a deterministic source-linked check where the fact is structured. An exact quotation does not certify the model's interpretation — state the interpretation separately from the quoted evidence.\n- For an exhaustive audit, confirm the coverage map accounts for all necessary sections read in bounded batches; a packet is not a substitute for coverage.\n\nHand the verified facts list with original line references and the packet path to `check`.\n\nBenchmark gate: every load-bearing fact has an original-passage reference and a verification method (script/hash, line range, or deterministic check); any unresolved or missing item is named as a blocker."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge packet readiness",
+          "prompt": "# Judge packet readiness\n\nRouting gate: consume `verify`'s findings and the packet evidence. Decide whether the packet is ready to deliver.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the packet is the narrowest context that answers the question, is verbatim UTF-8 with SHA-256 and source line ranges from the script, every load-bearing fact is verified against the original with labels attached, and any missing section/anchor is recorded as a blocker (not as evidence of absence).\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete evidence per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Packet passes?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed packet checks",
+          "prompt": "# Close the failed packet checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (widen the heading pattern, section ID or anchor; read the missing definitions/assumptions/exceptions/dependencies; re-run the script to a fresh output path; re-verify the load-bearing fact against the original). Hand the updated packet and evidence back to `check`.\n\nIf a section or anchor is genuinely missing, record it as a blocker — do not fabricate coverage or weaken the packet to pass. If an item cannot be discharged, say so explicitly and let `check` return false.\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason. State the changed commands/output paths in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the source context packet",
+          "prompt": "# Deliver the source context packet\n\nRouting gate: use the verified packet and facts from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- the packet file path, the script invocation that produced it, and the SHA-256 and source line ranges;\n- the verified load-bearing facts with their original-passage references and labels attached;\n- the coverage map for an exhaustive audit, or the targeted passage for a handoff;\n- any blocker (missing section/anchor, unverified fact, uncovered range).\n\nBenchmark gate: every quoted line is verbatim with its source line range; every load-bearing fact maps to the original passage; missing evidence is reported as a blocker. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted packet in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the blocker (missing section/anchor or unverified fact), and what would be required to close it — never present an unverified packet as verified.\n\nBenchmark gate: every statement maps to a verbatim source line with range or a script/check output from this run; blockers are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "select"
+      },
+      {
+        "id": "e02",
+        "source": "select",
+        "target": "packet"
+      },
+      {
+        "id": "e03",
+        "source": "packet",
+        "target": "verify"
+      },
+      {
+        "id": "e04",
+        "source": "verify",
+        "target": "check"
+      },
+      {
+        "id": "e05",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e06",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e08",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e09",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-source-context-packets",
+    "name": "DSF-Source Context Packets",
+    "description": "Build compact, verbatim, source-linked context packets from long documents, archives, logs, or handoffs: select the narrowest evidence, preserve exact text and SHA-256, and verify load-bearing facts.",
+    "skillName": "dsf-source-context-packets",
+    "skillDisplayName": "DSF-Source Context Packets",
+    "skillDescription": "Build compact, verbatim, source-linked context packets from long documents, archives, logs, or handoffs: select the narrowest evidence, preserve exact text and SHA-256, and verify load-bearing facts."
+  }
+}

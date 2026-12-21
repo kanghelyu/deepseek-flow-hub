@@ -1,0 +1,221 @@
+{
+  "protocol": "deepseek-flow-workflow/1",
+  "id": "dsf-autonomous-research-loop",
+  "name": "DSF-Autonomous Research Loop",
+  "version": "1.0.0",
+  "description": "Advance or audit a mathematical research project through one precise question, independently reviewed evidence, replay, and a usable paper, following the project's local ARL contract.",
+  "author": {
+    "github": "kanghelyu"
+  },
+  "license": "MITNC-1.0",
+  "category": "research",
+  "tags": [
+    "research",
+    "proof",
+    "mathematics",
+    "workflow"
+  ],
+  "publishedAt": "2026-12-21T10:36:48.568Z",
+  "minPluginVersion": "0.11.1",
+  "readme": "# DSF-Autonomous Research Loop\n\nAdvance or audit a mathematical research project through one precise question, independently reviewed evidence, replay, and a usable paper, following the project's local ARL contract.\n\n## Overview\n\nAdvance or audit a mathematical research project through one precise question, independently reviewed evidence and a usable paper, using the project's short local workflow. Triggers: autonomous research loop, ARL, MASA, continue research. Migration, status and maintenance do not start research; start only on request.\n\n## Workflow at a glance\n\n1. **Input** — `input`\n2. **Resolve the project and its local contract** — `agent`\n3. **Advance one exact objective** — `agent`\n4. **Review, replay and record the outcome** — `agent`\n5. **Judge the run outcome** — `agent`\n6. **Run outcome passes?** — `condition`\n7. **Close the failed run checks** — `agent`\n8. **Deliver the run outcome** — `agent`\n9. **Output** — `output`\n\n## Inputs and outputs\n\n- **Inputs:** **Input**.\n- **Outputs:** **Output**.\n\n## Path placeholders\n\nThis package does not assume a particular username, drive, or checkout location. Resolve these placeholders in the context of your own machine before running the workflow:\n\n- `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` — the local checkout of the autonomous-research-loop project.\n- `<MASA_CORE>` — the local MASA-Core checkout (use your own path).\n\n## Bundled helpers\n\nNo helper scripts or reference files are bundled. The workflow uses only its text steps and the tools available in your agent environment.\n\n## How to run\n\nInstall the workflow from DeepSeek Flow Hub, open it in Flow Studio, and follow WORKFLOW.md and each step document. The Hub package contains only portable workflow text; read WORKFLOW.md for the full operating contract, gates, and evidence requirements.\n\n## Data and privacy\n\nThe package contains workflow text and, where listed above, helper source code. It does not transmit data to the Hub. External commands, files, or network requests referenced by a workflow run locally under your control; review them before use.\n\n## Verification\n\nThis release is version 1.0.0 and requires DeepSeek Flow 0.11.1 or newer. It is validated against the Hub protocol `deepseek-flow-workflow/1`; the repository index records the package SHA-256.\n\n## License\n\nMITNC-1.0 (MIT + NO CLAUDE). See the repository's LICENSE and LICENSES/MITNC-1.0.txt. This is a source-available license with a no-Claude restriction, not an OSI-approved open-source license.",
+  "flow": {
+    "language": "en",
+    "rsi": {
+      "benchmark": "An ARL run is accepted only when it resolved the named project and its local contract, worked on one exact objective preserving its domain, quantifiers and success test, used the cheapest deciding check for each named obligation, kept the final theorem and proof in the paper with scope registered after independent review of the final source, kept conditional and finite evidence at actual strength, and rebuilt/replayed through the local gate with the first unresolved implication checkpointed.",
+      "metric": "1 - pass rate",
+      "loss": "1 - pass rate",
+      "target": 0,
+      "window": 2
+    },
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ],
+    "docs": {
+      "input": "01-input/STEP.md",
+      "resolve": "02-resolve-the-project-and-its-local-contract/STEP.md",
+      "advance": "03-advance-one-exact-objective/STEP.md",
+      "record": "04-review-replay-and-record-the-outcome/STEP.md",
+      "check": "05-judge-the-run-outcome/STEP.md",
+      "gate": "06-run-outcome-passes/STEP.md",
+      "fix": "07-close-the-failed-run-checks/STEP.md",
+      "deliver": "08-deliver-the-run-outcome/STEP.md",
+      "output": "09-output/STEP.md"
+    },
+    "workflowDoc": "WORKFLOW.md",
+    "workflowContent": "# DSF-Autonomous Research Loop\n\nAdvance or audit a mathematical research project through one precise question, independently reviewed evidence and a usable paper. Use the project's short local workflow. Migration, status and maintenance do not start research.\n\n## Use this when\n\nThe user asks to advance, solve, continue or audit a mathematical research project — an unqualified request to continue MASA on this host uses `<MASA_CORE>`; earlier MASA paths are historical source locators. Start research only on request; a bare invocation grants no execution, takeover, scheduler or publication. For explicitly requested legacy ARL execution, the former entrypoint and its tooling are preserved in `<AUTONOMOUS_RESEARCH_LOOP_ROOT>/LEGACY-SKILL.md` (historical instructions are evidence of earlier decisions). The canonical material stays in `<AUTONOMOUS_RESEARCH_LOOP_ROOT>\\`; do not copy or embed the repo.\n\n## Route\n\nInput → resolve the project and its local contract → advance one exact objective → review, replay and record → check (JSON Boolean) → gate. True goes to deliver → output; false goes to fix → back to check (bounded retry, up to 3). Every reached step runs once; a retry only re-runs `check` and `fix`.\n\n## Hard laws\n\n1. Resolve the project named by the user and honor any explicit path. An unqualified request to continue MASA on this host uses `<MASA_CORE>`. Earlier MASA paths are historical source locators.\n2. For a project with `tools/loop.py` and `project.toml`, read its `AGENTS.md` and run **`python -B tools/loop.py status`** from its root; read the named proof inputs. That project owns the current question, success test and handoff. Its history is in Git. For another project, follow its local contract; for a small project without one, keep a single question and checkpoint in the current chat or existing project state.\n3. Start research only on request. Work on one exact objective and preserve its domain, quantifiers and success test. Parallel workers answer parts of that same question. Migration, status and maintenance do not start research.\n4. Choose the cheapest check that distinguishes a proof route from an obstruction. Use literature, exact computation and Lean where they can decide a named obligation.\n5. Keep the final theorem and proof in the paper. Register its scope after independent review of the final source. Keep conditional and finite evidence at their actual strength.\n6. Rebuild and replay through the local gate. Checkpoint the first unresolved implication if the task is open. Close against reviewed evidence and admit another question only when authorized.\n7. For explicitly requested legacy ARL execution, the former entrypoint and its tooling are preserved in `<AUTONOMOUS_RESEARCH_LOOP_ROOT>/LEGACY-SKILL.md`; historical instructions are evidence of earlier decisions.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-e46cb4c8-1088-401f-bd3e-72338418a918`\n- Format version: `1`\n- Nodes: 9\n\n## RSI\n\n- Benchmark gate: An ARL run is accepted only when it resolved the named project and its local contract, worked on one exact objective preserving its domain, quantifiers and success test, used the cheapest deciding check for each named obligation, kept the final theorem and proof in the paper with scope registered after independent review of the final source, kept conditional and finite evidence at actual strength, and rebuilt/replayed through the local gate with the first unresolved implication checkpointed.\n- Metric: 1 - pass rate\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Resolve the project and its local contract](02-resolve-the-project-and-its-local-contract/STEP.md) `resolve` (agent) · from Input\n3. [Advance one exact objective](03-advance-one-exact-objective/STEP.md) `advance` (agent) · from Resolve the project and its local contract\n4. [Review, replay and record the outcome](04-review-replay-and-record-the-outcome/STEP.md) `record` (agent) · from Advance one exact objective\n5. [Judge the run outcome](05-judge-the-run-outcome/STEP.md) `check` (agent) · from Review, replay and record the outcome\n6. [Run outcome passes?](06-run-outcome-passes/STEP.md) `gate` (condition:ifElse) · from Judge the run outcome\n7. [Close the failed run checks](07-close-the-failed-run-checks/STEP.md) `fix` (agent) · from Run outcome passes?\n8. [Deliver the run outcome](08-deliver-the-run-outcome/STEP.md) `deliver` (agent) · from Run outcome passes?\n9. [Output](09-output/STEP.md) `output` (output) · from Deliver the run outcome\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Close the failed run checks -> Judge the run outcome** · up to 3 retries · exit when check returns passed = true\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Run outcome passes?** · `ifElse` · `A` · inputs: Judge the run outcome [truthy] · output: true -> deliver, false -> fix\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nPassed only when the project and its local contract were resolved, the run worked on one exact objective preserving its domain, quantifiers and success test, the cheapest deciding check was used for each named obligation, the final theorem and proof stay in the paper with scope registered only after independent review of the final source, conditional and finite evidence stay at actual strength, the local gate was rebuilt and replayed, and the first unresolved implication was checkpointed (or the task closed against reviewed evidence). A failure path reports the unresolved checks honestly.\n\nRun the active workflow once per invocation and deliver its result; never rerun to optimize inside the same invocation. Require evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi once with loss, passed and evidence. If flow_rsi returns nextCall, prepare exactly one candidate for the NEXT run via flow_read(view=edit) and flow_put(candidate=true, expected_revision); never append lessons and never execute that candidate now.\n\n## Path placeholders\n\nThis package never assumes a particular username, drive, or checkout path. Resolve these placeholders for your own machine before running the workflow:\n\n- `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` — the local checkout of the autonomous-research-loop project.\n- `<MASA_CORE>` — the local MASA-Core checkout (use your own path).\n",
+    "nodes": [
+      {
+        "id": "input",
+        "kind": "input",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "data": {
+          "label": "Input",
+          "instructions": "> **Path placeholders used in this step:** `<MASA_CORE>` = the local MASA-Core checkout (use your own path).\n\n# Input\n\nRouting gate: resolve the project named by the user and honor any explicit path. An unqualified request to continue MASA on this host uses `<MASA_CORE>`. Earlier MASA paths are historical source locators. Hand the project path and the exact request to `resolve`.\n\nBenchmark gate: the project is named (or resolved by the MASA default), and the request type is stated — advance/solve research, audit, status, migration, or maintenance. Start research only on request: migration, status and maintenance do not start research; a bare skill invocation grants no execution, takeover, scheduler or publication. If the project or the requested scope is unclear, ask and stop."
+        }
+      },
+      {
+        "id": "resolve",
+        "kind": "agent",
+        "position": {
+          "x": 360,
+          "y": 60
+        },
+        "data": {
+          "label": "Resolve the project and its local contract",
+          "prompt": "> **Path placeholders used in this step:** `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` = the local checkout of the autonomous-research-loop project; `<MASA_CORE>` = the local MASA-Core checkout (use your own path).\n\n# Resolve the project and its local contract\n\nRouting gate: consume the project path and request from Input. Resolve the project named by the user and honor any explicit path. An unqualified request to continue MASA on this host uses `<MASA_CORE>`. Earlier MASA paths are historical source locators.\n\nFor a project with `tools/loop.py` and `project.toml`, read its `AGENTS.md` and run **`python -B tools/loop.py status`** from its root. Read the named proof inputs. That project owns the current question, success test and handoff. Its history is in Git.\n\nFor another project, follow its local contract. For a small project without one, keep a single question and checkpoint in the current chat or existing project state.\n\nFor explicitly requested legacy ARL execution, the former entrypoint and its tooling are preserved in `<AUTONOMOUS_RESEARCH_LOOP_ROOT>/LEGACY-SKILL.md`. Historical instructions are evidence of earlier decisions. The canonical material stays in `<AUTONOMOUS_RESEARCH_LOOP_ROOT>\\`; do not copy or embed the repo.\n\nHand the resolved project root, its owning question/success test/handoff, and the local contract to `advance`.\n\nBenchmark gate: state the resolved project root, whether `AGENTS.md` + `python -B tools/loop.py status` were read/run (or which other local contract applies), and the project's current question, success test and handoff. Never guess them when the project defines them."
+        }
+      },
+      {
+        "id": "advance",
+        "kind": "agent",
+        "position": {
+          "x": 660,
+          "y": 60
+        },
+        "data": {
+          "label": "Advance one exact objective",
+          "prompt": "# Advance one exact objective\n\nRouting gate: consume the resolved project, its current question/success test/handoff and the request from `resolve`. Start research only on request.\n\n- Work on one exact objective and preserve its domain, quantifiers and success test. Parallel workers answer parts of that same question.\n- Choose the cheapest check that distinguishes a proof route from an obstruction. Use literature, exact computation and Lean where they can decide a named obligation.\n- Keep the final theorem and proof in the paper. Register its scope after independent review of the final source. Keep conditional and finite evidence at their actual strength.\n- For an audit request, read-only assessment is the deliverable; do not silently turn it into new research.\n\nHand the objective, the checks chosen and their evidence to `record`.\n\nBenchmark gate: the step result names the one exact objective with its domain, quantifiers and success test, lists each named obligation with the cheapest check chosen and its evidence, and keeps every conditional or finite claim at its actual strength."
+        }
+      },
+      {
+        "id": "record",
+        "kind": "agent",
+        "position": {
+          "x": 960,
+          "y": 60
+        },
+        "data": {
+          "label": "Review, replay and record the outcome",
+          "prompt": "# Review, replay and record the outcome\n\nRouting gate: consume the objective and evidence from `advance`. Apply the project's local gate and hand the reviewed outcome to `check`.\n\n- Rebuild and replay through the local gate. Checkpoint the first unresolved implication if the task is open. Close against reviewed evidence and admit another question only when authorized.\n- Register the theorem's scope only after independent review of the final source; keep the final theorem and proof in the paper.\n- Keep conditional and finite evidence at their actual strength. Its history is in Git; for a small project without a local contract, keep a single question and checkpoint in the current chat or existing project state.\n\nBenchmark gate: the local gate rebuild/replay is recorded with its command and result; the first unresolved implication is checkpointed if the task is open; any scope registration follows independent review of the final source; no new question was admitted without authorization."
+        }
+      },
+      {
+        "id": "check",
+        "kind": "agent",
+        "position": {
+          "x": 1260,
+          "y": 60
+        },
+        "data": {
+          "label": "Judge the run outcome",
+          "prompt": "# Judge the run outcome\n\nRouting gate: consume `record`'s evidence and the original request. Decide whether the run can be delivered as accepted.\n\nReturn the verdict as JSON in the step result:\n\n    {\"passed\": true|false, \"failed_checks\": [\"...\"], \"evidence\": [\"...\"]}\n\n`passed` is true only if the project and its local contract were resolved, the work stayed on one exact objective preserving its domain, quantifiers and success test, the local gate was rebuilt/replayed, the final theorem and proof are in the paper with scope registered only after independent review of the final source, conditional and finite evidence stay at their actual strength, and the first unresolved implication is checkpointed (or the task is closed against reviewed evidence).\n\nBenchmark gate: the result contains a JSON Boolean `passed`, the failed checks (empty when passed), and concrete evidence per passed check. Never guess missing operands."
+        }
+      },
+      {
+        "id": "gate",
+        "kind": "condition",
+        "position": {
+          "x": 1560,
+          "y": 60
+        },
+        "data": {
+          "label": "Run outcome passes?",
+          "instructions": "Routing gate: call `flow_evaluate` with upstream values `{\"check\": <the boolean passed verdict from check>}` and follow only the computed branch: true -> `deliver`, false -> `fix`.\n\nBenchmark gate: never guess missing operands; if the check result is not a JSON Boolean, return to `check` and record the failed status instead of choosing a branch.",
+          "gateType": "ifElse",
+          "predicate": "truthy"
+        }
+      },
+      {
+        "id": "fix",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 60
+        },
+        "data": {
+          "label": "Close the failed run checks",
+          "prompt": "# Close the failed run checks\n\nRouting gate: use `check`'s `failed_checks` and evidence; address each failed item concretely (resolve the missing local contract, restore the exact objective/domain/quantifiers/success test, run the deciding check, rebuild/replay the local gate, obtain independent review of the final source before registering scope, checkpoint the first unresolved implication). Hand the updated evidence back to `check`.\n\nDo not inflate conditional or finite evidence, and do not admit another question without authorization. If an item cannot be discharged, say so explicitly and let `check` return false.\n\nBenchmark gate: every item in `failed_checks` is either closed with new evidence or explicitly marked unresolved with the reason and what would close it. State the changed files/commands in the step result."
+        }
+      },
+      {
+        "id": "deliver",
+        "kind": "agent",
+        "position": {
+          "x": 1860,
+          "y": 210
+        },
+        "data": {
+          "label": "Deliver the run outcome",
+          "prompt": "> **Path placeholders used in this step:** `<AUTONOMOUS_RESEARCH_LOOP_ROOT>` = the local checkout of the autonomous-research-loop project.\n\n# Deliver the run outcome\n\nRouting gate: use the verified evidence from `check` (passed branch). Compose the final answer in the requester's language.\n\nDeliver:\n- the resolved project root and the local contract followed (`AGENTS.md`, `python -B tools/loop.py status`, or the small-project single-question checkpoint);\n- the one exact objective with its domain, quantifiers and success test, and the checks chosen with evidence;\n- the reviewed outcome: final theorem/proof location in the paper, the independent review, scope registration, the local gate rebuild/replay result;\n- the first unresolved implication checkpointed if the task is open, and what would be required to close it;\n- any legacy ARL path used (`<AUTONOMOUS_RESEARCH_LOOP_ROOT>/LEGACY-SKILL.md`), if explicitly requested.\n\nBenchmark gate: every claim maps to a command output or artefact read in this run; conditional and finite evidence is stated at its actual strength; no new question is admitted without authorization. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "position": {
+          "x": 2160,
+          "y": 60
+        },
+        "data": {
+          "label": "Output",
+          "instructions": "# Output\n\nRouting gate: deliver the accepted outcome in the requester's language. If `check` returned false and the retry budget is exhausted, deliver an honest failure report: the unresolved checks, the evidence, and what would be required to close them — do not present an unreviewed result as reviewed.\n\nBenchmark gate: every statement maps to a loaded project contract or an artefact/gate output from this run; the project root and local contract are named; unresolved items are disclosed. The Session calls `flow_rsi` after the run ends; this step does not."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01",
+        "source": "input",
+        "target": "resolve"
+      },
+      {
+        "id": "e02",
+        "source": "resolve",
+        "target": "advance"
+      },
+      {
+        "id": "e03",
+        "source": "advance",
+        "target": "record"
+      },
+      {
+        "id": "e04",
+        "source": "record",
+        "target": "check"
+      },
+      {
+        "id": "e05",
+        "source": "check",
+        "target": "gate"
+      },
+      {
+        "id": "e06",
+        "source": "gate",
+        "target": "deliver",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e07",
+        "source": "gate",
+        "target": "fix",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e08",
+        "source": "fix",
+        "target": "check",
+        "feedback": {
+          "maxIterations": 3,
+          "exitCondition": "check returns passed = true"
+        }
+      },
+      {
+        "id": "e09",
+        "source": "deliver",
+        "target": "output"
+      }
+    ],
+    "id": "dsf-autonomous-research-loop",
+    "name": "DSF-Autonomous Research Loop",
+    "description": "Advance or audit a mathematical research project through one precise question, independently reviewed evidence, replay, and a usable paper, following the project's local ARL contract.",
+    "skillName": "dsf-autonomous-research-loop",
+    "skillDisplayName": "DSF-Autonomous Research Loop",
+    "skillDescription": "Advance or audit a mathematical research project through one precise question, independently reviewed evidence, replay, and a usable paper, following the project's local ARL contract."
+  }
+}
