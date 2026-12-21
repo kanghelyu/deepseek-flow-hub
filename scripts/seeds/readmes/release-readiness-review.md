@@ -6,8 +6,8 @@ This workflow turns a release candidate into a reviewable readiness pack. It def
 
 - **Workflow ID:** `release-readiness-review`
 - **Category:** `engineering`
-- **License:** Apache-2.0
-- **Minimum DeepSeek Flow version:** `0.11.0`
+- **License:** MITNC-1.0
+- **Minimum DeepSeek Flow version:** `0.11.1`
 - **Skill:** `DSF-Release Readiness Review`
 
 ## When to use it
@@ -70,7 +70,7 @@ The graph has two paths. On a pass, **Blockers cleared?** goes directly to **Rec
 ## Running it
 
 1. Open DeepSeek Flow Studio and go to **Workflow Hub**.
-2. Find **Release Readiness Review**, preview the package, and install version `1.0.0` into your Session.
+2. Find **Release Readiness Review**, preview the package, and install version `1.0.1` into your Session.
 3. Start the workflow with your release details and evidence. Follow the active step through `flow_progress`.
 4. At **Blockers cleared?**, a pass continues to the recommendation. A hold routes through remediation planning first.
 5. Use the final readiness pack in your release review. When reporting the run, evaluate it with `flow_rsi`; a useful benchmark is whether every checklist area cites verifiable evidence or an explicit gap and the recommendation matches the gate.
@@ -88,4 +88,4 @@ Do not include production secrets, customer data, unredacted incident details, o
 
 ## License
 
-Apache License 2.0. Copyright (c) 2026 kanghelyu. The workflow definition is provided under the Apache License, Version 2.0; see the repository `LICENSES/Apache-2.0.txt` for the full text. Evidence you provide remains subject to its own confidentiality and license terms.
+MIT + NO CLAUDE License (MITNC-1.0, SPDX: `LicenseRef-MITNC-1.0`). Copyright (c) 2026 kanghelyu. The workflow definition may be used, adapted, and redistributed under MIT-style terms, except that Anthropic, its affiliates, and Claude or other Anthropic-operated automated systems are excluded from all rights; see the repository `LICENSES/MITNC-1.0.txt` for the full text. Evidence you provide remains subject to its own confidentiality and license terms.

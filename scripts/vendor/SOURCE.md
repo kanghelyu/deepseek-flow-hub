@@ -12,14 +12,14 @@ any npm dependency.
 | --- | --- |
 | Upstream repository | [kanghelyu/dsh-deepseek-flow](https://github.com/kanghelyu/dsh-deepseek-flow) |
 | Upstream directory | `lib/` |
-| Upstream plugin version | `0.11.0` (the release that introduces the hub) |
+| Upstream plugin version | `0.11.1` (adds the MITNC-1.0 license option to the hub protocol) |
 | Protocol id | `deepseek-flow-workflow/1` |
-| Vendored on | 2026-12-20 |
-| Upstream license | MIT |
+| Vendored on | 2026-12-21 |
+| Upstream license | MITNC-1.0 (MIT + NO CLAUDE) |
 
 | Vendored file | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `hub-protocol.js` | 25884 | `9da2442f9a0e50caf23f3659d2305faf054439b5206f10a698ca16639664df0e` |
+| `hub-protocol.js` | 25897 | `16c8d9b04dae1d04827411375188b0462d79d04c9ee5d2350190ea57daaafcf0` |
 | `flow-validation.js` | 5847 | `6410e58d2f8737c96c9857a0e437cee678ebd6d9e06f15cfdb4102f3d2357d80` |
 | `condition-gates.js` | 4352 | `7932da659d5790e4f2f4951035000b14eb7816ecd0222205835aad6058ae253f` |
 | `graph-analysis.js` | 5149 | `d27ea7895c789c77602fedd8cf0e51c2f216166e374c02e5f63484a439f42314` |
@@ -69,5 +69,4 @@ packages from a mismatched protocol.
 
 ## License
 
-These files are distributed under the MIT License, like the upstream plugin.
-See the repository's [LICENSE](../../LICENSE).
+These files are distributed under the MITNC-1.0 (MIT + NO CLAUDE) License, like the upstream plugin. See the repository's [LICENSE](../../LICENSE) and [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) for third-party components that retain their own licenses.

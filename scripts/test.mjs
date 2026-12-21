@@ -34,13 +34,15 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VALIDATE = path.join(HERE, "validate.mjs");
 const BUILD = path.join(HERE, "build-index.mjs");
-const PACKAGE_AT = "2026-12-20T15:00:00.000Z";
+const PACKAGE_AT = "2026-12-21T02:35:00.000Z";
+const SEED_VERSION = "1.0.1";
+const SEED_MIN_PLUGIN_VERSION = "0.11.1";
 
 const SEEDS = {
   "source-backed-research-brief": {
     name: "Source-Backed Research Brief",
     category: "research",
-    license: "MIT",
+    license: "MITNC-1.0",
     nodes: 9,
     gate: "sufficiency",
     branches: { true: "draft", false: "close-gaps" },
@@ -48,7 +50,7 @@ const SEEDS = {
   "release-readiness-review": {
     name: "Release Readiness Review",
     category: "engineering",
-    license: "Apache-2.0",
+    license: "MITNC-1.0",
     nodes: 9,
     gate: "gate",
     branches: { true: "decision", false: "remediation" },
@@ -56,7 +58,7 @@ const SEEDS = {
   "meeting-to-action-brief": {
     name: "Meeting-to-Action Brief",
     category: "writing",
-    license: "CC-BY-4.0",
+    license: "MITNC-1.0",
     nodes: 7,
     gate: null,
     branches: null,
@@ -92,7 +94,7 @@ async function makeWorkflowsOnlyFixture() {
 }
 
 const indexPathIn = (root) => path.join(root, "index.json");
-const packageRel = (id, version = "1.0.0") => `workflows/${id}/${version}.json`;
+const packageRel = (id, version = SEED_VERSION) => `workflows/${id}/${version}.json`;
 const packagePathIn = (root, rel) => path.join(root, ...rel.split("/"));
 
 async function readJson(file) {
@@ -134,7 +136,7 @@ async function writePkg(root, rel, pkg) {
 async function makeTwoReleaseFixture() {
   const root = await makeFixture();
   const id = "source-backed-research-brief";
-  const baseRel = packageRel(id, "1.0.0");
+  const baseRel = packageRel(id);
   const next = structuredClone(await readPkg(root, baseRel));
 
   next.version = "1.1.0";
@@ -271,11 +273,11 @@ test("index.json is canonical, sorted, and contains only protocol-valid entries"
   for (const id of expectedSeedIds) {
     const entry = index.workflows.find((item) => item.id === id);
     assert.deepEqual(entry.author, { github: "kanghelyu" });
-    assert.equal(entry.latest, "1.0.0");
+    assert.equal(entry.latest, SEED_VERSION);
     assert.equal(entry.versions.length, 1);
     const release = entry.versions[0];
-    assert.equal(release.version, "1.0.0");
-    assert.equal(release.minPluginVersion, "0.11.0");
+    assert.equal(release.version, SEED_VERSION);
+    assert.equal(release.minPluginVersion, SEED_MIN_PLUGIN_VERSION);
     assert.equal(release.publishedAt, PACKAGE_AT);
     assert.equal(release.path, packageRel(entry.id));
   }
@@ -303,8 +305,8 @@ test("seed packages are real, self-contained, useful workflows with English docs
     assert.equal(pkg.protocol, HUB_PROTOCOL);
     assert.equal(pkg.id, entry.id);
     assert.equal(pkg.name, entry.name);
-    assert.equal(pkg.version, "1.0.0");
-    assert.equal(pkg.minPluginVersion, "0.11.0");
+    assert.equal(pkg.version, SEED_VERSION);
+    assert.equal(pkg.minPluginVersion, SEED_MIN_PLUGIN_VERSION);
     assert.equal(pkg.publishedAt, PACKAGE_AT);
     assert.deepEqual(pkg.author, { github: "kanghelyu" });
     assert.equal(pkg.license, spec.license);
@@ -382,8 +384,8 @@ test("seed packages are real, self-contained, useful workflows with English docs
     assert.ok(readme.includes(`# ${spec.name}`));
     assert.ok(readme.includes("DeepSeek Flow Studio"));
     assert.ok(readme.includes("Workflow Hub"));
-    assert.ok(readme.includes("1.0.0"));
-    assert.ok(readme.includes("0.11.0"));
+    assert.ok(readme.includes(SEED_VERSION));
+    assert.ok(readme.includes(SEED_MIN_PLUGIN_VERSION));
     assert.ok(readme.includes(spec.license));
     assert.ok(readme.toLowerCase().includes("opt-in"));
     assert.ok(/privacy|secret/i.test(readme));
@@ -402,12 +404,13 @@ test("seed packages are real, self-contained, useful workflows with English docs
   }
 });
 
-test("each seed has distinct identity, category mix, and allowed license", async () => {
+test("each seed has distinct identity, category mix, and MITNC-1.0 license", async () => {
   const index = await readIndex(REPO_ROOT);
   const seeds = Object.keys(SEEDS).map((id) => index.workflows.find((entry) => entry.id === id));
   assert.ok(seeds.every(Boolean), "all seed workflows must remain in the catalog");
   assert.equal(new Set(seeds.map((entry) => entry.id)).size, 3);
-  assert.equal(new Set(seeds.map((entry) => entry.license)).size, 3);
+  assert.ok(seeds.every((entry) => entry.license === "MITNC-1.0"));
+  assert.deepEqual(HUB_LICENSES, ["MITNC-1.0", "MIT", "Apache-2.0", "CC-BY-4.0"]);
   assert.deepEqual(
     [...new Set(seeds.map((entry) => entry.category))].sort(),
     ["engineering", "research", "writing"],
@@ -483,14 +486,14 @@ test("unsorted versions array -> INDEX_VERSION_ORDER", async () => {
   expectCodes(result, ["INDEX_VERSION_ORDER"]);
   expectError(result, "INDEX_VERSION_ORDER", {
     pathPrefix: "index.json",
-    includes: ["ascending semantic-version order", "1.1.0, 1.0.0"],
+    includes: ["ascending semantic-version order", "1.1.0, 1.0.1"],
   });
 });
 
 test("latest must name the highest published version", async () => {
   const { root, id } = await makeTwoReleaseFixture();
   const index = await readIndex(root);
-  index.workflows.find((entry) => entry.id === id).latest = "1.0.0";
+  index.workflows.find((entry) => entry.id === id).latest = SEED_VERSION;
   await writeIndex(root, index);
   const result = await validateRepository(root);
   expectAllCode(result, "INDEX_PROTOCOL", 1);
@@ -541,7 +544,7 @@ test("non-canonical generatedAt -> INDEX_TIMESTAMP", async () => {
 test("generatedAt older than a release publishedAt -> INDEX_GENERATED_AT", async () => {
   const root = await makeFixture();
   const index = await readIndex(root);
-  index.generatedAt = "2026-12-20T14:59:59.000Z";
+  index.generatedAt = new Date(Date.parse(PACKAGE_AT) - 1000).toISOString();
   await writeIndex(root, index);
   const result = await validateRepository(root);
   expectAllCode(result, "INDEX_GENERATED_AT", index.workflows.length);
@@ -549,22 +552,23 @@ test("generatedAt older than a release publishedAt -> INDEX_GENERATED_AT", async
     assert.match(entry.message, /older than/);
     assert.match(entry.message, /publishedAt/);
   }
-  assert.ok(result.errors.some((entry) => entry.message.includes("2026-12-20T15:00:00.000Z")));
+  assert.ok(result.errors.some((entry) => entry.message.includes(PACKAGE_AT)));
 });
 
 test("non-canonical release publishedAt -> RELEASE_TIMESTAMP (plus index metadata mismatch)", async () => {
   const root = await makeFixture();
   const index = await readIndex(root);
   index.generatedAt = new Date(latestReleaseTime(index) + 60_000).toISOString();
-  index.workflows.find((item) => item.id === "meeting-to-action-brief").versions[0].publishedAt = "2026-12-20T15:00:00Z";
+  const nonCanonicalPublishedAt = PACKAGE_AT.replace(".000Z", "Z");
+  index.workflows.find((item) => item.id === "meeting-to-action-brief").versions[0].publishedAt = nonCanonicalPublishedAt;
   await writeIndex(root, index);
 
   const result = await validateRepository(root);
   expectCodes(result, ["RELEASE_TIMESTAMP", "PACKAGE_INDEX_MISMATCH"]);
-  expectError(result, "RELEASE_TIMESTAMP", { pathPrefix: "index.json", includes: ["15:00:00Z"] });
+  expectError(result, "RELEASE_TIMESTAMP", { pathPrefix: "index.json", includes: [nonCanonicalPublishedAt] });
   expectError(result, "PACKAGE_INDEX_MISMATCH", {
     path: packageRel("meeting-to-action-brief"),
-    includes: ["publishedAt", "2026-12-20T15:00:00Z", "2026-12-20T15:00:00.000Z"],
+    includes: ["publishedAt", nonCanonicalPublishedAt, PACKAGE_AT],
   });
 });
 
@@ -667,7 +671,7 @@ test("tag order and release minPluginVersion drift -> PACKAGE_INDEX_MISMATCH", a
   expectCodes(result, ["PACKAGE_INDEX_MISMATCH"]);
   expectError(result, "PACKAGE_INDEX_MISMATCH", {
     path: packageRel(entry.id),
-    includes: ["minPluginVersion", "0.9.0", "0.11.0"],
+    includes: ["minPluginVersion", "0.9.0", "0.11.1"],
   });
 });
 
@@ -763,7 +767,7 @@ test("every release is checked: corrupt older release checksum is caught", async
 
   const index = await readIndex(root);
   const entry = index.workflows.find((item) => item.id === id);
-  const oldRelease = entry.versions.find((release) => release.version === "1.0.0");
+  const oldRelease = entry.versions[0];
   oldRelease.checksum = "0".repeat(64);
   await writeIndex(root, index);
 
@@ -782,7 +786,7 @@ test("older release metadata is compared with index metadata too", async () => {
 
   const index = await readIndex(root);
   const entry = index.workflows.find((item) => item.id === id);
-  const oldRelease = entry.versions.find((release) => release.version === "1.0.0");
+  const oldRelease = entry.versions[0];
   Object.assign(oldRelease, { checksum: stats.checksum, size: stats.size });
   await writeIndex(root, index);
 
@@ -809,7 +813,7 @@ test("build-index rejects metadata drift between releases and leaves index untou
   const drift = plan.errors.find((error) => error.code === "METADATA_DRIFT");
   assert.equal(drift.path, packageRel(id, "1.1.0"));
   assert.match(drift.message, /name/);
-  assert.match(drift.message, /1\.0\.0/);
+  assert.match(drift.message, /1\.0\.1/);
   assert.match(drift.message, /1\.1\.0/);
   assert.equal(plan.entries.some((entry) => entry.id === id), false, "a drifted workflow must not be planned");
 
@@ -839,7 +843,7 @@ test("symlinks under workflows/ are never followed", async () => {
   const root = await makeFixture();
   const linkPath = path.join(root, "workflows", "linked-package.json");
   try {
-    await symlink(path.join("source-backed-research-brief", "1.0.0.json"), linkPath);
+    await symlink(path.join("source-backed-research-brief", `${SEED_VERSION}.json`), linkPath);
   } catch (error) {
     if (["EPERM", "EACCES", "ENOTSUP", "UNKNOWN"].includes(error.code)) {
       console.log("    (skipped: creating symlinks is not permitted on this host)");
@@ -868,14 +872,14 @@ test("traversal and non-canonical package paths are rejected", async () => {
 
   // Nested paths pass the protocol's general safe-path rule, so the catalog
   // validator must enforce its stricter "exactly workflows/<id>/<version>.json".
-  release.path = `workflows/${entry.id}/nested/1.0.0.json`;
+  release.path = `workflows/${entry.id}/nested/${SEED_VERSION}.json`;
   await writeIndex(root, index);
   assert.deepEqual(validateHubIndex(index), [], "nested path is protocol-tolerated; repo invariant is stricter");
   result = await validateRepository(root);
   expectCodes(result, ["INDEX_PATH"]);
   expectError(result, "INDEX_PATH", {
     pathPrefix: "index.json",
-    includes: [`workflows/${entry.id}/nested/1.0.0.json`, packageRel(entry.id)],
+    includes: [`workflows/${entry.id}/nested/${SEED_VERSION}.json`, packageRel(entry.id)],
   });
 
   release.path = packageRel(entry.id).replace(/\//g, "\\");
@@ -966,7 +970,7 @@ test("build-index --generated-at accepts a valid future timestamp and rejects ba
   assert.equal(nonCanonical.status, 1);
   assert.match(nonCanonical.stderr, /BUILD_TIMESTAMP_INVALID/);
 
-  const future = "2026-12-21T00:00:00.000Z";
+  const future = new Date(Date.parse(PACKAGE_AT) + 60 * 60 * 1000).toISOString();
   const valid = runCli(BUILD, ["--root", root, "--generated-at", future]);
   assert.equal(valid.status, 0, valid.stderr);
   const index = await readIndex(root);

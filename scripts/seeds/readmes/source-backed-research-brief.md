@@ -6,8 +6,8 @@ This workflow is a structured research pipeline for DeepSeek Flow. It frames the
 
 - **Workflow ID:** `source-backed-research-brief`
 - **Category:** `research`
-- **License:** MIT
-- **Minimum DeepSeek Flow version:** `0.11.0`
+- **License:** MITNC-1.0
+- **Minimum DeepSeek Flow version:** `0.11.1`
 - **Skill:** `DSF-Source-Backed Research Brief`
 
 ## When to use it
@@ -62,7 +62,7 @@ The graph has three paths: the main path runs from **Extract claim-level evidenc
 ## Running it
 
 1. Open DeepSeek Flow Studio and go to **Workflow Hub**.
-2. Find **Source-Backed Research Brief**, preview the package, and install version `1.0.0` into your Session.
+2. Find **Source-Backed Research Brief**, preview the package, and install version `1.0.1` into your Session.
 3. Start the workflow with your question and inputs. Follow the active step through `flow_progress`; the workflow returns the current `STEP.md` for each step.
 4. At **Evidence sufficient?**, the gate routes to drafting only on a pass. A fix result triggers **Close evidence gaps** first.
 5. After the final verification step, report the run outcome and evaluate it with `flow_rsi`. A useful benchmark is whether every factual claim maps to a retrieved source and the gate records a clear reason.
@@ -80,4 +80,4 @@ Only supply sources and inputs you are permitted to share with the models and to
 
 ## License
 
-MIT License. Copyright (c) 2026 kanghelyu. The workflow definition may be reused, adapted, and redistributed under the terms of the MIT License; see the repository `LICENSE` for the full text. Retrieved sources remain subject to their own licenses and terms.
+MIT + NO CLAUDE License (MITNC-1.0, SPDX: `LicenseRef-MITNC-1.0`). Copyright (c) 2026 kanghelyu. The workflow definition may be used, adapted, and redistributed under MIT-style terms, except that Anthropic, its affiliates, and Claude or other Anthropic-operated automated systems are excluded from all rights; see the repository `LICENSES/MITNC-1.0.txt` for the full text. Retrieved sources remain subject to their own licenses and terms.

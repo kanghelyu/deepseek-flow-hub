@@ -17,21 +17,21 @@ Every workflow submission must pass **all** of the following gates before merge.
 
 - The contributor can act for the declared `author.github` account (the PR is opened or explicitly authorized from that account), or has documented delegated permission from the workflow's owner.
 - The workflow `id` is new, or the submission is a new version of the same existing workflow by the same owner. No impersonation, typo-squatting, or unrelated re-use of an existing ID.
-- For new versions: the old releases are unchanged, versions are strictly increasing, and `latest` is the highest semantic version.
-- No deleted or rewritten published releases, and no unrelated files in the diff.
+- For new versions: existing releases listed in the index remain byte-identical, versions are strictly increasing, and `latest` is the highest semantic version.
+- No bytes at an existing release path are edited. Withdrawal of old releases is allowed only for a metadata/license migration, legal/security reason, or author request, and must be called out in the PR; no unrelated files in the diff.
 
 ### G2. Metadata and README
 
-- `name`, `description`, category, and tags accurately describe the workflow; no misleading claims, keyword stuffing, or unrelated tags. Category is one of the eight allowed values; license is one of `MIT`, `Apache-2.0`, `CC-BY-4.0`.
+- `name`, `description`, category, and tags accurately describe the workflow; no misleading claims, keyword stuffing, or unrelated tags. Category is one of the eight allowed values; license is one of `MITNC-1.0`, `MIT`, `Apache-2.0`, `CC-BY-4.0`.
 - README is in English, useful, and honest about what the workflow does, inputs/outputs, limits, uncertainty or quality gates, privacy, license, and how to run it. It must not promise capabilities the graph does not have.
-- Metadata is consistent across the packages and index entry, including older releases of the same workflow.
+- Metadata is consistent across the index entry and every release still listed for the workflow. A metadata or license change arrives as a new version, with older metadata-bearing releases withdrawn from the current index and preserved in Git history.
 - The workflow graph, `WORKFLOW.md`, and per-step documents match the description (no dead optional steps or undocumented required credentials).
 
 ### G3. License and redistribution rights
 
 - The declared license is compatible with the workflow's content and the contributor has the right to redistribute every part of it: prompts, templates, examples, README text, and any third-party material.
 - Third-party material is attributed and compatible with the declared license. No scraped proprietary content, proprietary prompt packs, or restricted datasets.
-- Redistributed standard license texts live in [`LICENSES/`](./LICENSES) and the package README names the declared license. Repository code/docs remain MIT.
+- Redistributed standard license texts live in [`LICENSES/`](./LICENSES) and the package README names the declared license. Repository code/docs are licensed under `MITNC-1.0`; third-party components retain their own licenses (see `THIRD_PARTY_NOTICES.md`).
 - If in doubt, ask for provenance before merging; do not merge with unresolved copyright questions.
 
 ### G4. Safety, privacy, and malicious-code review
@@ -61,7 +61,7 @@ The reviewer records one of the following:
 1. **Approve and merge** — all gates pass, nothing unresolved. Maintainer merges the PR (squash merge) into `main`. The Pages workflow then deploys the catalog. If the index or site content is stale, ask the author to rebuild; do not merge unvalidated artifacts.
 2. **Request changes** — fixable defects or missing evidence. Requested changes should be specific and actionable:
    - "Please remove the API key-shaped string in node `fetch` and the absolute local path in the README; rebuild the package from Studio with a higher version."
-   - "Please update `workflows/<id>/1.0.0.json` metadata to match the shared 1.0.2 description, or drop the shared-description change; all releases must match the index."
+   - "Please publish a new version with the shared description and withdraw any listed older release whose metadata would differ, or drop the shared-description change; never rewrite an existing release file."
    - "README claims citations are checked, but the graph has no verification step; either add it or remove the claim."
    - "Please explain how you have rights to the prompt template copied from the linked article."
 3. **Close as rejected** — impersonation, plagiarism/unlicensed material, malicious or deceptive content, spam, repeated policy violations, or refusal to address requested changes. State the policy reason briefly without disclosing unrelated personal information. Security issues follow [SECURITY.md](./SECURITY.md).

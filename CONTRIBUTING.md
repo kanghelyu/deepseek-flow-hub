@@ -4,9 +4,9 @@ Thank you for sharing a workflow. This repository is a **reviewed catalog**, not
 
 ## Before you upload
 
-1. **Build and test the workflow in DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.0` or newer. Make sure it runs end to end on a representative input and produces a useful result.
+1. **Build and test the workflow in DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.1` or newer. Make sure it runs end to end on a representative input and produces a useful result.
 2. **Remove anything private.** Do not include secrets, API keys, tokens, passwords, customer data, private transcripts, internal URLs, or local file paths in node prompts, step instructions, `WORKFLOW.md`, the README, tags, or examples. The plugin strips local paths and session data when packaging (`sanitizePortableFlow`); it cannot know what you typed into prompt text. You are responsible for what you submit.
-3. **Choose a license you can grant.** Allowed licenses are `MIT`, `Apache-2.0`, and `CC-BY-4.0`. Do not submit material you do not own or cannot redistribute (third-party skill text, scraped content, proprietary templates, or copied prompts without a compatible license). You must own the GitHub identity you publish under.
+3. **Choose a license you can grant.** Allowed licenses are `MITNC-1.0`, `MIT`, `Apache-2.0`, and `CC-BY-4.0`; `MITNC-1.0` (MIT + NO CLAUDE) is the default in the publish form. Do not submit material you do not own or cannot redistribute (third-party skill text, scraped content, proprietary templates, or copied prompts without a compatible license). You must own the GitHub identity you publish under.
 4. **Pick metadata carefully.** Workflow `id` is permanent and lower-kebab-case (2–48 characters). `name` (2–80 characters) and a single-line `description` (10–280 characters) are shown on cards and in Studio. Choose one category from `general`, `research`, `engineering`, `writing`, `data`, `automation`, `education`, `productivity`, and 1–8 lowercase kebab tags.
 5. **Write an English README** of 20–20,000 characters describing what the workflow does, when to use it, inputs/outputs, steps, evidence or quality rules, limits/uncertainty, privacy and safety, license, and how to run it. Seed examples are in [`scripts/seeds/readmes`](./scripts/seeds/readmes).
 
@@ -14,7 +14,7 @@ Thank you for sharing a workflow. This repository is a **reviewed catalog**, not
 
 Publishing starts **only from DeepSeek Flow Studio**, never from this website or from a background process.
 
-1. In Studio, open the workflow and use the **manual upload** action in **Workflow Hub**. For a new workflow, confirm the export summary: ID, name, version, description, category, tags, license, README, and the declared `minPluginVersion` (`0.11.0` for the first hub release).
+1. In Studio, open the workflow and use the **manual upload** action in **Workflow Hub**. For a new workflow, confirm the export summary: ID, name, version, description, category, tags, license, README, and the declared `minPluginVersion` (`0.11.1` for the current hub release).
 2. Studio prepares a package and opens a pull request against `kanghelyu/deepseek-flow-hub` under your authenticated GitHub account. The PR adds:
    - `workflows/<id>/<version>.json` — the strict UTF-8 JSON package;
    - an update to `index.json` — either a new workflow entry or an added release under an existing entry.
@@ -28,10 +28,10 @@ Do not open PRs with hand-edited package JSON when you can use the exporter; if 
 
 - **Author identity.** Package `author.github` must be the GitHub account uploading the workflow, and the contributor must be able to merge or authorize the PR from that account. The initial maintainer account is [`@kanghelyu`](https://github.com/kanghelyu). To claim an existing workflow, open a PR from the declared author account or explain the delegated ownership in the PR. Impersonation or submitting someone else's work is grounds for rejection.
 - **One workflow ID = one permanent identity.** `id`, `author`, `license`, and category define the workflow. Do not reuse an existing ID for unrelated content. Do not rename an existing workflow ID; publish a new ID and mark the old one retired instead (retirement policy is set by maintainers).
-- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Seed releases use `1.0.0` and `minPluginVersion` `0.11.0`.
+- **New workflows** start at `1.0.0` unless maintainers agree on an earlier version. Current seed releases use `1.0.1` and `minPluginVersion` `0.11.1`.
 - **New releases of an existing workflow** use a strictly higher semantic version (for example `1.0.1` or `1.1.0`). Versions are unique and listed in ascending semver order; `latest` is the highest version. Do not reuse, delete, or rewrite published versions. A fix is a new package file at a new version path.
-- **Metadata consistency across versions.** All releases of one workflow share the catalog entry's `name`, `description`, `author`, `license`, `category`, and `tags`; the validator requires every package to match those current values. If metadata changes, the PR must update the previous packages to match as well as the new release and `index.json`, and the change must be called out for review. This is necessary because the index stores one metadata set per workflow.
-- **License changes** for an existing workflow require maintainer approval and must be reflected in all packages for that workflow (as with other shared metadata).
+- **Metadata consistency across listed versions.** Every release listed in the current index shares the catalog entry's `name`, `description`, `author`, `license`, `category`, and `tags`; the validator requires each listed package to match those current values. If metadata or the license changes, publish a new version and withdraw the superseded releases from the index in the same PR, then rebuild `index.json`. Call out the migration for review. Never rewrite the bytes at an existing release path: withdrawn files remain in Git history under their original license.
+- **License changes** for an existing workflow require maintainer approval, a new package version, and withdrawal of older versions that carry the previous license metadata (as with other shared metadata).
 - **Immutability.** Never change a merged package's bytes, checksum, size, `publishedAt`, or `minPluginVersion`. `index.json` is generated from the package files; run `node scripts/build-index.mjs` after adding or editing packages and commit the result.
 - **Removal / revocation.** Only maintainers remove releases or workflows from the index (for legal, security, or author-request reasons). Removal from the index prevents new installs; it cannot recall copies already installed.
 
@@ -45,7 +45,7 @@ Copy the checklist from the PR template. Before requesting review:
 - [ ] `node scripts/test.mjs` passes locally (not required for README-only docs PRs).
 - [ ] The package is at `workflows/<id>/<version>.json`, matches its own `id`/`version`, and has no unlisted or stray files under `workflows/`.
 - [ ] All versions in `index.json` are verified, sorted ascending, and `latest` is the highest; `index.json` was regenerated with `build-index` rather than hand-edited.
-- [ ] Metadata matches between package, index entry, and any older releases of the same workflow.
+- [ ] Metadata matches between the package, the index entry, and every release still listed for the same workflow.
 - [ ] `author.github` is my GitHub account (or delegated ownership is explained in the PR), and I have the right to license and redistribute all submitted content under the declared license.
 - [ ] README is English, complete, and accurate about capabilities, limits, cost/latency tradeoffs, and privacy; no inflated or unsupported claims.
 - [ ] No secrets, credentials, customer data, private transcripts, internal URLs, or local paths appear in prompts, documents, README, tags, or examples.

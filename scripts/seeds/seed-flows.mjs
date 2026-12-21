@@ -9,9 +9,9 @@
 // Keep readmes in scripts/seeds/readmes/ and node prompts here in sync with
 // the protocol's limits (see PROTOCOL.md).
 
-export const SEED_PUBLISHED_AT = "2026-12-20T15:00:00.000Z";
-export const SEED_VERSION = "1.0.0";
-export const SEED_MIN_PLUGIN_VERSION = "0.11.0";
+export const SEED_PUBLISHED_AT = "2026-12-21T02:35:00.000Z";
+export const SEED_VERSION = "1.0.1";
+export const SEED_MIN_PLUGIN_VERSION = "0.11.1";
 export const SEED_AUTHOR = Object.freeze({ github: "kanghelyu" });
 
 export const SEEDS = [
@@ -28,7 +28,7 @@ export const SEEDS = [
         "Turn a research question into a cited brief with an evidence log, an explicit sufficiency gate, and honest uncertainty.",
       category: "research",
       tags: ["research", "sources", "brief", "citations"],
-      license: "MIT"
+      license: "MITNC-1.0"
     },
     scaffold: {
       rsi: {
@@ -198,7 +198,7 @@ Deliver:
         "Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions.",
       category: "engineering",
       tags: ["release", "checklist", "engineering", "risk"],
-      license: "Apache-2.0"
+      license: "MITNC-1.0"
     },
     scaffold: {
       rsi: {
@@ -376,7 +376,7 @@ Deliver the final audited readiness pack, followed by an Audit Note listing: che
         "Turn meeting notes or a transcript into a traceable decision log, owner-assigned action items, and a concise follow-up brief.",
       category: "writing",
       tags: ["meetings", "actions", "writing", "brief"],
-      license: "CC-BY-4.0"
+      license: "MITNC-1.0"
     },
     scaffold: {
       rsi: {

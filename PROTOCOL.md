@@ -2,7 +2,7 @@
 
 Status: **stable v1** · Protocol id: `deepseek-flow-workflow/1` · Index schema: `1`  
 Authoritative implementation: [`scripts/vendor/hub-protocol.js`](./scripts/vendor/hub-protocol.js) (a byte-identical copy of the DeepSeek Flow plugin's `lib/hub-protocol.js`, plus `lib/flow-validation.js` and its supporting modules).  
-Client/plugin: [`kanghelyu/dsh-deepseek-flow`](https://github.com/kanghelyu/dsh-deepseek-flow), plugin `v0.11.0` or newer.
+Client/plugin: [`kanghelyu/dsh-deepseek-flow`](https://github.com/kanghelyu/dsh-deepseek-flow), plugin `v0.11.1` or newer.
 
 This document explains protocol v1 for workflow authors and reviewers. If this document and the vendored code ever disagree, the vendored code is authoritative and the document is fixed in the same pull request.
 
@@ -46,7 +46,7 @@ and then download the release package at the relative path listed in the index f
 | Tags | 1–8 tags, each 1–24 characters, lowercase `^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$`, unique |
 | Nodes | 2–64 |
 | Edges | 0–160 |
-| `minPluginVersion` | Strict `MAJOR.MINOR.PATCH`; hub seeds use `0.11.0` |
+| `minPluginVersion` | Strict `MAJOR.MINOR.PATCH`; hub seeds use `0.11.1` |
 
 Text lengths are counted in Unicode code points, not UTF-16 units. Control characters (`U+0000–U+0008`, `U+000B`, `U+000C`, `U+000E–U+001F`, `U+007F`) are rejected in fields where the validator checks text. All timestamps are ISO-8601 UTC strings with millisecond precision, produced by `Date.prototype.toISOString()` (for example `2026-12-20T15:00:00.000Z`).
 
@@ -62,11 +62,11 @@ A package is strict UTF-8 JSON with exactly these top-level fields:
 | `version` | string | Strict `MAJOR.MINOR.PATCH`; matches the filename and `index.json`. |
 | `description` | string | Short single-line summary; must equal `flow.description`. |
 | `author` | object | `{ "github": "<login>", "name"?: "<display name>" }`; GitHub login must be valid; display name optional and single-line. |
-| `license` | string | One of `MIT`, `Apache-2.0`, `CC-BY-4.0`. |
+| `license` | string | One of `MITNC-1.0`, `MIT`, `Apache-2.0`, `CC-BY-4.0`. `MITNC-1.0` is the MIT + NO CLAUDE License (`LicenseRef-MITNC-1.0`), a source-available license that excludes Anthropic, its affiliates, and Claude or other Anthropic-operated automated systems. It is the plugin's default choice for new uploads. |
 | `category` | string | One of `general`, `research`, `engineering`, `writing`, `data`, `automation`, `education`, `productivity`. |
 | `tags` | string[] | 1–8 unique lowercase kebab tags. |
 | `publishedAt` | string | Canonical UTC timestamp; exactly `new Date(publishedAt).toISOString()`. |
-| `minPluginVersion` | string | Strict semver; the oldest plugin release expected to install the package (seeds: `0.11.0`). |
+| `minPluginVersion` | string | Strict semver; the oldest plugin release expected to install the package (seeds: `0.11.1`). |
 | `readme` | string | Markdown README shown before installation, 20–20,000 characters. |
 | `flow` | object | Portable workflow definition (below). |
 
@@ -120,7 +120,7 @@ The index is strict UTF-8 JSON with exactly:
       "name": "Example Workflow",
       "description": "A single-line summary shown on cards and in Studio.",
       "author": { "github": "kanghelyu" },
-      "license": "MIT",
+      "license": "MITNC-1.0",
       "category": "research",
       "tags": ["example", "sources"],
       "latest": "1.1.0",
@@ -131,7 +131,7 @@ The index is strict UTF-8 JSON with exactly:
           "checksum": "<64 lowercase hex SHA-256 of the exact file bytes>",
           "size": 26221,
           "publishedAt": "2026-12-20T15:00:00.000Z",
-          "minPluginVersion": "0.11.0"
+          "minPluginVersion": "0.11.1"
         },
         {
           "version": "1.1.0",
@@ -139,7 +139,7 @@ The index is strict UTF-8 JSON with exactly:
           "checksum": "<64 lowercase hex SHA-256 of the exact file bytes>",
           "size": 27102,
           "publishedAt": "2026-12-21T09:30:00.000Z",
-          "minPluginVersion": "0.11.0"
+          "minPluginVersion": "0.11.1"
         }
       ]
     }
@@ -165,7 +165,7 @@ On top of the protocol, [`scripts/validate.mjs`](./scripts/validate.mjs) and CI 
 2. **Strict parsing and canonical timestamps.** `index.json` and packages are strict UTF-8 JSON. `index.generatedAt` and every `publishedAt` are canonical UTC ISO timestamps (`toISOString()` form). `generatedAt` is not older than any release's `publishedAt`.
 3. **Deterministic ordering.** Workflows are sorted by `id` (`localeCompare`), versions ascend by semantic version, and paths are exactly `workflows/<id>/<version>.json`.
 4. **All releases are verified.** Every version listed in the index is read from disk and checked: file existence, regular file (no symlinks), byte size ≤ 1 MiB, exact size and SHA-256 against the index entry, strict UTF-8/JSON parse, `validateWorkflowPackage` including `validateFlow`, and metadata equal to the index.
-5. **Package ↔ index consistency.** Entry metadata (`id`, `name`, `description`, `author`, `license`, `category`, `tags`) must equal the package fields, and each release entry (`version`, `publishedAt`, `minPluginVersion`) must equal the package fields. Because entry metadata is shared, all releases of a workflow must carry identical current name/description/author/license/category/tags; a metadata change is a catalog-wide change to that workflow's entry and must be reflected in every released package.
+5. **Package ↔ index consistency.** Entry metadata (`id`, `name`, `description`, `author`, `license`, `category`, `tags`) must equal the package fields, and each release entry (`version`, `publishedAt`, `minPluginVersion`) must equal the package fields. Because entry metadata is shared, every release listed in the current index must carry the current name/description/author/license/category/tags. If metadata or the license changes, publish a new version and withdraw superseded releases from the current index; never rewrite bytes at an existing release path. Withdrawn bytes remain available in Git history under their original license.
 6. **No stray files.** Every regular file under `workflows/` must be referenced by the index; symlinks and non-regular files are rejected. Case-only path differences are rejected even on case-insensitive filesystems.
 7. **No duplicate ids or versions.** Rejected both by protocol validation and by the repository validator.
 8. **Safe repo paths.** Index paths cannot be absolute, contain `\`, `:`, `?`, `#`, control characters, empty segments, `.` or `..`, or escape the repository root. Markdown document paths inside packages additionally reject `<` `>` `"` `|` `?` `*` and Windows reserved device names. `scripts/build-index.mjs` refuses to write outside the repository and never follows symlinks.
@@ -195,15 +195,15 @@ The site in `site/` only presents the catalog. It never installs, never posts to
 
 ## 8. Versioning and evolution
 
-- Packages use strict semantic versioning. Published releases are immutable: never edit bytes at an existing release path. Fix a defect by publishing a new version and updating `latest`.
+- Packages use strict semantic versioning. Published releases are immutable: never edit bytes at an existing release path. Fix a defect, or change metadata/license, by publishing a new version and updating `latest`. If a metadata change would make a listed older release disagree with the shared catalog entry, withdraw that older release from the current index rather than rewriting it.
 - Versions must be unique per workflow and listed ascending. `latest` must be valid strict semver and equal the highest semantic version.
 - The protocol is versioned by `protocol` in each package and `schema` in `index.json`. Adding fields, changing limits, or altering validation semantics requires a new protocol/schema version introduced upstream in the plugin and re-vendored here; v1 readers reject unknown fields.
-- `minPluginVersion` lets a release declare the oldest plugin expected to run it. This hub's seed releases declare `0.11.0`.
+- `minPluginVersion` lets a release declare the oldest plugin expected to run it. This hub's current seed releases (`1.0.1`) declare `0.11.1`; the withdrawn `1.0.0` seeds declared `0.11.0` and remain in Git history.
 
 ## 9. Examples and reference
 
 - Live catalog: [`index.json`](./index.json)
-- Seed packages: [`workflows/meeting-to-action-brief/1.0.0.json`](./workflows/meeting-to-action-brief/1.0.0.json), [`workflows/release-readiness-review/1.0.0.json`](./workflows/release-readiness-review/1.0.0.json), [`workflows/source-backed-research-brief/1.0.0.json`](./workflows/source-backed-research-brief/1.0.0.json)
+- Seed packages: [`workflows/meeting-to-action-brief/1.0.1.json`](./workflows/meeting-to-action-brief/1.0.1.json), [`workflows/release-readiness-review/1.0.1.json`](./workflows/release-readiness-review/1.0.1.json), [`workflows/source-backed-research-brief/1.0.1.json`](./workflows/source-backed-research-brief/1.0.1.json)
 - Seed definitions and provenance: [`scripts/seeds/seed-flows.mjs`](./scripts/seeds/seed-flows.mjs), [`scripts/seeds/generate-seeds.mjs`](./scripts/seeds/generate-seeds.mjs)
 - Validator CLI: `node scripts/validate.mjs [--root <dir>] [--json]` — exit `0` valid, `1` catalog/protocol errors, `2` usage/internal error.
 - Index builder CLI: `node scripts/build-index.mjs [--check] [--root <dir>] [--generated-at <iso>]` — exit `0` success, `1` build errors/stale index, `2` usage/internal error.

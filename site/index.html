@@ -1196,7 +1196,7 @@
             <div class="proto-cell"><span>Index schema</span><strong>1</strong></div>
             <div class="proto-cell"><span>Package limit</span><strong>1 MiB</strong></div>
             <div class="proto-cell"><span>Index limit</span><strong>2 MiB</strong></div>
-            <div class="proto-cell"><span>Licenses</span><strong>MIT · Apache-2.0 · CC-BY-4.0</strong></div>
+            <div class="proto-cell"><span>Licenses</span><strong>MITNC-1.0 (default) · MIT · Apache-2.0 · CC-BY-4.0</strong></div>
           </div>
 
           <div class="publish-note">
@@ -1266,7 +1266,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 kanghelyu. Site and catalog tooling under the MIT License; each workflow is published under its stated license.</p>
+        <p>© 2026 kanghelyu. Site and catalog tooling under MITNC-1.0 (MIT + NO CLAUDE); each workflow is published under its stated license. Third-party components retain their own licenses.</p>
         <p>DeepSeek Flow plugin: <a href="https://github.com/kanghelyu/dsh-deepseek-flow" target="_blank" rel="noopener noreferrer">kanghelyu/dsh-deepseek-flow</a></p>
       </div>
     </div>
@@ -1355,7 +1355,7 @@
       return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'General';
     }
     function licenseLabel(license) {
-      return license === 'MIT' ? 'MIT' : String(license || 'Unspecified');
+      return String(license || 'Unspecified');
     }
     function languageLabel(code) {
       if (code === 'en') return 'English';
@@ -2136,7 +2136,7 @@
         '<li>Find <strong>' + esc(entry.name) + '</strong>' + by + ' (workflow id <code>' + esc(entry.id) + '</code>).</li>' +
         '<li>Choose version <code>' + esc(release.version) + '</code>, review what it does, and install it into your current Session.</li>' +
         '</ol>' +
-        '<p class="install-req">' + ICON.info + '<span>Requires DeepSeek Flow plugin <code>v' + esc(release.minPluginVersion || '0.11.0') + '</code> or newer. This is the minimum declared by the release.</span></p>' +
+        '<p class="install-req">' + ICON.info + '<span>Requires DeepSeek Flow plugin <code>v' + esc(release.minPluginVersion || '0.11.1') + '</code> or newer. This is the minimum declared by the release.</span></p>' +
         '<button type="button" class="btn-copy" data-action="copy-install">' + ICON.copy + '<span class="btn-copy-label">Copy install instructions</span></button>' +
         '<span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>' +
         '<p class="install-fine">Only workflows listed in the merged catalog index are installable. This page never installs anything by itself — installation always happens inside Studio.</p>' +
@@ -2169,7 +2169,7 @@
         '<div class="fact"><dt>License</dt><dd>' + esc(licenseLabel(entry.license)) + '</dd></div>' +
         '<div class="fact"><dt>Category</dt><dd>' + esc(categoryLabel(entry.category)) + '</dd></div>' +
         '<div class="fact"><dt>Language</dt><dd id="detail-language">' + esc(entry.language && entry.language !== 'unknown' ? languageLabel(entry.language) : (entry.language === 'unknown' ? 'Unavailable' : 'Checking…')) + '</dd></div>' +
-        '<div class="fact"><dt>Minimum plugin</dt><dd><code>v' + esc(release.minPluginVersion || '0.11.0') + '</code> <span class="or-newer">or newer</span></dd></div>' +
+        '<div class="fact"><dt>Minimum plugin</dt><dd><code>v' + esc(release.minPluginVersion || '0.11.1') + '</code> <span class="or-newer">or newer</span></dd></div>' +
         '<div class="fact"><dt>Package size</dt><dd title="' + esc(formatBytesExact(release.size)) + '">' + esc(formatSize(release.size)) + ' <span class="or-newer">' + esc(formatBytesExact(release.size)) + '</span></dd></div>' +
         '<div class="fact"><dt>SHA-256</dt><dd><div class="sha-wrap"><code class="sha" id="detail-sha">' + esc(release.checksum) + '</code>' +
         '<button type="button" class="copy-mini" data-copy="' + esc(release.checksum) + '" data-copy-label="SHA-256 checksum">' + ICON.copy + ' Copy checksum</button></div></dd></div>' +

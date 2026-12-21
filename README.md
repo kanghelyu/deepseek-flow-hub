@@ -2,21 +2,21 @@
 
 The public workflow catalog for [DeepSeek Flow Studio](https://github.com/kanghelyu/dsh-deepseek-flow).
 
-**Browse:** <https://kanghelyu.github.io/deepseek-flow-hub/>  
-**Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.11.0` or newer  
-**Machine-readable index:** [`index.json`](./index.json) · raw: <https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main/index.json> · mirror: <https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main/index.json>
+- **Browse:** <https://kanghelyu.github.io/deepseek-flow-hub/>
+- **Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.11.1` or newer
+- **Machine-readable index:** [`index.json`](./index.json) · raw: <https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main/index.json> · mirror: <https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main/index.json>
 
 DeepSeek Flow Hub lists reviewed, installable workflow skills for DeepSeek Flow. Every release in the catalog is a self-contained JSON package produced by the plugin, reviewed by a maintainer, and verified for protocol conformance, size, SHA-256, and index consistency before it can be installed.
 
 ## What is in the catalog
 
-Three seed workflows ship in the initial index. Each is a real, multi-step DeepSeek Flow workflow generated from the plugin's document-workflow pipeline, with a `WORKFLOW.md`, per-step `STEP.md` documents, explicit evidence gates, and an English README.
+Three seed workflows ship in the index at `1.0.1`. Each is a real, multi-step DeepSeek Flow workflow generated from the plugin's document-workflow pipeline, with a `WORKFLOW.md`, per-step `STEP.md` documents, explicit evidence gates, and an English README. All three are published under `MITNC-1.0` (MIT + NO CLAUDE). The earlier `1.0.0` seeds were withdrawn from the current index during the license migration so that every listed release matches the catalog's metadata; their original bytes remain available in Git history under the licenses they were published with.
 
 | Workflow | ID | Category | License | What it does |
 | --- | --- | --- | --- | --- |
-| **Meeting-to-Action Brief** | `meeting-to-action-brief` | Writing | CC-BY-4.0 | Turns meeting notes or a transcript into a traceable decision log, owner-assigned action items, and a follow-up brief — without inventing decisions. |
-| **Release Readiness Review** | `release-readiness-review` | Engineering | Apache-2.0 | Collects delivery evidence, separates blockers from risks, and records a go / conditional-go / no-go decision with owners and conditions. |
-| **Source-Backed Research Brief** | `source-backed-research-brief` | Research | MIT | Frames a research question, builds an evidence log, pauses at an explicit sufficiency gate, and drafts a cited brief or routes to gap-closing. |
+| **Meeting-to-Action Brief** | `meeting-to-action-brief` | Writing | MITNC-1.0 | Turns meeting notes or a transcript into a traceable decision log, owner-assigned action items, and a follow-up brief — without inventing decisions. |
+| **Release Readiness Review** | `release-readiness-review` | Engineering | MITNC-1.0 | Collects delivery evidence, separates blockers from risks, and records a go / conditional-go / no-go decision with owners and conditions. |
+| **Source-Backed Research Brief** | `source-backed-research-brief` | Research | MITNC-1.0 | Frames a research question, builds an evidence log, pauses at an explicit sufficiency gate, and drafts a cited brief or routes to gap-closing. |
 
 The website lists every workflow in `index.json`, with search, category and language filters, release details, README rendering, version history, checksums, and copyable install instructions.
 
@@ -24,7 +24,7 @@ The website lists every workflow in `index.json`, with search, category and lang
 
 The website is a **read-only catalog**. It cannot install anything in your browser, and it never asks for credentials or repository access.
 
-1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.0` or newer.
+1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.1` or newer.
 2. Go to **Workflow Hub**. The plugin reads `index.json` from `raw.githubusercontent.com` and falls back to the jsDelivr mirror.
 3. Find the workflow by name, ID, and `@kanghelyu`, choose a release, and review what it does.
 4. Install it into your current Session. The plugin downloads the package referenced by the merged index, verifies its byte size and SHA-256, validates the protocol, and checks the package metadata against the index before installing.
@@ -51,7 +51,7 @@ site/                        static catalog website deployed to GitHub Pages
 scripts/validate.mjs         protocol + repository validator (CI gate)
 scripts/build-index.mjs      deterministic index builder / --check drift gate
 scripts/build-site.mjs       stages index.json, packages, and site/ into _site for Pages
-scripts/test.mjs             dependency-free test suite (36 tests, mutation fixtures)
+scripts/test.mjs             dependency-free test suite (mutation fixtures)
 scripts/lib/catalog.mjs      repository validation and index build logic
 scripts/vendor/              byte-identical copies of the plugin's protocol modules
 scripts/seeds/               seed workflow definitions, READMEs, and provenance generator
@@ -89,4 +89,4 @@ This repository is the catalog and public protocol surface. The client-side impl
 
 ## License
 
-Repository code, documentation, and site content are MIT licensed (see [LICENSE](./LICENSE)). Workflow packages are licensed individually by their authors; the catalog accepts `MIT`, `Apache-2.0`, and `CC-BY-4.0`, with the corresponding texts in [LICENSES](./LICENSES). Seed workflows © 2026 kanghelyu under their declared licenses.
+Repository code, documentation, and site content are licensed under **MITNC-1.0 (MIT + NO CLAUDE)**; see [LICENSE](./LICENSE). This is a source-available license, not an OSI-approved open-source license. Workflow packages are licensed individually by their authors; the catalog accepts `MITNC-1.0` (the default in the plugin's publish form), `MIT`, `Apache-2.0`, and `CC-BY-4.0`, with the corresponding texts in [LICENSES](./LICENSES). Seed workflows © 2026 kanghelyu under `MITNC-1.0`. Third-party components retain their own licenses; see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

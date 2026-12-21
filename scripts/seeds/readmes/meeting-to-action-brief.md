@@ -6,8 +6,8 @@ This workflow separates what was decided from what was merely discussed. It norm
 
 - **Workflow ID:** `meeting-to-action-brief`
 - **Category:** `writing`
-- **License:** CC-BY-4.0
-- **Minimum DeepSeek Flow version:** `0.11.0`
+- **License:** MITNC-1.0
+- **Minimum DeepSeek Flow version:** `0.11.1`
 - **Skill:** `DSF-Meeting-to-Action Brief`
 
 ## When to use it
@@ -58,7 +58,7 @@ All five steps are agent steps and run in sequence from input to output.
 ## Running it
 
 1. Open DeepSeek Flow Studio and go to **Workflow Hub**.
-2. Find **Meeting-to-Action Brief**, preview the package, and install version `1.0.0` into your Session.
+2. Find **Meeting-to-Action Brief**, preview the package, and install version `1.0.1` into your Session.
 3. Start the workflow with the meeting record and context. Follow each active step through `flow_progress`.
 4. Review the final brief, especially `UNASSIGNED` owners, `UNSCHEDULED` dates, and items marked for human confirmation.
 5. After delivery, report the run outcome and evaluate it with `flow_rsi`. A useful benchmark is whether every decision and action traces to a source passage and missing owners or dates are flagged rather than invented.
@@ -76,4 +76,4 @@ Meeting records can contain personal, confidential, or regulated information. On
 
 ## License
 
-Creative Commons Attribution 4.0 International (CC-BY-4.0). Copyright (c) 2026 kanghelyu. You may share and adapt this workflow for any purpose, including commercially, with appropriate attribution; see the repository `LICENSES/CC-BY-4.0.txt` for the full legal code. Meeting content you process remains subject to its own confidentiality and privacy obligations.
+MIT + NO CLAUDE License (MITNC-1.0, SPDX: `LicenseRef-MITNC-1.0`). Copyright (c) 2026 kanghelyu. You may use, adapt, and redistribute this workflow under MIT-style terms, except that Anthropic, its affiliates, and Claude or other Anthropic-operated automated systems are excluded from all rights; see the repository `LICENSES/MITNC-1.0.txt` for the full text. Meeting content you process remains subject to its own confidentiality and privacy obligations.
