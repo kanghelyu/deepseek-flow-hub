@@ -2,10 +2,10 @@
 
 The public workflow catalog for [DeepSeek Flow Studio](https://github.com/kanghelyu/dsh-deepseek-flow).
 
-- **Browse:** <https://kanghelyu.github.io/deepseek-flow-hub/>
+- **Browse:** <https://kanghelyu.org/deepseek-flow-hub/> (GitHub Pages custom domain; `kanghelyu.github.io/deepseek-flow-hub` redirects there)
 - **Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.12.0` or newer for download counts, sorting and fuzzy search (older `v0.11.x` plugins can still browse and install from `index.json`)
 - **Machine-readable index:** [`index.json`](./index.json) · raw: <https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main/index.json> · mirror: <https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main/index.json>
-- **Download counts:** [`stats.json`](./stats.json) · measured from GitHub release-asset downloads (schema `1`) by the catalog workflow; a workflow without a measurement shows no badge rather than `0`
+- **Download counts:** [`stats.json`](https://kanghelyu.org/deepseek-flow-hub/stats.json) · measured from GitHub release-asset downloads (schema `1`) by the Pages workflow and published with the site; a workflow without a measurement shows no badge rather than `0`
 
 DeepSeek Flow Hub lists reviewed, installable workflow skills for DeepSeek Flow. Every release in the catalog is a self-contained JSON package produced by the plugin, reviewed by a maintainer, and verified for protocol conformance, size, SHA-256, and index consistency before it can be installed.
 
@@ -66,21 +66,21 @@ Before uploading, the plugin strips local paths and session data from the workfl
 
 ## Download counts
 
-Download counts are **real measurements**, never seeded or inferred. Every indexed release is mirrored byte-for-byte as `<id>_<version>.json` on the GitHub prerelease tag `catalog-bundles` in this repository. `scripts/release-assets.mjs --sync --stats stats.json` creates and uploads any missing release assets, then folds GitHub's cumulative per-asset download counts into `stats.json` at the repository root:
+Download counts are **real measurements**, never seeded or inferred. Every indexed release is mirrored byte-for-byte as `<id>_<version>.json` on the GitHub prerelease tag `catalog-bundles` in this repository. `scripts/release-assets.mjs --sync --stats stats.json` creates and uploads any missing release assets, then folds GitHub's cumulative per-asset download counts into a `stats.json` build artifact:
 
 - `workflows.<id>.downloads` — total downloads across that workflow's release assets, with `versions.<version>` per release;
 - `missingAssets` — releases whose asset has not been published yet;
 - `totals` — workflows, assets, downloads and missing-asset counts.
 
-GitHub reports downloads per release asset, so a workflow without stats is **not measured** (no badge, never `0`); an asset downloaded zero times is measured and shows `0`. GitHub's counters lag by up to about 30 minutes; the Pages workflow runs at :07 and :37, on pushes, and by manual dispatch. `.github/workflows/pages.yml` validates the catalog, runs the asset sync and commits `stats.json` as `github-actions[bot]` only when it changed (uploading the `catalog-stats` artifact), then builds and deploys Pages from that artifact.
+GitHub reports downloads per release asset, so a workflow without stats is **not measured** (no badge, never `0`); an asset downloaded zero times is measured and shows `0`. GitHub's counters lag by up to about 30 minutes; the Pages workflow runs at :07 and :37, on pushes, and by manual dispatch. `.github/workflows/pages.yml` validates the catalog, runs the asset sync to produce `stats.json`, and uploads it as the `catalog-stats` artifact. The deploy job downloads that artifact into the repository root, builds the site, and deploys Pages. **`stats.json` is never committed to `main`**: the branch is protected (pull request + required `validate` check), so the workflow does not push to it; the deployed file at `https://kanghelyu.org/deepseek-flow-hub/stats.json` is the published statistics document.
 
-`scripts/build-site.mjs` stages `stats.json` next to the site when it exists and warns (still building) when it does not; an invalid `stats.json` fails the build. The website reads same-origin `./stats.json` first and falls back to raw.githubusercontent.com and jsDelivr; the plugin's hub panel reads the same published data. Website downloads use the counted release asset URL (`releases/download/catalog-bundles/<id>_<version>.json`); README and preview fetches always use the uncounted raw/mirror copies, so merely viewing a workflow never inflates its count.
+`scripts/build-site.mjs` stages `stats.json` next to the site when it exists and warns (still building) when it does not; an invalid `stats.json` fails the build. The website reads same-origin `./stats.json` first, then the canonical Pages URL, and falls back to raw.githubusercontent.com and jsDelivr; the plugin's hub panel reads the canonical Pages `stats.json` first for the official catalog. Website downloads use the counted release asset URL (`releases/download/catalog-bundles/<id>_<version>.json`); README and preview fetches always use the uncounted raw/mirror copies, so merely viewing a workflow never inflates its count.
 
 ## Repository layout
 
 ```text
 index.json                   public catalog index (schema 1); only merged entries are installable
-stats.json                   measured GitHub release-asset download counts (schema 1); generated by the catalog workflow, committed only when changed
+stats.json                   NOT tracked on main: build artifact of the Pages workflow (schema 1), published at the Pages site root
 workflows/<id>/<version>.json  published release packages (1 MiB limit per package)
 site/                        static catalog website deployed to GitHub Pages
 site/hub-search.js           vendored byte-identical from the plugin's src/client/hub-search.js (fuzzy search, ranking, download formatting); never edit by hand
@@ -110,7 +110,7 @@ node scripts/validate.mjs          # validate index, vendor hashes, every releas
 node scripts/test.mjs              # protocol/tooling tests against throwaway copies + release stats + site checks
 node scripts/test-release-stats.mjs  # download-pipeline tests standalone (also run by scripts/test.mjs)
 node scripts/build-index.mjs --check   # fail if index.json is stale or misformatted
-node scripts/build-site.mjs        # stage the static site into _site/ (warns until stats.json is published)
+node scripts/build-site.mjs        # stage the static site into _site/ (warns until a stats.json exists locally; the workflow supplies it)
 ```
 
 `scripts/validate.mjs` exits `0` when valid, `1` for catalog/protocol errors, and `2` for usage or internal errors. It checks the vendored protocol copy, strict UTF-8 JSON, index schema and ordering, paths, all releases (not only the latest), package size and SHA-256, package-versus-index metadata, duplicate IDs/versions, and that no unlisted files sit under `workflows/`.

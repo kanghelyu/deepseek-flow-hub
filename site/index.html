@@ -9,8 +9,8 @@
   <meta property="og:title" content="DeepSeek Flow Hub">
   <meta property="og:description" content="A reviewed public catalog of workflows for DeepSeek Flow Studio.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://kanghelyu.github.io/deepseek-flow-hub/">
-  <link rel="canonical" href="https://kanghelyu.github.io/deepseek-flow-hub/">
+  <meta property="og:url" content="https://kanghelyu.org/deepseek-flow-hub/">
+  <link rel="canonical" href="https://kanghelyu.org/deepseek-flow-hub/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235eead4'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='%230a1120'/%3E%3Cpath d='M10 13h7c3.3 0 6 2.7 6 6v2c0 3.3 2.7 6 6 6h1' fill='none' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='13' r='3.2' fill='%235eead4'/%3E%3Ccircle cx='30' cy='27' r='3.2' fill='%23a78bfa'/%3E%3C/svg%3E">
   <style>
     /* ---------- Tokens ---------- */
@@ -1300,6 +1300,7 @@
        ====================================================================== */
     const RAW_BASE = 'https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main';
     const MIRROR_BASE = 'https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main';
+    const SITE_BASE = 'https://kanghelyu.org/deepseek-flow-hub';
     const REPO_URL = 'https://github.com/kanghelyu/deepseek-flow-hub';
     const RELEASE_BASE = REPO_URL + '/releases/download/catalog-bundles';
     const HOME_TITLE = 'DeepSeek Flow Hub — reviewed workflows for DeepSeek Flow';
@@ -1314,8 +1315,12 @@
       { key: 'raw', label: 'raw.githubusercontent.com', url: RAW_BASE + '/index.json' },
       { key: 'mirror', label: 'jsDelivr', url: MIRROR_BASE + '/index.json' }
     ];
+    // stats.json is published by the Pages workflow with this site. Same-origin
+    // first, then the canonical Pages URL (local previews, alternate hosts),
+    // then the raw/mirror bases as legacy fallbacks in case a fork commits it.
     const STATS_SOURCES = [
       { key: 'site', label: 'this site', url: 'stats.json' },
+      { key: 'pages', label: 'kanghelyu.org', url: SITE_BASE + '/stats.json' },
       { key: 'raw', label: 'raw.githubusercontent.com', url: RAW_BASE + '/stats.json' },
       { key: 'mirror', label: 'jsDelivr', url: MIRROR_BASE + '/stats.json' }
     ];
