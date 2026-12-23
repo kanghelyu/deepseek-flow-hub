@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +30,8 @@ import {
   sha256Hex,
   validateRepository,
 } from "./lib/catalog.mjs";
+import registerReleaseStatsTests from "./test-release-stats.mjs";
+import * as hubSearch from "../site/hub-search.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VALIDATE = path.join(HERE, "validate.mjs");
@@ -68,6 +70,7 @@ const SEEDS = {
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const tempRoots = [];
+registerReleaseStatsTests(test);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -1144,6 +1147,444 @@ test("build-index --check flags a stale fingerprint that a normal build refreshe
   assert.equal(release.size, (await readFile(file)).byteLength);
   assert.equal(runCli(BUILD, ["--check", "--root", root]).status, 0);
   assert.equal(runCli(VALIDATE, ["--root", root]).status, 0);
+});
+
+// ---------------------------------------------------------------------------
+// Catalog site: vendored fuzzy search, downloads UI, build-site staging
+// ---------------------------------------------------------------------------
+
+const SITE_DIR = path.join(REPO_ROOT, "site");
+const SITE_INDEX = path.join(SITE_DIR, "index.html");
+const SITE_HUB_SEARCH = path.join(SITE_DIR, "hub-search.js");
+const BUILD_SITE = path.join(HERE, "build-site.mjs");
+const STATS_FILE = path.join(REPO_ROOT, "stats.json");
+const PLUGIN_HUB_SEARCH = path.resolve(REPO_ROOT, "..", "dsh-deepseek-flow", "src", "client", "hub-search.js");
+// Pinned SHA-256 of the vendored module. It must stay byte-identical to the
+// plugin's src/client/hub-search.js (re-vendor it and update this constant
+// together; never hand-edit the vendored copy).
+const HUB_SEARCH_SHA256 = "f170192ca25b55a4bb31fef7c6f06ba3ee2c395916aa39d9d59e32dd80975977";
+const HUB_SEARCH_EXPORTS = [
+  "HUB_SORT_OPTIONS",
+  "entryDownloadCount",
+  "entryLatestPublishedAt",
+  "formatHubDownloads",
+  "formatHubDownloadsExact",
+  "hasHubQuery",
+  "hubSearchScore",
+  "mergeHubDownloads",
+  "normalizeHubSearchText",
+  "rankHubWorkflows",
+  "suggestedHubSort",
+  "tokenizeHubQuery",
+];
+
+async function pathExists(target) {
+  try {
+    await stat(target);
+    return true;
+  } catch (error) {
+    if (error?.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+async function makeSiteBuildFixture() {
+  const root = await mkdtemp(path.join(tmpdir(), "dsh-hub-site-build-"));
+  tempRoots.push(root);
+  await mkdir(path.join(root, "scripts"), { recursive: true });
+  await cp(BUILD_SITE, path.join(root, "scripts", "build-site.mjs"));
+  await cp(SITE_DIR, path.join(root, "site"), { recursive: true });
+  await cp(path.join(REPO_ROOT, "index.json"), path.join(root, "index.json"));
+  await cp(path.join(REPO_ROOT, "workflows"), path.join(root, "workflows"), { recursive: true });
+  await cp(path.join(REPO_ROOT, "README.md"), path.join(root, "README.md"));
+  return { root, script: path.join(root, "scripts", "build-site.mjs") };
+}
+
+function sampleSiteEntry(id, name, options = {}) {
+  return {
+    id,
+    name,
+    description: "",
+    tags: [],
+    category: "general",
+    author: { github: "kanghelyu" },
+    authors: [{ github: "kanghelyu", name: "Kang He" }],
+    language: "en",
+    latest: "1.0.0",
+    versions: [{ version: "1.0.0", publishedAt: "2026-01-01T00:00:00.000Z" }],
+    ...options,
+  };
+}
+
+test("site/hub-search.js matches its pinned SHA-256 and the canonical plugin module", async () => {
+  const bytes = await readFile(SITE_HUB_SEARCH);
+  assert.equal(
+    sha256Hex(bytes),
+    HUB_SEARCH_SHA256,
+    "site/hub-search.js drifted from its pinned SHA-256; re-vendor it from the plugin and update HUB_SEARCH_SHA256",
+  );
+  if (await pathExists(PLUGIN_HUB_SEARCH)) {
+    assert.deepEqual(
+      bytes,
+      await readFile(PLUGIN_HUB_SEARCH),
+      "site/hub-search.js must stay byte-identical to dsh-deepseek-flow/src/client/hub-search.js",
+    );
+  }
+  for (const name of HUB_SEARCH_EXPORTS) assert.ok(name in hubSearch, `hub-search.js must export ${name}`);
+  for (const name of HUB_SEARCH_EXPORTS.filter((key) => key !== "HUB_SORT_OPTIONS")) {
+    assert.equal(typeof hubSearch[name], "function", `${name} should be a function`);
+  }
+  assert.deepEqual(hubSearch.HUB_SORT_OPTIONS, ["hot", "newest", "relevance", "name"]);
+});
+
+test("hub-search ranks popular/newest entries and fuzzily matches typos, CJK, authors and filters", () => {
+  const sample = [
+    sampleSiteEntry("alpha-research-brief", "Alpha Research Brief", {
+      description: "Turn a research question into a cited brief.",
+      tags: ["research", "brief"],
+      category: "research",
+      latest: "1.0.1",
+      versions: [{ version: "1.0.1", publishedAt: "2026-02-01T00:00:00.000Z" }],
+    }),
+    sampleSiteEntry("beta-flow", "Beta Flow", {
+      description: "Automate a release workflow.",
+      tags: ["flow", "release"],
+      category: "engineering",
+      author: { github: "bob" },
+      authors: [{ github: "bob", name: "Bob Builder" }],
+      versions: [{ version: "1.0.0", publishedAt: "2026-03-01T00:00:00.000Z" }],
+    }),
+    sampleSiteEntry("gamma-research-brief", "Gamma Research Brief", {
+      description: "Secondary research brief for teams.",
+      tags: ["research"],
+      category: "research",
+      versions: [{ version: "1.0.0", publishedAt: "2026-01-01T00:00:00.000Z" }],
+    }),
+    sampleSiteEntry("delta-unmeasured", "Delta Unmeasured", {
+      description: "A workflow that has no measured download counts yet.",
+      author: { github: "dave" },
+      authors: [{ github: "dave", name: "Dave" }],
+      versions: [{ version: "1.0.0", publishedAt: "2026-04-01T00:00:00.000Z" }],
+    }),
+    sampleSiteEntry("zh-gate", "同频门禁", {
+      description: "把团队标准编译为可复核的闭环。",
+      tags: ["研究", "团队标准"],
+      category: "productivity",
+      language: "zh",
+      versions: [{ version: "1.0.0", publishedAt: "2025-12-01T00:00:00.000Z" }],
+    }),
+  ];
+  const original = JSON.stringify(sample);
+  const stats = {
+    schema: 1,
+    generatedAt: "2026-12-23T00:00:00.000Z",
+    source: "github-release-assets",
+    assetTag: "catalog-bundles",
+    workflows: {
+      "alpha-research-brief": { downloads: 5, versions: { "1.0.1": 5 } },
+      "beta-flow": { downloads: 5, versions: { "1.0.0": 5 } },
+      "gamma-research-brief": { downloads: 12, versions: { "1.0.0": 12 } },
+      "zh-gate": { downloads: 0, versions: { "1.0.0": 0 } },
+    },
+  };
+  const merged = hubSearch.mergeHubDownloads(sample, stats);
+  assert.equal(JSON.stringify(sample), original, "mergeHubDownloads must not mutate its input");
+  assert.deepEqual(
+    Object.fromEntries(merged.map((entry) => [entry.id, hubSearch.entryDownloadCount(entry)])),
+    { "alpha-research-brief": 5, "beta-flow": 5, "gamma-research-brief": 12, "delta-unmeasured": null, "zh-gate": 0 },
+    "missing stats stay null (never zero) while a measured zero stays 0",
+  );
+  assert.equal(sample[0].downloads, undefined, "source entries must not gain downloads");
+  const rank = (query = "", sort = "hot") => hubSearch.rankHubWorkflows(merged, { query, sort }).map((entry) => entry.id);
+  const beforeRank = JSON.stringify(merged);
+  assert.deepEqual(rank("", "hot"), ["gamma-research-brief", "beta-flow", "alpha-research-brief", "zh-gate", "delta-unmeasured"]);
+  assert.deepEqual(rank("", "newest"), ["delta-unmeasured", "beta-flow", "alpha-research-brief", "gamma-research-brief", "zh-gate"]);
+  assert.deepEqual(rank("", "relevance"), rank("", "hot"), "relevance with an empty query behaves like hot");
+  assert.deepEqual(rank("", "name"), [...merged].sort((a, b) => a.name.localeCompare(b.name)).map((entry) => entry.id));
+  assert.equal(JSON.stringify(merged), beforeRank, "ranking must not mutate entries");
+
+  const sortedIds = (ids) => [...ids].sort();
+  assert.deepEqual(sortedIds(rank("reserch", "relevance")), ["alpha-research-brief", "gamma-research-brief"], "typo 'reserch' finds Research");
+  const flwo = rank("flwo", "relevance");
+  assert.ok(flwo.length > 0, "typo 'flwo' should find Flow");
+  assert.equal(flwo[0], "beta-flow", "exact Flow in the name should outrank looser matches");
+  assert.deepEqual(sortedIds(rank("research brief", "relevance")), ["alpha-research-brief", "gamma-research-brief"], "multi-token queries are AND");
+  assert.deepEqual(rank("闭环", "relevance"), ["zh-gate"], "CJK description search");
+  assert.deepEqual(rank("研究", "relevance"), ["zh-gate"], "CJK tag search");
+  assert.deepEqual(rank("bob", "relevance"), ["beta-flow"], "author search");
+  assert.deepEqual(rank("productivity", "relevance"), ["zh-gate"], "category search");
+  assert.deepEqual(rank("zh", "relevance"), ["zh-gate"], "language search");
+  assert.equal(JSON.stringify(merged), beforeRank, "fuzzy ranking must not mutate entries");
+
+  assert.equal(hubSearch.formatHubDownloads(0), "0");
+  assert.equal(hubSearch.formatHubDownloads(12), "12");
+  assert.equal(hubSearch.formatHubDownloads(1234), "1.2k");
+  assert.equal(hubSearch.formatHubDownloads(5000), "5k");
+  assert.equal(hubSearch.formatHubDownloads(null), "");
+  assert.equal(hubSearch.formatHubDownloadsExact(0), "0");
+  assert.equal(hubSearch.formatHubDownloadsExact(1234), "1,234");
+  assert.equal(hubSearch.formatHubDownloadsExact(5000), "5,000");
+  assert.equal(hubSearch.entryDownloadCount({ downloads: 0 }), 0);
+  assert.equal(hubSearch.entryDownloadCount({ downloads: null }), null);
+  assert.equal(hubSearch.entryDownloadCount({}), null);
+
+  assert.equal(hubSearch.suggestedHubSort("reserch", "hot", false), "relevance");
+  assert.equal(hubSearch.suggestedHubSort("reserch", "relevance", false), "relevance");
+  assert.equal(hubSearch.suggestedHubSort("reserch", "newest", false), "newest", "a non-hot sort is not overridden while typing");
+  assert.equal(hubSearch.suggestedHubSort("", "relevance", false), "hot", "clearing an auto-relevance query returns to hot");
+  assert.equal(hubSearch.suggestedHubSort("", "newest", false), "newest", "explicit newest is not reset when clearing");
+  assert.equal(hubSearch.suggestedHubSort("reserch", "hot", true), "hot", "a pinned hot sort survives typing");
+  assert.equal(hubSearch.suggestedHubSort("", "relevance", true), "relevance", "a pinned relevance is not auto-reset");
+});
+
+test("fuzzy search finds typo-matched and CJK entries in the published catalog", async () => {
+  const index = JSON.parse(await readFile(path.join(REPO_ROOT, "index.json"), "utf8"));
+  // Mirror what the site does with raw index entries: expose authors as an
+  // array (the module reads entry.authors), and leave language blank when the
+  // index does not carry it.
+  const entries = index.workflows.map((raw) => ({
+    ...raw,
+    authors: raw.author ? [{ github: raw.author.github ?? "", name: raw.author.name ?? "" }] : [],
+    language: raw.language ?? "",
+  }));
+  const search = (query, sort = "relevance") => hubSearch.rankHubWorkflows(entries, { query, sort }).map((entry) => entry.id);
+
+  const research = search("reserch");
+  assert.ok(research.length >= 5, `typo 'reserch' should find the Research workflows, got ${research.length}`);
+  assert.ok(research.includes("source-backed-research-brief"));
+  assert.ok(research.includes("dsf-autonomous-research-loop"));
+
+  const flow = search("flwo");
+  assert.ok(flow.length > 0, "typo 'flwo' should find Flow/workflow workflows in the published catalog");
+  assert.ok(
+    flow.some((id) => ["dsf-autonomous-research-loop", "dsf-publication-standard", "meeting-to-action-brief"].includes(id)),
+    `typo 'flwo' matched ${JSON.stringify(flow)}`,
+  );
+
+  assert.deepEqual(search("闭环"), ["dsf-3"], "CJK description search finds dsf-3");
+  assert.ok(search("门禁").includes("dsf-3"), "CJK name/tag search finds dsf-3");
+
+  const multi = search("research brief");
+  assert.ok(multi.includes("source-backed-research-brief"), "multi-token query finds the Source-Backed Research Brief");
+  assert.ok(!multi.includes("meeting-to-action-brief"), "multi-token queries must require every token");
+  assert.ok(search("kanghelyu").length > 0, "author handle search works");
+  assert.ok(search("productivity").includes("dsf-3"), "category search works");
+  assert.ok(search("dsf-exact-rational-instrument").includes("dsf-exact-rational-instrument"), "ID search works");
+});
+
+test("site/index.html wires the hub-search module, sort control, fuzzy search and download badges", async () => {
+  const html = await readFile(SITE_INDEX, "utf8");
+  assert.match(html, /<script type="module">/, "the catalog script must be an ES module");
+  const importMatch = html.match(/import\s*\{([\s\S]*?)\}\s*from\s*['"]\.\/hub-search\.js['"]\s*;/);
+  assert.ok(importMatch, "site/index.html must import the relative ./hub-search.js module");
+  const imported = importMatch[1].split(",").map((name) => name.trim()).filter(Boolean);
+  for (const symbol of [
+    "HUB_SORT_OPTIONS",
+    "entryDownloadCount",
+    "formatHubDownloads",
+    "formatHubDownloadsExact",
+    "mergeHubDownloads",
+    "rankHubWorkflows",
+    "suggestedHubSort",
+  ]) {
+    assert.ok(imported.includes(symbol), `site/index.html should import ${symbol} from ./hub-search.js`);
+  }
+
+  const selectMatch = html.match(/<select id="sort-filter"[^>]*>[\s\S]*?<\/select>/);
+  assert.ok(selectMatch, "a #sort-filter select must exist");
+  assert.match(selectMatch[0].slice(0, selectMatch[0].indexOf(">") + 1), /aria-label="Sort workflows"/, "sort select needs an accessible label");
+  assert.match(selectMatch[0].slice(0, selectMatch[0].indexOf(">") + 1), /\bdisabled\b/, "sort select starts disabled until the catalog loads");
+  const options = [...selectMatch[0].matchAll(/<option value="([^"]+)"([^>]*)>([^<]+)<\/option>/g)].map((match) => ({
+    value: match[1],
+    selected: /\bselected\b/.test(match[2]),
+    label: match[3].trim(),
+  }));
+  assert.deepEqual(options.map((option) => option.value), ["hot", "newest", "relevance", "name"], "sort options must be Hot, Newest, Relevance, Name in that order");
+  assert.deepEqual(options.filter((option) => option.selected).map((option) => option.value), ["hot"], "Hot is the default sort");
+  assert.match(options[0].label, /Hot/i);
+  assert.match(options[1].label, /Newest/i);
+  assert.match(options[2].label, /Relevance/i);
+  assert.match(options[3].label, /Name/i);
+
+  assert.match(html, /<input id="search"[^>]*type="search"[^>]*aria-label="Search workflows"/);
+  assert.match(html, /id="result-count"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="downloads-note"[^>]*\bhidden\b/, "the downloads-unavailable note starts hidden");
+
+  for (const fragment of [
+    "rankHubWorkflows(",
+    "mergeHubDownloads(",
+    "suggestedHubSort(",
+    "entryDownloadCount(",
+    "formatHubDownloadsExact(",
+    "formatHubDownloads(",
+    "badge-downloads",
+    "detail-downloads",
+    "downloadsStatus",
+    "Download counts unavailable",
+    "Search is fuzzy",
+    "measured from GitHub release asset downloads",
+    "RAW_BASE + '/stats.json'",
+    "MIRROR_BASE + '/stats.json'",
+    "url: 'stats.json'",
+    "/releases/download/catalog-bundles",
+    "releaseAssetUrl(entry.id, release.version)",
+    "Download package JSON",
+  ]) {
+    assert.ok(html.includes(fragment), `site/index.html should contain ${JSON.stringify(fragment)}`);
+  }
+  assert.match(html, /Nothing matched <strong>' \+ esc\(query\)/, "the fuzzy-search empty state must escape the query");
+  assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*hub-search/, "hub-search.js must be loaded as an ES module, not a classic script");
+});
+
+test("build-site stages index.html, hub-search.js, catalog packages and optional stats.json byte-for-byte", async () => {
+  const out = await mkdtemp(path.join(REPO_ROOT, "_site-test-"));
+  tempRoots.push(out);
+  const hadStatsBefore = await pathExists(STATS_FILE);
+  const result = runCli(BUILD_SITE, ["--out", out]);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, `build-site failed:\n${result.stdout}\n${result.stderr}`);
+  assert.match(result.stdout, /Staged GitHub Pages artifact at/);
+  assert.match(result.stdout, /hub-search\.js \(ES module\)/);
+
+  const indexHtml = await readFile(SITE_INDEX);
+  assert.deepEqual(await readFile(path.join(out, "index.html")), indexHtml, "staged index.html must match site/index.html");
+  assert.match(indexHtml.toString("utf8"), /from\s*['"]\.\/hub-search\.js['"]/, "the deployed page must load ./hub-search.js relatively");
+  const moduleBytes = await readFile(SITE_HUB_SEARCH);
+  assert.deepEqual(await readFile(path.join(out, "hub-search.js")), moduleBytes, "staged hub-search.js must be byte-identical");
+  assert.equal(sha256Hex(moduleBytes), HUB_SEARCH_SHA256);
+  const indexRaw = await readFile(path.join(REPO_ROOT, "index.json"));
+  assert.deepEqual(await readFile(path.join(out, "index.json")), indexRaw, "staged index.json must be byte-identical");
+  assert.equal(await readFile(path.join(out, ".nojekyll"), "utf8"), "");
+
+  const index = JSON.parse(indexRaw.toString("utf8"));
+  let releaseCount = 0;
+  for (const entry of index.workflows) {
+    for (const release of entry.versions) {
+      releaseCount += 1;
+      assert.deepEqual(
+        await readFile(path.join(out, release.path)),
+        await readFile(path.join(REPO_ROOT, release.path)),
+        `staged release must match its source: ${release.path}`,
+      );
+    }
+  }
+  assert.ok(releaseCount > 0 && releaseCount === index.workflows.length, "every indexed workflow should have one release");
+
+  const stagedStatsPath = path.join(out, "stats.json");
+  const hasStagedStats = await pathExists(stagedStatsPath);
+  if (hasStagedStats) {
+    const statsSource = await readFile(STATS_FILE);
+    assert.deepEqual(await readFile(stagedStatsPath), statsSource, "staged stats.json must match stats.json byte-for-byte");
+    assert.match(result.stdout, /stats\.json/);
+    assert.doesNotMatch(result.stderr, /WARN build-site: stats\.json is absent/);
+  } else if (!hadStatsBefore && !(await pathExists(STATS_FILE))) {
+    assert.match(result.stderr, /WARN build-site: stats\.json is absent; staging without download counts/);
+    assert.match(result.stdout, /stats\.json: not published yet/);
+  } else if (hadStatsBefore) {
+    assert.fail("stats.json existed before the build but was not staged");
+  }
+
+  const expectedTop = [".nojekyll", "hub-search.js", "index.html", "index.json", "workflows"];
+  if (hasStagedStats) expectedTop.push("stats.json");
+  assert.deepEqual((await readdir(out)).sort(), expectedTop.sort(), "the staged artifact should contain only the expected top-level entries");
+});
+
+test("build-site handles absent, valid and invalid stats.json with clear messages", async () => {
+  const { root, script } = await makeSiteBuildFixture();
+  const run = (out) => runCli(script, ["--out", out], { cwd: root });
+  const statsPath = path.join(root, "stats.json");
+  const out = path.join(root, "_out");
+
+  // Absent: warn, continue staging, and never invent a stats.json.
+  let result = run(out);
+  assert.equal(result.status, 0, `build-site without stats.json failed:\n${result.stdout}\n${result.stderr}`);
+  assert.match(result.stderr, /WARN build-site: stats\.json is absent; staging without download counts/);
+  assert.match(result.stdout, /staged|Staged GitHub Pages artifact/);
+  assert.match(result.stdout, /index\.html, hub-search\.js \(ES module\), index\.json/);
+  assert.match(result.stdout, /stats\.json: not published yet/);
+  assert.equal(await pathExists(path.join(out, "stats.json")), false, "no stats.json should be staged when the repository has none");
+  assert.deepEqual(await readFile(path.join(out, "hub-search.js")), await readFile(path.join(root, "site", "hub-search.js")));
+
+  // Valid: copied byte-for-byte, verified, and listed in the summary.
+  const validStats = Buffer.from(
+    JSON.stringify(
+      {
+        schema: 1,
+        generatedAt: "2026-12-23T00:00:00.000Z",
+        source: "github-release-assets",
+        assetTag: "catalog-bundles",
+        workflows: { "source-backed-research-brief": { downloads: 42, versions: { "1.0.1": 42 } } },
+        totals: { downloads: 42 },
+      },
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+  await writeFile(statsPath, validStats);
+  result = run(out);
+  assert.equal(result.status, 0, `build-site with stats.json failed:\n${result.stdout}\n${result.stderr}`);
+  assert.deepEqual(await readFile(path.join(out, "stats.json")), validStats, "staged stats.json must match its source byte-for-byte");
+  assert.match(result.stdout, /index\.html, hub-search\.js \(ES module\), stats\.json, index\.json/);
+  assert.doesNotMatch(result.stderr, /WARN build-site/);
+  assert.doesNotMatch(result.stdout, /not published yet/);
+
+  // Invalid: fail closed with a clear error, before touching any previous output.
+  const invalidCases = [
+    { name: "invalid JSON", body: "{ not json", pattern: /stats\.json is not valid JSON/ },
+    { name: "wrong schema", body: JSON.stringify({ schema: 2, workflows: {} }), pattern: /stats\.json must declare schema 1 \(found 2\)/ },
+    { name: "missing workflows", body: JSON.stringify({ schema: 1 }), pattern: /stats\.json must contain a workflows object/ },
+    { name: "non-object JSON", body: JSON.stringify([1, 2, 3]), pattern: /stats\.json must be a JSON object with schema 1 and a workflows object/ },
+  ];
+  for (const [position, invalid] of invalidCases.entries()) {
+    await writeFile(statsPath, invalid.body, "utf8");
+    const invalidOut = path.join(root, `_out-invalid-${position}`);
+    const failed = run(invalidOut);
+    assert.equal(failed.status, 1, `${invalid.name} should fail build-site (stdout: ${failed.stdout})`);
+    assert.match(failed.stderr, /FAIL build-site: /, `${invalid.name} needs a clear build-site failure message`);
+    assert.match(failed.stderr, invalid.pattern, `${invalid.name} message mismatch: ${failed.stderr}`);
+    assert.equal(await pathExists(path.join(invalidOut, "stats.json")), false, `${invalid.name} must not publish stats.json`);
+    assert.equal(await pathExists(path.join(invalidOut, "index.html")), false, `${invalid.name} must not publish a partial site`);
+  }
+  assert.deepEqual(await readFile(path.join(out, "stats.json")), validStats, "a failed build must not disturb the last valid staged output");
+  assert.deepEqual(await readFile(path.join(out, "index.html")), await readFile(path.join(root, "site", "index.html")));
+});
+
+test("build-site keeps protected source paths and unsafe arguments blocked", async () => {
+  const { root, script } = await makeSiteBuildFixture();
+  const before = {
+    readme: await readFile(path.join(root, "README.md")),
+    index: await readFile(path.join(root, "index.json")),
+    hubSearch: await readFile(path.join(root, "site", "hub-search.js")),
+    siteIndex: await readFile(path.join(root, "site", "index.html")),
+  };
+  const run = (args) => runCli(script, args, { cwd: root });
+
+  const help = run(["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /Usage: node scripts\/build-site\.mjs \[--out <dir>\]/);
+
+  const cases = [
+    { args: ["--bogus"], pattern: /FAIL build-site: unknown argument: --bogus/ },
+    { args: ["--out"], pattern: /FAIL build-site: --out requires a directory/ },
+    { args: ["--out", "site/_site-test"], pattern: /refusing to write inside protected source directory "site\/"/ },
+    { args: ["--out", "workflows/_site-test"], pattern: /refusing to write inside protected source directory "workflows\/"/ },
+    { args: ["--out", "."], pattern: /refusing to use the repository root as the output directory/ },
+    { args: ["--out", ".."], pattern: /refusing to use an ancestor of the repository as the output directory/ },
+    { args: ["--out", "README.md"], pattern: /refusing to replace repository file "README\.md"/ },
+    { args: ["--out", "index.json"], pattern: /refusing to replace repository file "index\.json"/ },
+  ];
+  for (const { args, pattern } of cases) {
+    const result = run(args);
+    assert.equal(result.status, 1, `build-site ${args.join(" ")} should be refused:\n${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, pattern);
+  }
+  assert.deepEqual(await readFile(path.join(root, "README.md")), before.readme);
+  assert.deepEqual(await readFile(path.join(root, "index.json")), before.index);
+  assert.deepEqual(await readFile(path.join(root, "site", "hub-search.js")), before.hubSearch);
+  assert.deepEqual(await readFile(path.join(root, "site", "index.html")), before.siteIndex);
+  assert.equal(await pathExists(path.join(root, "site", "_site-test")), false, "nothing may be created inside site/");
+  assert.equal(await pathExists(path.join(root, "workflows", "_site-test")), false, "nothing may be created inside workflows/");
 });
 
 // ---------------------------------------------------------------------------

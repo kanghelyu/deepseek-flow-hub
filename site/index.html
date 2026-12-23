@@ -365,6 +365,7 @@
     .chip:disabled { opacity: .65; cursor: default; }
     .result-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .result-count { color: #657284; font-size: .82rem; font-weight: 550; white-space: nowrap; }
+    .downloads-note { color: #7c8796; font-size: .76rem; font-weight: 550; }
     .reset-link {
       border: 0; background: none; padding: 2px 0; color: var(--teal); font-size: .82rem;
       font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
@@ -406,6 +407,8 @@
     .badge-version { background: #eef2f7; border-color: #dde4ee; color: #334155; font-family: var(--mono); font-size: .67rem; }
     .badge-latest { background: #e3f7f2; border-color: #bce7df; color: #0f6b63; }
     .badge-warn { background: #fff3df; border-color: #f1d6a8; color: #8a4c06; }
+    .badge-downloads { background: #eef4fb; border-color: #d3e2f2; color: #31577e; font-variant-numeric: tabular-nums; }
+    .badge-downloads svg { width: 12px; height: 12px; }
     .card-title {
       position: relative; z-index: 1; margin: 16px 0 8px; color: #0f172a;
       font-size: 1.26rem; font-weight: 700; line-height: 1.27; letter-spacing: -.022em;
@@ -627,6 +630,7 @@
     .meta-item { display: inline-flex; align-items: center; gap: 6px; color: #5b6778; font-size: .8rem; font-weight: 550; line-height: 1.4; }
     .meta-item svg { width: 14px; height: 14px; color: #8993a2; flex: none; }
     .meta-item time { font-weight: 600; color: #475569; }
+    .meta-item strong { font-weight: 650; color: #334155; font-variant-numeric: tabular-nums; }
     .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
     .detail-tags .tag { font-size: .72rem; padding: 4px 9px; }
 
@@ -1085,7 +1089,7 @@
               <p class="kicker">The catalog</p>
               <h2 id="catalog-title">Find your next workflow.</h2>
             </div>
-            <p class="section-sub">Search by name, tag or author, then open a release to read its README, compare versions and copy install steps for Workflow Hub. Only reviewed releases appear in the index.</p>
+            <p class="section-sub">Fuzzy search by name, ID, tag, description or author, sort by popularity, publish time, relevance or name, then open a release to read its README, compare versions and copy install steps for Workflow Hub. Only reviewed releases appear in the index.</p>
           </div>
 
           <div class="filter-bar" role="search" aria-label="Filter workflows">
@@ -1093,7 +1097,7 @@
               <span class="search-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
               </span>
-              <input id="search" class="search-input" type="search" placeholder="Search workflows, tags, authors…" aria-label="Search workflows" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+              <input id="search" class="search-input" type="search" placeholder="Search workflows, tags, authors…" aria-label="Search workflows" title="Fuzzy search across workflow names, IDs, tags, categories, descriptions, authors and languages" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
               <kbd class="search-kbd" aria-hidden="true">/</kbd>
               <button type="button" class="clear-search" id="clear-search" data-action="clear-search" aria-label="Clear search" title="Clear search" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
@@ -1111,9 +1115,10 @@
             <label class="select-group">
               <span class="select-label">Sort by</span>
               <select id="sort-filter" aria-label="Sort workflows" disabled>
+                <option value="hot" selected>Hot (downloads)</option>
+                <option value="newest">Newest published</option>
+                <option value="relevance">Relevance</option>
                 <option value="name">Name A–Z</option>
-                <option value="newest">Newest release</option>
-                <option value="versions">Most versions</option>
               </select>
               <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
             </label>
@@ -1125,6 +1130,7 @@
             </div>
             <div class="result-meta">
               <span class="result-count" id="result-count" role="status" aria-live="polite">Loading catalog…</span>
+              <span class="downloads-note" id="downloads-note" title="Download counts are measured from GitHub release asset downloads and could not be loaded right now." hidden></span>
               <button type="button" class="reset-link" id="reset-filters" data-action="reset-filters" hidden>Reset filters</button>
             </div>
           </div>
@@ -1274,7 +1280,17 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+  import {
+    HUB_SORT_OPTIONS,
+    entryDownloadCount,
+    formatHubDownloads,
+    formatHubDownloadsExact,
+    mergeHubDownloads,
+    rankHubWorkflows,
+    suggestedHubSort
+  } from './hub-search.js';
+
   (() => {
     'use strict';
 
@@ -1285,6 +1301,7 @@
     const RAW_BASE = 'https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main';
     const MIRROR_BASE = 'https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main';
     const REPO_URL = 'https://github.com/kanghelyu/deepseek-flow-hub';
+    const RELEASE_BASE = REPO_URL + '/releases/download/catalog-bundles';
     const HOME_TITLE = 'DeepSeek Flow Hub — reviewed workflows for DeepSeek Flow';
     const CATEGORIES = ['general', 'research', 'engineering', 'writing', 'data', 'automation', 'education', 'productivity'];
     const CATEGORY_LABELS = {
@@ -1297,11 +1314,11 @@
       { key: 'raw', label: 'raw.githubusercontent.com', url: RAW_BASE + '/index.json' },
       { key: 'mirror', label: 'jsDelivr', url: MIRROR_BASE + '/index.json' }
     ];
-    const SORTS = {
-      name: (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
-      newest: (a, b) => String(b.latestRelease.publishedAt || '').localeCompare(String(a.latestRelease.publishedAt || '')) || a.name.localeCompare(b.name),
-      versions: (a, b) => b.versions.length - a.versions.length || a.name.localeCompare(b.name)
-    };
+    const STATS_SOURCES = [
+      { key: 'site', label: 'this site', url: 'stats.json' },
+      { key: 'raw', label: 'raw.githubusercontent.com', url: RAW_BASE + '/stats.json' },
+      { key: 'mirror', label: 'jsDelivr', url: MIRROR_BASE + '/stats.json' }
+    ];
     const DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1329,7 +1346,12 @@
       entries: [],
       error: null,
       sourceLabel: '',
-      filters: { q: '', category: 'all', language: 'all', sort: 'name' },
+      filters: { q: '', category: 'all', language: 'all', sort: 'hot' },
+      sortPinned: false,
+      downloadsStatus: 'idle',
+      downloadsSource: '',
+      downloadsData: null,
+      downloadsError: null,
       route: { name: 'home' },
       packageCache: new Map(),
       loadToken: 0,
@@ -1379,6 +1401,21 @@
       const n = Number(bytes);
       return Number.isFinite(n) ? n.toLocaleString('en-US') + ' bytes' : '';
     }
+    function downloadsTitle(count) {
+      return formatHubDownloadsExact(count) + ' ' + plural(count, 'download') + ' — measured from GitHub release asset downloads';
+    }
+    function downloadBadgeHtml(entry) {
+      const count = entryDownloadCount(entry);
+      if (count == null) return '';
+      return '<span class="badge badge-downloads" title="' + esc(downloadsTitle(count)) + '" aria-label="' + esc(formatHubDownloadsExact(count) + ' ' + plural(count, 'download')) + '">' +
+        ICON.download + '<span aria-hidden="true">' + esc(formatHubDownloads(count)) + '</span></span>';
+    }
+    function detailDownloadsHtml(entry) {
+      const count = entryDownloadCount(entry);
+      if (count == null) return '';
+      return '<span class="meta-item" id="detail-downloads" title="' + esc(downloadsTitle(count)) + '">' +
+        ICON.download + '<span>Downloads <strong>' + esc(formatHubDownloadsExact(count)) + '</strong></span></span>';
+    }
     function authorName(entry) {
       return (entry.author && (entry.author.name || entry.author.github)) || 'Unknown author';
     }
@@ -1400,6 +1437,9 @@
     }
     function rawUrl(path) { return RAW_BASE + '/' + path; }
     function mirrorUrl(path) { return MIRROR_BASE + '/' + path; }
+    function releaseAssetUrl(id, version) {
+      return RELEASE_BASE + '/' + encodeURIComponent(id + '_' + version + '.json');
+    }
 
     function describeError(err) {
       if (!err) return 'Unknown error';
@@ -1442,6 +1482,15 @@
         }));
         if (!versions.length) continue;
         const author = raw.author && typeof raw.author === 'object' ? raw.author : {};
+        const rawAuthors = Array.isArray(raw.authors)
+          ? raw.authors
+            .filter((item) => item && typeof item === 'object')
+            .map((item) => ({
+              github: typeof item.github === 'string' ? item.github : '',
+              name: typeof item.name === 'string' ? item.name : ''
+            }))
+          : [];
+        const authors = rawAuthors.length ? rawAuthors : [{ github: author.github, name: author.name }];
         const entry = {
           id: raw.id,
           name: typeof raw.name === 'string' && raw.name ? raw.name : raw.id,
@@ -1450,11 +1499,13 @@
             github: typeof author.github === 'string' ? author.github : '',
             name: typeof author.name === 'string' ? author.name : ''
           },
+          authors,
           license: typeof raw.license === 'string' ? raw.license : '',
           category: typeof raw.category === 'string' ? raw.category : 'general',
           tags: Array.isArray(raw.tags) ? raw.tags.filter((tag) => typeof tag === 'string') : [],
           latest: typeof raw.latest === 'string' ? raw.latest : '',
           versions,
+          downloads: entryDownloadCount(raw),
           language: null,
           languageKnown: false
         };
@@ -1462,6 +1513,68 @@
         entries.push(entry);
       }
       return entries;
+    }
+
+    function normalizeStats(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.schema !== 1) {
+        throw new Error('stats.json does not match the expected schema 1 shape');
+      }
+      if (!data.workflows || typeof data.workflows !== 'object' || Array.isArray(data.workflows)) {
+        throw new Error('stats.json does not match the expected schema 1 shape (workflows object missing)');
+      }
+      return data;
+    }
+
+    async function loadDownloads(token) {
+      state.downloadsStatus = 'loading';
+      state.downloadsError = null;
+      const failures = [];
+      for (const source of STATS_SOURCES) {
+        if (token !== state.loadToken) return;
+        try {
+          const text = await fetchText(source.url, 7000);
+          if (token !== state.loadToken) return;
+          let data;
+          try { data = JSON.parse(text); } catch (err) { throw new Error('response was not valid JSON'); }
+          normalizeStats(data);
+          if (token !== state.loadToken) return;
+          applyDownloads(data);
+          state.downloadsStatus = 'ready';
+          state.downloadsSource = source.label;
+          state.downloadsData = data;
+          state.downloadsError = null;
+          refreshDownloadsUi();
+          return;
+        } catch (err) {
+          failures.push(source.label + ': ' + describeError(err));
+        }
+      }
+      if (token !== state.loadToken) return;
+      state.downloadsStatus = 'unavailable';
+      state.downloadsError = failures;
+      state.downloadsData = null;
+      refreshDownloadsUi();
+    }
+
+    // mergeHubDownloads returns new entry objects; copy the measured counts back
+    // onto the live entries so language enrichment and an open detail view keep
+    // pointing at the same objects.
+    function applyDownloads(stats) {
+      const merged = mergeHubDownloads(state.entries, stats);
+      const byId = new Map(merged.map((entry) => [entry.id, entry]));
+      for (const entry of state.entries) {
+        const next = byId.get(entry.id);
+        if (next) entry.downloads = next.downloads;
+      }
+    }
+
+    function refreshDownloadsUi() {
+      if (state.status !== 'ready') return;
+      if (state.route.name === 'home') {
+        renderCatalog();
+      } else if (state.route.name === 'detail' && state.currentDetail) {
+        updateDetailDownloads(state.currentDetail.entry);
+      }
     }
 
     function packageCandidates(path) {
@@ -1538,6 +1651,10 @@
       state.entries = [];
       state.sourceLabel = '';
       state.enrichedOnce = false;
+      state.downloadsStatus = 'idle';
+      state.downloadsSource = '';
+      state.downloadsData = null;
+      state.downloadsError = null;
       state.packageCache.clear();
       state.currentDetail = null;
       resetLanguageFilterLabels();
@@ -1561,8 +1678,13 @@
             state.filters.category = 'all';
           }
           renderView();
-          if (entries.length) enrichLanguages(token);
-          else { state.enrichedOnce = true; updateLanguageFilterLabels(); }
+          if (entries.length) {
+            enrichLanguages(token);
+            loadDownloads(token);
+          } else {
+            state.enrichedOnce = true;
+            updateLanguageFilterLabels();
+          }
           return;
         } catch (err) {
           failures.push(source.label + ': ' + describeError(err));
@@ -1920,25 +2042,30 @@
       return Boolean(state.filters.q.trim()) || state.filters.category !== 'all' || state.filters.language !== 'all';
     }
 
+    function isDefaultSort() {
+      return state.filters.sort === 'hot' && !state.sortPinned;
+    }
+
+    // hub-search reads `entry.language` as a search field; expose both the code
+    // and its human label ("en English", "zh 中文") so either finds the workflow.
+    function searchableEntry(entry) {
+      if (!entry.language || entry.language === 'unknown') return entry;
+      const label = languageLabel(entry.language);
+      if (!label || label === entry.language) return entry;
+      return { ...entry, language: entry.language + ' ' + label };
+    }
+
     function filteredEntries() {
-      const tokens = state.filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const category = state.filters.category;
       const language = state.filters.language;
-      const haystack = (entry) => [
-        entry.id, entry.name, entry.description, entry.category, categoryLabel(entry.category),
-        entry.license, entry.author.github, entry.author.name, entry.tags.join(' '),
-        entry.language ? languageLabel(entry.language) : ''
-      ].join(' ').toLowerCase();
-      const sorter = SORTS[state.filters.sort] || SORTS.name;
-      return state.entries.filter((entry) => {
-        if (category !== 'all' && entry.category !== category) return false;
-        if (language !== 'all' && entry.language !== language) return false;
-        if (tokens.length) {
-          const text = haystack(entry);
-          if (!tokens.every((token) => text.indexOf(token) >= 0)) return false;
-        }
-        return true;
-      }).sort(sorter);
+      const subset = state.entries.filter((entry) => (
+        (category === 'all' || entry.category === category) &&
+        (language === 'all' || entry.language === language)
+      ));
+      return rankHubWorkflows(subset.map(searchableEntry), {
+        query: state.filters.q,
+        sort: state.filters.sort
+      });
     }
 
     function renderCard(entry) {
@@ -1946,12 +2073,15 @@
       const key = categoryKey(entry.category);
       const tags = entry.tags.slice(0, 4);
       const extraTags = entry.tags.length - tags.length;
-      const label = entry.name + ', ' + categoryLabel(entry.category) + ', version ' + release.version + ', by @' + authorHandle(entry) + '. View workflow.';
+      const downloads = entryDownloadCount(entry);
+      const downloadsLabel = downloads == null ? '' : ', ' + formatHubDownloadsExact(downloads) + ' ' + plural(downloads, 'download');
+      const label = entry.name + ', ' + categoryLabel(entry.category) + ', version ' + release.version + ', by @' + authorHandle(entry) + downloadsLabel + '. View workflow.';
       return (
         '<a class="card cat-' + key + '" href="#/workflow/' + encodeURIComponent(entry.id) + '" aria-label="' + esc(label) + '">' +
         '<div class="card-top">' +
         '<span class="badge badge-cat"><span class="cat-dot"></span>' + esc(categoryLabel(entry.category)) + '</span>' +
         '<span class="badge badge-license">' + esc(licenseLabel(entry.license)) + '</span>' +
+        downloadBadgeHtml(entry) +
         '</div>' +
         '<h3 class="card-title">' + esc(entry.name) + '</h3>' +
         '<p class="card-desc">' + esc(entry.description) + '</p>' +
@@ -2010,11 +2140,18 @@
           '</div>'
         );
       }
+      const query = state.filters.q.trim();
+      const narrowed = state.filters.category !== 'all' || state.filters.language !== 'all';
+      const hint = query
+        ? '<p>Search is fuzzy and checks each workflow’s name, tags, description, author, category, language and ID. Nothing matched <strong>' + esc(query) + '</strong>' +
+          (narrowed ? ' with the current category and language filters' : '') + '. Try a shorter or corrected term, or clear the search to browse all ' +
+          state.entries.length + ' published ' + plural(state.entries.length, 'workflow') + '.</p>'
+        : '<p>Try a broader search term, another category or a different language. There ' + (state.entries.length === 1 ? 'is 1 published workflow' : 'are ' + state.entries.length + ' published workflows') + ' in the catalog.</p>';
       return (
         '<div class="state-panel">' +
         '<div class="state-icon" aria-hidden="true">' + ICON.search + '</div>' +
         '<h3>No workflows match those filters</h3>' +
-        '<p>Try a broader search term, another category or a different language. There ' + (state.entries.length === 1 ? 'is 1 published workflow' : 'are ' + state.entries.length + ' published workflows') + ' in the catalog.</p>' +
+        hint +
         '<div class="state-actions"><button type="button" class="btn btn-dark" data-action="reset-filters">Clear all filters</button></div>' +
         '</div>'
       );
@@ -2030,19 +2167,26 @@
       const resetButton = $('#reset-filters');
       const searchField = $('#search-field');
       const resultCount = $('#result-count');
+      const downloadsNote = $('#downloads-note');
       const disabled = state.status !== 'ready';
       if (searchInput && searchInput.value !== state.filters.q) searchInput.value = state.filters.q;
       if (languageSelect) {
         const selected = state.filters.language === 'all' ? 'all' : state.filters.language;
         if (languageSelect.value !== selected) languageSelect.value = selected;
       }
-      if (sortSelect && sortSelect.value !== state.filters.sort) sortSelect.value = state.filters.sort;
+      const currentSort = HUB_SORT_OPTIONS.includes(state.filters.sort) ? state.filters.sort : 'hot';
+      if (sortSelect && sortSelect.value !== currentSort) sortSelect.value = currentSort;
       if (searchInput) searchInput.disabled = disabled;
       if (languageSelect) languageSelect.disabled = disabled;
       if (sortSelect) sortSelect.disabled = disabled;
       if (searchField) searchField.classList.toggle('has-value', Boolean(searchInput && searchInput.value));
       if (clearButton) clearButton.hidden = !(searchInput && searchInput.value);
-      if (resetButton) resetButton.hidden = !hasActiveFilters();
+      if (resetButton) resetButton.hidden = !(hasActiveFilters() || !isDefaultSort());
+      if (downloadsNote) {
+        const unavailable = state.status === 'ready' && state.entries.length > 0 && state.downloadsStatus === 'unavailable';
+        downloadsNote.hidden = !unavailable;
+        downloadsNote.textContent = unavailable ? 'Download counts unavailable' : '';
+      }
 
       renderCategoryChips();
       updateLanguageFilterLabels();
@@ -2177,12 +2321,12 @@
         '<div class="fact"><dt>Maintainer</dt><dd>@' + esc(authorHandle(entry)) + '</dd></div>' +
         '</dl>' +
         '<div class="download-actions">' +
-        '<a class="btn-download" href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer" download="' + esc(entry.id + '-' + release.version + '.json') + '">' + ICON.download + ' Download raw package JSON</a>' +
+        '<a class="btn-download" href="' + releaseAssetUrl(entry.id, release.version) + '" target="_blank" rel="noopener noreferrer" download="' + esc(entry.id + '-' + release.version + '.json') + '" title="Counted GitHub release asset download">' + ICON.download + ' Download package JSON</a>' +
         '</div>' +
         '<div class="download-links">' +
-        '<a href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer">GitHub raw</a>' +
+        '<a href="' + rawUrl(release.path) + '" target="_blank" rel="noopener noreferrer" title="Uncounted raw copy">GitHub raw (not counted)</a>' +
         '<span aria-hidden="true">·</span>' +
-        '<a href="' + mirrorUrl(release.path) + '" target="_blank" rel="noopener noreferrer">jsDelivr mirror</a>' +
+        '<a href="' + mirrorUrl(release.path) + '" target="_blank" rel="noopener noreferrer" title="Uncounted mirror copy">jsDelivr mirror (not counted)</a>' +
         '<span aria-hidden="true">·</span>' +
         '<button type="button" data-copy="' + esc(rawUrl(release.path)) + '" data-copy-label="raw package URL">Copy raw URL</button>' +
         '</div>' +
@@ -2246,6 +2390,7 @@
           'The latest reviewed release is <a href="#/workflow/' + encodeURIComponent(entry.id) + '">v' + esc(entry.latestRelease.version) + '</a>.</span></div>'
         )) +
         '<div class="detail-author-row">' + authorLinkHtml(entry) +
+        detailDownloadsHtml(entry) +
         '<span class="meta-item">' + ICON.calendar + '<span>Published <time datetime="' + esc(release.publishedAt) + '">' + esc(formatDate(release.publishedAt)) + '</time></span></span>' +
         '<span class="meta-item">' + ICON.layers + '<span>Workflow ID <code style="font-family:var(--mono);font-size:.76rem;color:#475569">' + esc(entry.id) + '</code></span></span>' +
         '</div>' +
@@ -2264,6 +2409,25 @@
         '<div class="detail-grid"><div class="detail-main">' + readmeCardHtml(release) + '</div>' + aside + '</div>'
       );
       loadDetailPackage(entry, release, token);
+    }
+
+    // Stats can arrive after a detail view renders; patch its download meta in
+    // place so the README and scroll position are left alone.
+    function updateDetailDownloads(entry) {
+      if (!entry || !state.currentDetail || state.currentDetail.entry.id !== entry.id) return;
+      const row = $('.detail-author-row');
+      if (!row) return;
+      const existing = $('#detail-downloads', row);
+      const html = detailDownloadsHtml(entry);
+      if (existing) {
+        if (html) existing.outerHTML = html;
+        else existing.remove();
+        return;
+      }
+      if (!html) return;
+      const author = row.firstElementChild;
+      if (author) author.insertAdjacentHTML('afterend', html);
+      else row.insertAdjacentHTML('afterbegin', html);
     }
 
     function setDetailLanguage(code, entry) {
@@ -2443,6 +2607,7 @@
 
     function clearSearchAndFocus() {
       state.filters.q = '';
+      if (!state.sortPinned) state.filters.sort = suggestedHubSort('', state.filters.sort, false);
       const input = $('#search');
       if (input) input.value = '';
       renderCatalog();
@@ -2450,7 +2615,8 @@
     }
 
     function resetFilters() {
-      state.filters = { q: '', category: 'all', language: 'all', sort: 'name' };
+      state.filters = { q: '', category: 'all', language: 'all', sort: 'hot' };
+      state.sortPinned = false;
       renderCatalog();
     }
 
@@ -2608,6 +2774,7 @@
       if (search) {
         search.addEventListener('input', () => {
           state.filters.q = search.value;
+          state.filters.sort = suggestedHubSort(state.filters.q, state.filters.sort, state.sortPinned);
           renderCatalog();
         });
       }
@@ -2622,7 +2789,9 @@
       const sort = $('#sort-filter');
       if (sort) {
         sort.addEventListener('change', () => {
-          state.filters.sort = SORTS[sort.value] ? sort.value : 'name';
+          const allowed = HUB_SORT_OPTIONS.includes(sort.value) ? sort.value : 'hot';
+          state.sortPinned = true;
+          state.filters.sort = suggestedHubSort(state.filters.q, allowed, true);
           renderCatalog();
         });
       }

@@ -3,8 +3,9 @@
 The public workflow catalog for [DeepSeek Flow Studio](https://github.com/kanghelyu/dsh-deepseek-flow).
 
 - **Browse:** <https://kanghelyu.github.io/deepseek-flow-hub/>
-- **Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.11.1` or newer
+- **Protocol:** `deepseek-flow-workflow/1` · index schema `1` · plugin `v0.12.0` or newer for download counts, sorting and fuzzy search (older `v0.11.x` plugins can still browse and install from `index.json`)
 - **Machine-readable index:** [`index.json`](./index.json) · raw: <https://raw.githubusercontent.com/kanghelyu/deepseek-flow-hub/main/index.json> · mirror: <https://cdn.jsdelivr.net/gh/kanghelyu/deepseek-flow-hub@main/index.json>
+- **Download counts:** [`stats.json`](./stats.json) · measured from GitHub release-asset downloads (schema `1`) by the catalog workflow; a workflow without a measurement shows no badge rather than `0`
 
 DeepSeek Flow Hub lists reviewed, installable workflow skills for DeepSeek Flow. Every release in the catalog is a self-contained JSON package produced by the plugin, reviewed by a maintainer, and verified for protocol conformance, size, SHA-256, and index consistency before it can be installed.
 
@@ -39,15 +40,15 @@ The index currently lists **24 workflows / 24 releases**: three seed workflows a
 | **Release Readiness Review** | `release-readiness-review` | engineering | MITNC-1.0 | Run a structured go/no-go release review: collect evidence, assess blockers, and record the decision with owners and conditions. |
 | **Source-Backed Research Brief** | `source-backed-research-brief` | research | MITNC-1.0 | Turn a research question into a cited brief with an evidence log, an explicit sufficiency gate, and honest uncertainty. |
 
-The website lists every workflow in `index.json`, with search, category and language filters, release details, README rendering, version history, checksums, and copyable install instructions.
+The website lists every workflow in `index.json`, with fuzzy search across names, IDs, tags, categories, descriptions, authors and languages (typos and CJK text included); **Hot** (measured downloads, unmeasured last), **Newest published**, **Relevance** and **Name** sorting; measured download badges (exact count in the tooltip, real `0` shown as `0`, hidden until measured); category and language filters; release details, README rendering, version history, checksums, and copyable install instructions. The detail view's **Download package JSON** button points at the counted `catalog-bundles` release asset; the adjacent GitHub raw and jsDelivr links are uncounted fallbacks. If `stats.json` cannot be loaded, the page says download counts are unavailable and still lists every workflow.
 
 ## Install (opt-in, inside DeepSeek Flow Studio)
 
 The website is a **read-only catalog**. It cannot install anything in your browser, and it never asks for credentials or repository access.
 
-1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.11.1` or newer.
+1. Open **DeepSeek Flow Studio** with the plugin (`kanghelyu/dsh-deepseek-flow`) at `v0.12.0` or newer for download counts, sorting and fuzzy search (older `v0.11.x` plugins can still browse and install from `index.json`).
 2. Go to **Workflow Hub**. The plugin reads `index.json` from `raw.githubusercontent.com` and falls back to the jsDelivr mirror.
-3. Find the workflow by name, ID, and `@kanghelyu`, choose a release, and review what it does.
+3. Find a workflow with fuzzy search (name, ID, tags, description, author, category or language), sort by Hot (downloads), Newest published, Relevance or Name, check its measured download count, choose a release, and review what it does.
 4. Install it into your current Session. The plugin downloads the package referenced by the merged index, verifies its byte size and SHA-256, validates the protocol, and checks the package metadata against the index before installing.
 
 Installation is always a deliberate action inside Studio. Nothing is uploaded, updated, or installed in the background, and only releases listed in a merged `index.json` are installable.
@@ -63,17 +64,34 @@ Opening the PR does **not** publish the workflow. A merged PR is what makes a re
 
 Before uploading, the plugin strips local paths and session data from the workflow and exports only portable content (workflow graph, node prompts and step documents, `WORKFLOW.md`, README). Do not put secrets, tokens, customer data, or private transcripts into a workflow or its README.
 
+## Download counts
+
+Download counts are **real measurements**, never seeded or inferred. Every indexed release is mirrored byte-for-byte as `<id>_<version>.json` on the GitHub prerelease tag `catalog-bundles` in this repository. `scripts/release-assets.mjs --sync --stats stats.json` creates and uploads any missing release assets, then folds GitHub's cumulative per-asset download counts into `stats.json` at the repository root:
+
+- `workflows.<id>.downloads` — total downloads across that workflow's release assets, with `versions.<version>` per release;
+- `missingAssets` — releases whose asset has not been published yet;
+- `totals` — workflows, assets, downloads and missing-asset counts.
+
+GitHub reports downloads per release asset, so a workflow without stats is **not measured** (no badge, never `0`); an asset downloaded zero times is measured and shows `0`. GitHub's counters lag by up to about 30 minutes; the Pages workflow runs at :07 and :37, on pushes, and by manual dispatch. `.github/workflows/pages.yml` validates the catalog, runs the asset sync and commits `stats.json` as `github-actions[bot]` only when it changed (uploading the `catalog-stats` artifact), then builds and deploys Pages from that artifact.
+
+`scripts/build-site.mjs` stages `stats.json` next to the site when it exists and warns (still building) when it does not; an invalid `stats.json` fails the build. The website reads same-origin `./stats.json` first and falls back to raw.githubusercontent.com and jsDelivr; the plugin's hub panel reads the same published data. Website downloads use the counted release asset URL (`releases/download/catalog-bundles/<id>_<version>.json`); README and preview fetches always use the uncounted raw/mirror copies, so merely viewing a workflow never inflates its count.
+
 ## Repository layout
 
 ```text
 index.json                   public catalog index (schema 1); only merged entries are installable
+stats.json                   measured GitHub release-asset download counts (schema 1); generated by the catalog workflow, committed only when changed
 workflows/<id>/<version>.json  published release packages (1 MiB limit per package)
 site/                        static catalog website deployed to GitHub Pages
+site/hub-search.js           vendored byte-identical from the plugin's src/client/hub-search.js (fuzzy search, ranking, download formatting); never edit by hand
 scripts/validate.mjs         protocol + repository validator (CI gate)
 scripts/build-index.mjs      deterministic index builder / --check drift gate
-scripts/build-site.mjs       stages index.json, packages, and site/ into _site for Pages
-scripts/test.mjs             dependency-free test suite (mutation fixtures)
+scripts/build-site.mjs       stages site/ (index.html + hub-search.js), index.json, packages and optional stats.json into _site for Pages
+scripts/release-assets.mjs   --sync mirrors release assets to the catalog-bundles tag and folds download counts into stats.json
+scripts/test.mjs             dependency-free test suite (mutation fixtures + site/build checks)
 scripts/lib/catalog.mjs      repository validation and index build logic
+scripts/lib/release-stats.mjs  release asset naming/planning and stats aggregation
+scripts/test-release-stats.mjs  download-pipeline tests (also registered in scripts/test.mjs)
 scripts/vendor/              byte-identical copies of the plugin's protocol modules
 scripts/seeds/               seed workflow definitions, READMEs, and provenance generator
 PROTOCOL.md                  human-readable protocol v1
@@ -89,9 +107,10 @@ Requires Node.js 22 or newer (CI uses Node 22; the repository has **no npm depen
 
 ```powershell
 node scripts/validate.mjs          # validate index, vendor hashes, every release
-node scripts/test.mjs              # protocol/tooling tests against throwaway copies
+node scripts/test.mjs              # protocol/tooling tests against throwaway copies + release stats + site checks
+node scripts/test-release-stats.mjs  # download-pipeline tests standalone (also run by scripts/test.mjs)
 node scripts/build-index.mjs --check   # fail if index.json is stale or misformatted
-node scripts/build-site.mjs        # stage the static site into _site/
+node scripts/build-site.mjs        # stage the static site into _site/ (warns until stats.json is published)
 ```
 
 `scripts/validate.mjs` exits `0` when valid, `1` for catalog/protocol errors, and `2` for usage or internal errors. It checks the vendored protocol copy, strict UTF-8 JSON, index schema and ordering, paths, all releases (not only the latest), package size and SHA-256, package-versus-index metadata, duplicate IDs/versions, and that no unlisted files sit under `workflows/`.
@@ -107,6 +126,8 @@ node scripts/build-site.mjs        # stage the static site into _site/
 ## Relationship to the plugin
 
 This repository is the catalog and public protocol surface. The client-side implementation lives in [kanghelyu/dsh-deepseek-flow](https://github.com/kanghelyu/dsh-deepseek-flow) at `lib/hub-protocol.js` (with `lib/flow-validation.js` and supporting modules). The hub vendors those modules byte-for-byte under `scripts/vendor/`; maintainers never edit them here. A protocol change starts upstream in the plugin and is re-vendored here, as described in [scripts/vendor/SOURCE.md](./scripts/vendor/SOURCE.md).
+
+The hub also vendors the plugin's `src/client/hub-search.js` byte-for-byte as `site/hub-search.js`; `scripts/build-site.mjs` stages it next to `index.html` so the Pages site can import it as a relative ES module. Never edit `site/hub-search.js` by hand: change the canonical module in the plugin, re-copy it here, and update the pinned SHA-256 in `scripts/test.mjs`. The same ranking, fuzzy-search and download-formatting logic powers the plugin's hub panel and this website.
 
 ## License
 

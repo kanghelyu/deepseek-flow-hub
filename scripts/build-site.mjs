@@ -7,6 +7,8 @@
  * repository root, so this script assembles one self-contained directory:
  *
  *   _site/index.html
+ *   _site/hub-search.js           (ES module imported by index.html)
+ *   _site/stats.json              (optional; download stats once published)
  *   _site/index.json
  *   _site/workflows/<id>/<version>.json
  *   _site/.nojekyll
@@ -14,6 +16,11 @@
  * The deployed page reads `index.json` from its own origin first, then falls
  * back to raw.githubusercontent.com and jsDelivr, so the relative path works
  * under the project Pages base path.
+ * `site/hub-search.js` is a byte-identical vendored copy of the plugin's
+ * `src/client/hub-search.js` and must be shipped next to `index.html` so the
+ * relative module import resolves on Pages. `stats.json` is optional until the
+ * download-stats workflow publishes its first run; when present it must be a
+ * schema 1 document and is staged byte-for-byte.
  *
  * Usage:
  *   node scripts/build-site.mjs [--out <dir>]
@@ -29,6 +36,8 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
 const SITE_SRC = path.join(REPO_ROOT, 'site', 'index.html');
+const HUB_SEARCH_SRC = path.join(REPO_ROOT, 'site', 'hub-search.js');
+const STATS_SRC = path.join(REPO_ROOT, 'stats.json');
 const INDEX_SRC = path.join(REPO_ROOT, 'index.json');
 const WORKFLOWS_SRC = path.join(REPO_ROOT, 'workflows');
 const PROTECTED_DIRS = ['site', 'workflows', 'scripts', 'test', '.github', '.git', 'LICENSES'];
@@ -117,6 +126,17 @@ async function main() {
   const placeholder = siteHtml.match(PLACEHOLDER);
   if (placeholder) fail(`site/index.html still contains an unresolved placeholder (${placeholder[0]})`);
   if (!siteHtml.includes('<meta charset="utf-8">')) fail('site/index.html must declare <meta charset="utf-8">');
+  if (!/<script\s+type="module">/.test(siteHtml) || !/from\s+['"]\.\/hub-search\.js['"]/.test(siteHtml)) {
+    fail('site/index.html must import ./hub-search.js from a module script');
+  }
+
+  let hubSearchBytes;
+  try {
+    hubSearchBytes = await readFile(HUB_SEARCH_SRC);
+  } catch {
+    fail('site/hub-search.js is missing');
+  }
+  if (!hubSearchBytes.length) fail('site/hub-search.js is empty');
 
   let indexText;
   try {
@@ -132,6 +152,38 @@ async function main() {
   }
   if (!index || index.schema !== 1 || !Array.isArray(index.workflows)) fail('index.json is not a schema 1 catalog');
   if (!index.workflows.length) fail('index.json lists no workflows; refusing to deploy an empty catalog without an explicit source check');
+
+  // stats.json is optional until the download-stats workflow publishes its
+  // first run: absent means the site ships without download badges. When it is
+  // present it must be a usable schema 1 document so a broken pipeline run
+  // fails the deploy instead of shipping unreadable stats.
+  let statsBytes = null;
+  let statsPresent = false;
+  const statsFileStat = await stat(STATS_SRC).catch(() => null);
+  if (statsFileStat) {
+    if (!statsFileStat.isFile()) fail('stats.json is not a regular file');
+    try {
+      statsBytes = await readFile(STATS_SRC);
+    } catch {
+      fail('stats.json could not be read');
+    }
+    let statsDoc;
+    try {
+      statsDoc = JSON.parse(statsBytes.toString('utf8'));
+    } catch (err) {
+      fail(`stats.json is not valid JSON: ${err.message}`);
+    }
+    if (!statsDoc || typeof statsDoc !== 'object' || Array.isArray(statsDoc)) {
+      fail('stats.json must be a JSON object with schema 1 and a workflows object');
+    }
+    if (statsDoc.schema !== 1) fail(`stats.json must declare schema 1 (found ${JSON.stringify(statsDoc.schema)})`);
+    if (!statsDoc.workflows || typeof statsDoc.workflows !== 'object' || Array.isArray(statsDoc.workflows)) {
+      fail('stats.json must contain a workflows object');
+    }
+    statsPresent = true;
+  } else {
+    console.warn('WARN build-site: stats.json is absent; staging without download counts (publish stats.json to show them).');
+  }
 
   const stats = await stat(WORKFLOWS_SRC).catch(() => null);
   if (!stats || !stats.isDirectory()) fail('workflows/ directory is missing');
@@ -157,6 +209,8 @@ async function main() {
   if (existsSync(out)) await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await writeFile(path.join(out, 'index.html'), siteHtml, 'utf8');
+  await writeFile(path.join(out, 'hub-search.js'), hubSearchBytes);
+  if (statsPresent) await writeFile(path.join(out, 'stats.json'), statsBytes);
   await writeFile(path.join(out, 'index.json'), indexText, 'utf8');
   await cp(WORKFLOWS_SRC, path.join(out, 'workflows'), {
     recursive: true,
@@ -167,8 +221,10 @@ async function main() {
   // ---- Verify the staged copy byte-for-byte against its sources.
   const checks = [
     ['index.html', SITE_SRC],
+    ['hub-search.js', HUB_SEARCH_SRC],
     ['index.json', INDEX_SRC]
   ];
+  if (statsPresent) checks.push(['stats.json', STATS_SRC]);
   for (const [name, source] of checks) {
     const [staged, original] = await Promise.all([readFile(path.join(out, name)), readFile(source)]);
     if (!staged.equals(original)) fail(`staged ${name} does not match its source`);
@@ -193,7 +249,8 @@ async function main() {
   await count(out);
   console.log(`Staged GitHub Pages artifact at ${path.relative(process.cwd(), out) || '.'}`);
   console.log(`  workflows: ${index.workflows.length}, releases: ${releaseCount}, files: ${stagedFiles}, bytes: ${stagedBytes}`);
-  console.log('  index.html (self-contained), index.json, workflows/, .nojekyll');
+  console.log('  index.html, hub-search.js (ES module), ' + (statsPresent ? 'stats.json, ' : '') + 'index.json, workflows/, .nojekyll');
+  if (!statsPresent) console.log('  stats.json: not published yet — download counts stay hidden until the stats workflow publishes it');
   console.log('  Next: upload this directory as the GitHub Pages artifact.');
 }
 
